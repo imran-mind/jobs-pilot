@@ -34,8 +34,8 @@ Build one at a time with `/implement-story <issue>`.
 | 8 | S08 LLM layer – model factory, fake models, usage tracking, PII scrubber, prompt loader | #19 | E1 | M | S03 (#14) |
 | 9 | S09 Agent run infrastructure (agent_runs, runner, Mongo checkpointer, run status API) | #20 | E1 | M | S08 (#19) |
 | 10 | S10 Email sending service (Mailpit dev, Resend prod) | #21 | E1 | S | S02 (#13) |
-| 11 | S11 Users, sessions and email magic-link sign-in (with allowlist) | #22 | E2 | M | S09 (#20), S10 (#21) |
-| 12 | S12 Google OAuth sign-in | #23 | E2 | S | S11 (#22) |
+| 11 | S11 Users, sessions and email OTP sign-in (with allowlist) | #22 | E2 | M | S09 (#20), S10 (#21) |
+| 12 | ~~S12 Google OAuth sign-in~~ (dropped: sign-in is email OTP only) | #23 | E2 | – | – |
 | 13 | S13 Sign-in page and route protection | #24 | E2 | S | S07 (#18), S11 (#22) |
 | 14 | S14 Document upload API (resume, LinkedIn PDF, LinkedIn URL) | #25 | E3 | M | S11 (#22) |
 | 15 | S15 Text extraction from PDF and DOCX (incl. LinkedIn PDF sections) | #26 | E3 | M | S03 (#14) |

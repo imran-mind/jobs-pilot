@@ -21,9 +21,8 @@ Base path: `/api/v1`. JSON only (except uploads and file downloads). The FastAPI
 ### Auth
 | Method | Path | Notes |
 |---|---|---|
-| POST | `/auth/magic-link` | *public*. `{email}` → always `204` (no account enumeration). Sends link if email allowed. |
-| GET | `/auth/magic-link/verify?token=` | *public*. Sets cookie, redirects to `/onboarding/upload` or `/matches`. |
-| GET | `/auth/google/start` / `/auth/google/callback` | *public*. OAuth flow. |
+| POST | `/auth/otp/request` | *public*. `{email}` → always `204` (no account enumeration). If the email is allowed, emails a 6-digit code valid for 10 min and replaces any earlier code. `429` `code: "otp_cooldown"` with `retry_after` within 60 s of the last request. |
+| POST | `/auth/otp/verify` | *public*. `{email, code}` → `200 {next: "/onboarding/upload"\|"/matches"}` and sets the session cookie. Wrong code → `400 code: "otp_invalid"` with `attempts_left`; expired or too many attempts → `400 code: "otp_expired"` (request a new code). Creates the user on first sign-in. |
 | POST | `/auth/sign-out` | Clears session. |
 | GET | `/me` | `{id, email, name, timezone, onboarding_step, agent: {status, paused_until}}` |
 | PATCH | `/me` | `{name?, timezone?}` |

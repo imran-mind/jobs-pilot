@@ -61,7 +61,7 @@ backend/tests/
 - Email assertions: read messages from Mailpit's HTTP API (`http://localhost:8025/api/v1/messages`).
 - Projects: Chromium desktop by default; add a mobile viewport project (Pixel 7) for the dashboard and email-link flows.
 - Core journeys (each its own spec, added by the story that builds the flow):
-  1. `sign-in.spec.ts`: magic link via Mailpit → lands on upload.
+  1. `sign-in.spec.ts`: enter email → read the 6-digit code from Mailpit → enter it → lands on upload. Also: wrong code shows an error; resend works after the cooldown.
   2. `onboarding.spec.ts`: upload fixture resume + LinkedIn PDF → resolve title conflict → set preferences → Start my agent.
   3. `digest.spec.ts`: trigger `run-now` → email in Mailpit has ≤ N jobs all ≥ threshold → click "Good fit" link → feedback recorded.
   4. `matches.spec.ts`: dashboard lists matches, show/hide job and company details, open job detail.

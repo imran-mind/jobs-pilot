@@ -71,9 +71,10 @@ These come from the owner. Do not "improve" them away.
 5. **Never pad the digest.** Send only jobs at or above the user's match threshold, up to their max count. Fewer is fine.
 6. **Minimise PII sent to LLMs.** Strip phone, email, street address before scoring or analysis prompts (`app/llm/pii.py`). Re-add only when rendering the final resume.
 7. **Delete means delete.** "Delete account" removes the user's documents, profile, matches, resumes, feedback and runs.
-8. **Personal tool first, multi-user data model.** Every user-owned document has `user_id`, and every query filters by it, even though Phase 0/1 has one user. No billing or admin UI yet.
-9. **One profile per user** for now. Do not add multi-profile support.
-10. **Track LLM cost from day one.** Every LLM call goes through the shared model factory so usage lands in `llm_usage`.
+8. **Sign-in is email + one-time code only.** No Google/social login, no passwords, no magic links.
+9. **Personal tool first, multi-user data model.** Every user-owned document has `user_id`, and every query filters by it, even though Phase 0/1 has one user. No billing or admin UI yet.
+10. **One profile per user** for now. Do not add multi-profile support.
+11. **Track LLM cost from day one.** Every LLM call goes through the shared model factory so usage lands in `llm_usage`.
 
 ## How to work on a story
 

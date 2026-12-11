@@ -78,7 +78,7 @@ backend/
 │   ├── parsing/             # PDF/DOCX text extraction
 │   ├── rendering/           # resume DOCX/PDF + email templates
 │   ├── email/               # EmailSender interface + Mailpit/Resend impls
-│   ├── auth/                # sessions, magic links, Google OAuth
+│   ├── auth/                # sessions, email one-time codes (OTP), signed links
 │   └── worker/              # scheduler entrypoint and job definitions
 ├── prompts/                 # versioned prompt templates (.md / .jinja)
 ├── tests/{unit,integration,fixtures,evals}
@@ -114,7 +114,7 @@ frontend/
 | LLM | Claude via `langchain-anthropic`. Roles: `reasoning` → `claude-sonnet-5-5`, `extraction` → `claude-haiku-5-5` | Strong structured output; cheaper model for high-volume extraction. Model IDs live in config, never in code. |
 | Embeddings | Voyage AI via `langchain-voyageai` (model in config) | Anthropic has no embeddings API; Voyage is Anthropic's recommended partner. Interface allows swapping. |
 | Scheduler | APScheduler in a separate worker process, MongoDB job store | Simple, no extra broker for a personal tool. Swap to a queue when SaaS needs it. |
-| Auth | Backend-owned: email magic link + Google OAuth, httpOnly session cookie. `ALLOWED_EMAILS` allowlist in Phase 0/1 | One source of truth for users; no auth vendor needed for a personal tool. |
+| Auth | Backend-owned **email + one-time code (OTP) only**: user enters email, receives a 6-digit code by email, enters it; httpOnly session cookie. No passwords, no Google/social login, no magic links. `ALLOWED_EMAILS` allowlist in Phase 0/1 | Owner's choice (decision 13). One source of truth for users; no auth vendor needed for a personal tool. |
 | Email | `EmailSender` interface; Mailpit in dev/test, Resend in prod | Testable locally; proper deliverability in prod (SPF/DKIM/DMARC, List-Unsubscribe). |
 | Resume rendering | DOCX via `python-docx`; PDF from HTML via WeasyPrint | ATS-friendly single-column output; one HTML template drives the preview too. |
 | Package managers | `uv` (backend), `pnpm` (frontend) | Fast, lockfile-first. |
@@ -134,7 +134,8 @@ All config is env-driven (`backend/.env`, `frontend/.env.local`; examples in `*.
 | `FAKE_LLM` | `1` = deterministic fake chat + embedding models (tests, e2e, offline dev) |
 | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | Aggregator source |
 | `EMAIL_PROVIDER` (`mailpit`/`resend`), `RESEND_API_KEY`, `EMAIL_FROM` | Email |
-| `SESSION_SECRET`, `SIGNING_SECRET`, `ALLOWED_EMAILS`, `GOOGLE_CLIENT_ID/SECRET` | Auth and signed links |
+| `SESSION_SECRET`, `SIGNING_SECRET`, `OTP_SECRET`, `ALLOWED_EMAILS` | Auth (sessions, OTP hashing) and signed email links |
+| `OTP_TTL_MINUTES` (10), `OTP_MAX_ATTEMPTS` (5), `OTP_RESEND_COOLDOWN_SECONDS` (60) | One-time code policy |
 | `FILE_ENCRYPTION_KEY` | Encrypts uploaded documents before writing to GridFS |
 | `APP_BASE_URL` | Links in emails |
 | `LANGSMITH_TRACING`, `LANGSMITH_API_KEY` | Optional tracing |
@@ -142,6 +143,7 @@ All config is env-driven (`backend/.env`, `frontend/.env.local`; examples in `*.
 ## 7. Security and privacy
 
 - Uploaded files are encrypted (Fernet) before GridFS; decrypted only in-process.
+- Sign-in codes: 6 random digits (`secrets`), stored only as HMAC-SHA256 with `OTP_SECRET`, expire after 10 min, single use, max 5 wrong attempts per code, a new request invalidates the previous code, 60 s resend cooldown, rate limited per email and IP. The request endpoint always answers the same way so it never reveals whether an email is allowed.
 - Session cookie: httpOnly, Secure, SameSite=Lax. CSRF: same-site cookie + `Origin` check on mutating requests.
 - Signed email links (itsdangerous) carry `user_id`, `match_id`, action, expiry (14 days).
 - PII scrubbing before any analysis/scoring prompt (see CLAUDE.md rule 6).

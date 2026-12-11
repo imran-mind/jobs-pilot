@@ -21,7 +21,7 @@ Top nav (after onboarding): logo "JobPilot" · **Matches** · **Profile** · **D
 ## Screens
 
 ### 1. Sign in (`/sign-in`)
-Headline "The few jobs worth your time, every morning." Three numbered steps (upload, set match bar, get one email a day). "Continue with Google" and email field + "Continue with email". Footer trust line: "We never log in to your LinkedIn or apply on your behalf. Delete your data anytime." Note "Free while in early access."
+Headline "The few jobs worth your time, every morning." Three numbered steps (upload, set match bar, get one email a day). Sign-in is **email + one-time code only** (no Google, no password). Step 1: email field + "Continue with email" → "We sent a 6-digit code to ravi@email.com". Step 2: one code input (`inputmode="numeric"`, `autocomplete="one-time-code"`, accepts paste of the full code, auto-submits on 6 digits), "Resend code" (disabled with a countdown for 60 s), "Use a different email", clear error for wrong or expired code with attempts left. Footer trust line: "We never log in to your LinkedIn or apply on your behalf. Delete your data anytime." Note "Free while in early access."
 
 ### 2. Upload (`/onboarding/upload`)
 Title "Who are you?". Two drop zones:

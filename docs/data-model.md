@@ -19,7 +19,8 @@ Database: `jobpilot` (configurable). All models are Pydantic v2 classes in `back
 |---|---|---|
 | email | str | unique, lowercase |
 | name | str? | |
-| auth_providers | list[{provider: "email"\|"google", subject: str}] | |
+| email_verified_at | datetime | set on first successful code sign-in |
+| last_sign_in_at | datetime | |
 | timezone | str | IANA, e.g. `Asia/Kolkata` |
 | agent | {status: "draft"\|"active"\|"paused", paused_until: datetime?, activated_at} | |
 | plan | "early_access" | placeholder for freemium later |
@@ -27,9 +28,9 @@ Database: `jobpilot` (configurable). All models are Pydantic v2 classes in `back
 
 Indexes: `email` unique.
 
-### `sessions`, `magic_links`
+### `sessions`, `login_codes`
 `sessions`: `{user_id, token_hash, expires_at, user_agent}`; TTL index on `expires_at`.
-`magic_links`: `{email, token_hash, expires_at, used_at}`; TTL index on `expires_at`.
+`login_codes`: `{email, code_hash (HMAC-SHA256), expires_at, attempts: int, used_at, requested_ip, created_at}`; at most one unused code per email (new request replaces it); TTL index on `expires_at`; index on `email`.
 
 ### `documents`
 Uploaded source files. File bytes live in GridFS bucket `uploads` (encrypted).
