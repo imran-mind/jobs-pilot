@@ -1,0 +1,13 @@
+{
+  "_match": "Job: Senior Backend Engineer, Payments at Northwind Pay",
+  "requirements": [
+    {"text": "Java", "kind": "must", "status": "met", "evidence_ids": ["skill_java", "exp_1"]},
+    {"text": "Kafka", "kind": "must", "status": "met", "evidence_ids": ["skill_kafka", "not_a_real_id"]}
+  ],
+  "why_fits": [
+    "Years of Java, Spring Boot and Kafka at Flipkart, the core of this role",
+    "Payments experience at Razorpay matches their ledger work"
+  ],
+  "gaps": ["No AWS on your profile; it's a nice-to-have here"],
+  "adjustment": 4
+}

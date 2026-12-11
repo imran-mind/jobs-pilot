@@ -52,7 +52,7 @@ Base path: `/api/v1`. JSON only (except uploads and file downloads). The FastAPI
 | Method | Path | Notes |
 |---|---|---|
 | GET / PUT | `/preferences` | Full preferences object (`docs/data-model.md`). PUT validates and upserts. |
-| GET | `/preferences/threshold-preview?threshold=75` | `{threshold, est_jobs_per_day, by_threshold: [{threshold, est_jobs_per_day}]}` computed from last 7 days of scored jobs. |
+| GET | `/preferences/threshold-preview?threshold=75` | `{threshold, est_jobs_per_day, by_threshold: [{threshold, est_jobs_per_day}], basis}`. Deterministic scores (no LLM) of the last 7 days of jobs that pass the saved preferences' hard filters, cached 1 h per (user, profile version, preferences). `basis` is `"estimate"` today (stored matches only hold jobs above the current bar, so they can't estimate lower presets). `by_threshold` covers the presets 50/60/70/75/80/90 plus the requested bar. `409 profile_required` before a profile exists. |
 | POST | `/agent/activate` | Sets agent `active`, schedules digests. Requires profile + preferences. |
 | POST | `/agent/pause` | `{days?: int}` (null = until resumed). |
 | POST | `/agent/resume` | |

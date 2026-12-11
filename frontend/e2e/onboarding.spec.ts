@@ -47,6 +47,8 @@ test("onboarding: upload, resolve the Flipkart title, set preferences, start the
   await page.getByLabel("Add locations").press("Enter");
   await page.getByRole("button", { name: "80%" }).click();
   await expect(page.getByTestId("threshold-value")).toHaveText("80%");
+  // The preview is a deterministic estimate over last week's ingested jobs.
+  await expect(page.getByTestId("threshold-preview")).toContainText(/Last week you'd have got/);
   await page.getByRole("button", { name: "Up to 5" }).click();
   await page.getByRole("button", { name: "Start my agent" }).click();
 

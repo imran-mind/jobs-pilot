@@ -16,6 +16,7 @@ import { MAX_JOBS_OPTIONS, THRESHOLD_PRESETS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 import { ChipsInput } from "./chips-input";
+import { ThresholdPreviewLine } from "./threshold-preview";
 
 export const LOCATION_SUGGESTIONS = [
   "Remote · global",
@@ -200,6 +201,7 @@ export function PreferencesForm({
   const [authCountry, setAuthCountry] = useState<string>("IN");
   const [authStatus, setAuthStatus] = useState<string>("citizen");
   const threshold = useWatch({ control, name: "match_threshold" });
+  const maxJobs = useWatch({ control, name: "max_jobs_per_digest" });
   const errors = formState.errors;
 
   return (
@@ -481,6 +483,7 @@ export function PreferencesForm({
           <span>More jobs</span>
           <span>Fewer, better jobs</span>
         </div>
+        <ThresholdPreviewLine threshold={threshold} max={maxJobs} />
       </section>
 
       <section aria-labelledby="digest-heading" className="space-y-5">

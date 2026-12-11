@@ -151,14 +151,18 @@ One per (user, job) that was scored and passed hard filters.
 | user_id, job_id | ObjectId | unique together |
 | profile_version | int | explain score changes after profile edits |
 | score | int 0–100 | final |
-| breakdown | {skills: int, seniority: int, domain: int, semantic: int, llm_adjustment: int} | |
+| breakdown | {skills: int, seniority: int, domain: int, semantic: int, llm_adjustment: int, stale_penalty: int} | `score = clamp(base + llm_adjustment) - stale_penalty` |
 | filters | {location: "pass"\|"unknown", salary: "pass"\|"unknown", work_auth: …} | hard fails are never stored as matches |
+| filter_notes | {check: str} | why a filter passed as "unknown" (e.g. "salary not listed") |
+| job_posted_at | datetime? | copied from the job so ranking ties sort newest first without a join |
 | why_fits | list[str] (≤3) | plain language |
 | gaps | list[str] (≤2) | |
 | requirements | list[{text, kind: "must"\|"nice", status: "met"\|"partial"\|"missing", evidence_ids: [str]}] | for job detail |
 | status | "new"\|"sent"\|"saved"\|"applied"\|"dismissed" | |
 | sent_in_digest_id | ObjectId? | "never send twice" |
 | run_id | ObjectId | |
+
+Re-scoring a job updates its match only while `status` is "new"; once sent, saved, applied or dismissed the match is locked.
 
 Indexes: `(user_id, job_id)` unique; `(user_id, status, score desc)`; `(user_id, created_at desc)`.
 

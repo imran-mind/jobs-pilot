@@ -1,10 +1,15 @@
-from fastapi import APIRouter
+from typing import Annotated
 
-from app.api.deps import ClockDep, CurrentUser, DbDep
+from fastapi import APIRouter, Query
+
+from app.api.deps import ClockDep, CurrentUser, DbDep, SettingsDep
+from app.core.errors import AppError
+from app.db.repositories.jobs import JobRepository
 from app.db.repositories.preferences import PreferencesRepository
 from app.db.repositories.profiles import ProfileRepository
 from app.models.preferences import PreferencesContent
-from app.schemas.preferences import PreferencesOut
+from app.schemas.preferences import PreferencesOut, ThresholdPoint, ThresholdPreview
+from app.services import threshold_preview
 from app.services.preferences import PreferencesService
 
 router = APIRouter(prefix="/preferences", tags=["preferences"])
@@ -26,3 +31,31 @@ async def put_preferences(
 ) -> PreferencesOut:
     prefs = await _service(db, clock).put(user.oid, body)
     return PreferencesOut(**prefs.model_dump(), saved=True)
+
+
+@router.get("/threshold-preview", response_model=ThresholdPreview)
+async def get_threshold_preview(
+    user: CurrentUser,
+    db: DbDep,
+    clock: ClockDep,
+    settings: SettingsDep,
+    threshold: Annotated[int, Query(ge=0, le=100)] = 75,
+) -> ThresholdPreview:
+    """Estimated jobs per day at each preset, from the last 7 days of jobs (no LLM)."""
+    profile = await ProfileRepository(db, clock).get_current(user.oid)
+    if profile is None:
+        raise AppError("profile_required", "Build your profile first", 409)
+    prefs, _ = await _service(db, clock).get(user.oid)
+    scores, _ = await threshold_preview.cached_scores(
+        JobRepository(db, clock), user.oid, profile, prefs, settings, clock
+    )
+    points = sorted({*threshold_preview.PRESETS, threshold})
+    return ThresholdPreview(
+        threshold=threshold,
+        est_jobs_per_day=threshold_preview.per_day(scores, threshold),
+        by_threshold=[
+            ThresholdPoint(threshold=t, est_jobs_per_day=threshold_preview.per_day(scores, t))
+            for t in points
+        ],
+        basis="estimate",
+    )
