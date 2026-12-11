@@ -1,0 +1,24 @@
+{
+  "_match": "Orbit Logistics routes 2M parcels a day.",
+  "seniority": "staff",
+  "min_years": 10,
+  "must_have_skills": [
+    "Java",
+    "Kafka",
+    "Cassandra",
+    "Distributed Systems"
+  ],
+  "nice_to_have_skills": [
+    "Kubernetes"
+  ],
+  "domain": [
+    "logistics"
+  ],
+  "responsibilities": [
+    "Lead the routing engine design",
+    "Mentor engineers"
+  ],
+  "work_mode": "onsite",
+  "visa_sponsorship": null,
+  "salary": null
+}

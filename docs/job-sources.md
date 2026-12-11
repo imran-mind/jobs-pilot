@@ -32,9 +32,16 @@ class JobSource(Protocol):
 
 Later candidates (not MVP): JSearch (RapidAPI), Jooble, Careerjet, official partner programs (LinkedIn, Indeed, Naukri) if a partnership happens.
 
+## Configuration
+
+- `JOB_SOURCES`: comma list of `adzuna,greenhouse,lever,ashby` (default) or `fixtures` (tests and e2e: `tests/fixtures/sources/fixture_jobs.json`, fictional companies, posting dates relative to the clock).
+- Adzuna needs `ADZUNA_APP_ID` and `ADZUNA_APP_KEY`; without them the source is skipped and the run notes it. `ADZUNA_COUNTRIES` (default `in,us,gb,de,nl`) and `ADZUNA_DAILY_BUDGET` (calls per run, default 200).
+- `INGEST_INTERVAL_MINUTES` (default 120), `INGEST_ON_START` (run once 5 s after the worker starts), `ANALYSIS_CONCURRENCY` (default 5).
+- Manual run: `uv run python -m app.cli run-ingest [--source fixtures]`. The worker and the CLI share a Mongo lease, so they never run ingestion twice at once.
+
 ## Company board seed list
 
-`backend/app/sources/seed_boards.yaml` holds an initial list of tech companies with Greenhouse/Lever/Ashby boards across India, US/EU and remote-first companies. `python -m app.cli boards add <provider> <token>` adds one; `boards check` validates all.
+`backend/app/sources/seed_boards.yaml` holds an initial list of tech companies with Greenhouse/Lever/Ashby boards across India, US/EU and remote-first companies. `python -m app.cli boards import` loads the list (also done by `seed dev`); `boards add <provider> <token> --company <name>` adds one; `boards disable`, `boards list`; `boards check` calls every enabled board once and records `last_error` for broken ones (a broken board never fails an ingestion run). Tokens in the seed list come from each company's public board URL and must be re-checked with `boards check` from a machine that can reach the ATS hosts.
 
 ## Ingestion pipeline
 

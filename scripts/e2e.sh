@@ -28,6 +28,7 @@ trap cleanup EXIT
 
 cd "$ROOT/backend"
 uv run python -m app.cli seed e2e
+uv run python -m app.cli run-ingest >"$LOG_DIR/ingest.log" 2>&1 || { cat "$LOG_DIR/ingest.log"; exit 1; }
 uv run uvicorn app.main:app --port "$API_PORT" >"$LOG_DIR/api.log" 2>&1 &
 pids+=($!)
 uv run python -m app.worker >"$LOG_DIR/worker.log" 2>&1 &

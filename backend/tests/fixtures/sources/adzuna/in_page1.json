@@ -1,0 +1,91 @@
+{
+  "count": 3,
+  "mean": 0,
+  "results": [
+    {
+      "id": "4001",
+      "title": "Senior Backend Engineer",
+      "description": "Northwind Pay Pvt. Ltd. is looking for a Senior Backend Engineer. Java, Kafka and AWS…",
+      "redirect_url": "https://www.adzuna.example/land/ad/4001",
+      "created": "2026-12-10T06:00:00Z",
+      "company": {
+        "display_name": "Northwind Pay Pvt. Ltd."
+      },
+      "location": {
+        "display_name": "Bengaluru, Karnataka",
+        "area": [
+          "India",
+          "Karnataka",
+          "Bengaluru"
+        ]
+      },
+      "salary_min": 2500000,
+      "salary_max": 3500000,
+      "salary_is_predicted": "0",
+      "category": {
+        "label": "IT Jobs",
+        "tag": "it-jobs"
+      },
+      "contract_time": "full_time",
+      "latitude": 0,
+      "longitude": 0,
+      "__CLASS__": "Adzuna::API::Response::Job"
+    },
+    {
+      "id": "4002",
+      "title": "Sr. Java Developer",
+      "description": "Tessera Bank is looking for a Sr. Java Developer. Java, Kafka and AWS…",
+      "redirect_url": "https://www.adzuna.example/land/ad/4002",
+      "created": "2026-12-10T06:00:00Z",
+      "company": {
+        "display_name": "Tessera Bank"
+      },
+      "location": {
+        "display_name": "Pune, Maharashtra",
+        "area": [
+          "India",
+          "Maharashtra",
+          "Pune"
+        ]
+      },
+      "salary_min": 1800000,
+      "salary_max": 2400000,
+      "salary_is_predicted": "1",
+      "category": {
+        "label": "IT Jobs",
+        "tag": "it-jobs"
+      },
+      "contract_time": "full_time",
+      "latitude": 0,
+      "longitude": 0,
+      "__CLASS__": "Adzuna::API::Response::Job"
+    },
+    {
+      "id": "4003",
+      "title": "Backend Engineer - Remote",
+      "description": "Lumen Commerce is looking for a Backend Engineer - Remote. Java, Kafka and AWS…",
+      "redirect_url": "https://www.adzuna.example/land/ad/4003",
+      "created": "2026-12-10T06:00:00Z",
+      "company": {
+        "display_name": "Lumen Commerce"
+      },
+      "location": {
+        "display_name": "India",
+        "area": [
+          "India"
+        ]
+      },
+      "salary_min": null,
+      "salary_max": null,
+      "salary_is_predicted": "0",
+      "category": {
+        "label": "IT Jobs",
+        "tag": "it-jobs"
+      },
+      "contract_time": "full_time",
+      "latitude": 0,
+      "longitude": 0,
+      "__CLASS__": "Adzuna::API::Response::Job"
+    }
+  ]
+}

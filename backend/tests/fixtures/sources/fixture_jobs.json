@@ -1,0 +1,206 @@
+[
+  {
+    "id": "fx-1001",
+    "source": "fixtures",
+    "title": "Senior Backend Engineer, Payments",
+    "company": "Northwind Pay",
+    "location": "Bengaluru, Karnataka, India (Hybrid)",
+    "posted_days_ago": 0.5,
+    "salary": "₹40–55 LPA",
+    "url": "https://jobs.example.com/fx-1001",
+    "company_info": {
+      "about": "Northwind Pay builds payment rails for small merchants in India.",
+      "size": "1001-5000",
+      "industry": "Fintech",
+      "website": "https://northwindpay.example.com"
+    },
+    "description_html": "<p>Northwind Pay is hiring. We move money for 20 million merchants. You will design and run the payment ledger services.</p><h3>What you'll do</h3><ul><li>Build Java and Spring Boot services on Kafka</li><li>Run them on Kubernetes</li><li>Own reliability of the ledger</li></ul><h3>You have</h3><ul><li>6+ years building backend systems</li><li>Java, Kafka, PostgreSQL</li><li>Nice to have: Redis, AWS</li></ul><p>Hybrid, 3 days a week in our Bangalore office.</p>"
+  },
+  {
+    "id": "fx-1002",
+    "source": "fixtures",
+    "title": "Senior Software Engineer, Platform",
+    "company": "Lumen Commerce",
+    "location": "Remote - India",
+    "posted_days_ago": 1,
+    "salary": "₹35–45 LPA",
+    "url": "https://jobs.example.com/fx-1002",
+    "company_info": {
+      "about": "Lumen Commerce powers storefronts for D2C brands.",
+      "size": "201-1000",
+      "industry": "E-commerce",
+      "website": "https://lumencommerce.example.com"
+    },
+    "description_html": "<p>Lumen Commerce platform team. Build the internal developer platform.<ul><li>Go and gRPC services</li><li>Kubernetes operators</li><li>AWS infrastructure as code</li></ul><p>5+ years experience. Fully remote within India.</p>"
+  },
+  {
+    "id": "fx-1003",
+    "source": "fixtures",
+    "title": "Staff Backend Engineer",
+    "company": "Orbit Logistics",
+    "location": "Bangalore",
+    "posted_days_ago": 2,
+    "salary": null,
+    "url": "https://jobs.example.com/fx-1003",
+    "company_info": {
+      "about": null,
+      "size": "1001-5000",
+      "industry": "Logistics",
+      "website": "https://orbitlogistics.example.com"
+    },
+    "description_html": "<p>Orbit Logistics routes 2M parcels a day. Lead the design of our routing engine.<ul><li>10+ years building distributed systems</li><li>Java, Kafka, Cassandra</li><li>Mentor a team of 8</li></ul><p>On-site in Bangalore.</p>"
+  },
+  {
+    "id": "fx-1004",
+    "source": "fixtures",
+    "title": "Backend Engineer (Python)",
+    "company": "Quill Health",
+    "location": "Remote",
+    "posted_days_ago": 1,
+    "salary": "$120,000 - $150,000 a year",
+    "url": "https://jobs.example.com/fx-1004",
+    "company_info": {
+      "about": null,
+      "size": "51-200",
+      "industry": "Healthcare",
+      "website": "https://quillhealth.example.com"
+    },
+    "description_html": "<p>Quill Health builds clinic software. Work across our Python APIs.<ul><li>Python, FastAPI, PostgreSQL</li><li>AWS</li><li>4+ years</li></ul><p>Remote anywhere, async-first team.</p>"
+  },
+  {
+    "id": "fx-1005",
+    "source": "fixtures",
+    "title": "Senior Java Developer",
+    "company": "Tessera Bank",
+    "location": "Pune, Maharashtra, India",
+    "posted_days_ago": 1,
+    "salary": null,
+    "url": "https://jobs.example.com/fx-1005",
+    "company_info": {
+      "about": null,
+      "size": "5000+",
+      "industry": "Banking",
+      "website": "https://tesserabank.example.com"
+    },
+    "description_html": "<p>Tessera Bank core banking. Maintain core banking services in Java and Oracle. On-site in Pune, 5 days a week.</p>"
+  },
+  {
+    "id": "fx-1006",
+    "source": "fixtures",
+    "title": "Senior Frontend Engineer",
+    "company": "Pixelcraft",
+    "location": "Bangalore (Hybrid)",
+    "posted_days_ago": 0.5,
+    "salary": null,
+    "url": "https://jobs.example.com/fx-1006",
+    "company_info": {
+      "about": null,
+      "size": "51-200",
+      "industry": "Software",
+      "website": "https://pixelcraft.example.com"
+    },
+    "description_html": "<p>Pixelcraft design tools. Build our editor in React and TypeScript. 5+ years of frontend experience.</p>"
+  },
+  {
+    "id": "fx-1007",
+    "source": "fixtures",
+    "title": "Data Engineer",
+    "company": "Riverstone Analytics",
+    "location": "Hyderabad (Hybrid)",
+    "posted_days_ago": 3,
+    "salary": null,
+    "url": "https://jobs.example.com/fx-1007",
+    "company_info": {
+      "about": null,
+      "size": "201-1000",
+      "industry": "Analytics",
+      "website": "https://riverstoneanalytics.example.com"
+    },
+    "description_html": "<p>Riverstone Analytics data platform. Build pipelines with Spark and Airflow on AWS. 3+ years.</p>"
+  },
+  {
+    "id": "fx-1008",
+    "source": "fixtures",
+    "title": "Senior Backend Engineer",
+    "company": "Kestrel Cloud",
+    "location": "Berlin, Germany",
+    "posted_days_ago": 2,
+    "salary": "€75k - €90k",
+    "url": "https://jobs.example.com/fx-1008",
+    "company_info": {
+      "about": null,
+      "size": "201-1000",
+      "industry": "Cloud",
+      "website": "https://kestrelcloud.example.com"
+    },
+    "description_html": "<p>Kestrel Cloud storage team. Build our object storage in Go and Java. We sponsor visas and relocation. On-site in Berlin. 6+ years.</p>"
+  },
+  {
+    "id": "fx-2001",
+    "source": "adzuna",
+    "title": "Sr. Backend Engineer, Payments",
+    "company": "Northwind Pay Pvt. Ltd.",
+    "location": "Bengaluru, Karnataka",
+    "posted_days_ago": 0.4,
+    "salary": "₹40–55 LPA",
+    "url": "https://jobs.example.com/fx-2001",
+    "company_info": {
+      "about": null,
+      "size": null,
+      "industry": null,
+      "website": "https://northwindpaypvt.ltd..example.com"
+    },
+    "description_html": "<p>Northwind Pay is hiring. We move money for 20 million merchants. You will design and run the payment ledger services.</p><h3>What you'll do</h3><ul><li>Build Java and Spring Boot services on Kafka</li><li>Run them on Kubernetes</li><li>Own reliability of the ledger</li></ul><h3>You have</h3><ul><li>6+ years building backend systems</li><li>Java, Kafka, PostgreSQL</li><li>Nice to have: Redis, AWS</li></ul><p>Hybrid, 3 days a week in our Bangalore office.</p>"
+  },
+  {
+    "id": "fx-3001",
+    "source": "fixtures",
+    "title": "Work From Home Data Entry",
+    "company": "",
+    "location": "Remote",
+    "posted_days_ago": 0.2,
+    "salary": null,
+    "url": "https://jobs.example.com/fx-3001",
+    "company_info": {
+      "about": null,
+      "size": null,
+      "industry": null,
+      "website": null
+    },
+    "description_html": "<p>Earn from home today. Earn ₹50,000 per week. Pay a small registration fee to start. Contact us on WhatsApp only: +91 90000 00000.</p>"
+  },
+  {
+    "id": "fx-3002",
+    "source": "fixtures",
+    "title": "Senior Platform Engineer",
+    "company": "Granite Systems",
+    "location": "Bangalore",
+    "posted_days_ago": 45,
+    "salary": null,
+    "url": "https://jobs.example.com/fx-3002",
+    "company_info": {
+      "about": null,
+      "size": null,
+      "industry": null,
+      "website": "https://granitesystems.example.com"
+    },
+    "description_html": "<p>Granite Systems platform. Kubernetes, Go and AWS. 6+ years. Hybrid in Bangalore.</p>"
+  },
+  {
+    "id": "fx-1009",
+    "source": "fixtures",
+    "title": "Engineering Manager, Payments",
+    "company": "Northwind Pay",
+    "location": "Bangalore",
+    "posted_days_ago": 1,
+    "salary": null,
+    "url": "https://jobs.example.com/fx-1009",
+    "company_info": {
+      "about": null,
+      "size": "1001-5000",
+      "industry": "Fintech",
+      "website": "https://northwindpay.example.com"
+    },
+    "description_html": "<p>Northwind Pay engineering leadership. Lead two backend teams. 10+ years, 3+ managing.</p>"
+  }
+]

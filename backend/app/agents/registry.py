@@ -14,6 +14,7 @@ type Builder = Callable[[Deps, BaseCheckpointSaver[Any] | None], CompiledStateGr
 GRAPHS: dict[str, str] = {
     "echo": "app.agents.echo.graph",
     "profile_ingestion": "app.agents.profile_ingestion.graph",
+    "job_analysis": "app.agents.job_analysis.graph",
     "job_ingestion": "app.agents.job_ingestion.graph",
     "matching": "app.agents.matching.graph",
     "tailoring": "app.agents.tailoring.graph",

@@ -113,7 +113,7 @@ Index: `user_id` unique.
 ### `jobs` (shared pool, not user-owned)
 | Field | Type | Notes |
 |---|---|---|
-| source | "adzuna"\|"greenhouse"\|"lever"\|"ashby"\|"user_submitted" | |
+| source | "adzuna"\|"greenhouse"\|"lever"\|"ashby"\|"fixtures"\|"user_submitted" | `fixtures` only with `JOB_SOURCES=fixtures` (tests, e2e) |
 | source_job_id | str | unique with source |
 | url, apply_url | str | |
 | title, title_normalized | str | |
@@ -131,15 +131,18 @@ Index: `user_id` unique.
 | quality | {is_stale: bool, is_suspected_scam: bool, reasons: list[str]} | |
 | analysis | JDAnalysis? | see below; null until analyzed |
 | embedding | list[float]? | |
-| status | "active"\|"closed" | closed when no longer returned by its source |
+| status | "active"\|"closed" | closed when not seen by its source for 7 days (`closed_at` set); a closed job seen again reopens and counts as a repost |
 | submitted_by | ObjectId? | user_id for user-submitted jobs |
 
-`JDAnalysis`: `{ schema_version, seniority, min_years, must_have_skills: [{name, canonical}], nice_to_have_skills: [...], domain: [...], responsibilities: [str], work_mode, visa_sponsorship: bool?, salary?: Money, model, analyzed_at }`.
+`JDAnalysis`: `{ schema_version, content_hash (of the job content it analysed; re-analysed when it differs), seniority, min_years, must_have_skills: [{name, canonical}], nice_to_have_skills: [...], domain: [...], responsibilities: [str], work_mode, visa_sponsorship: bool?, salary?: Money, model, analyzed_at }`.
 
 Indexes: `(source, source_job_id)` unique; `fingerprint`; `content_hash`; `posted_at`; `status`. Vector index `jobs_embedding` on `embedding` with filter fields `status`, `posted_at`, `work_mode`.
 
 ### `company_boards`
 ATS boards to poll. `{ provider: "greenhouse"|"lever"|"ashby", board_token: str, company: str, enabled: bool, regions: [..], last_polled_at, last_error }`. Index: `(provider, board_token)` unique.
+
+### `worker_locks`, `scheduler_jobs`
+`worker_locks`: `{_id: job name, owner, expires_at, acquired_at}`, a lease so only one worker runs a job (e.g. `ingest`) at a time; an expired lease can be taken over. `scheduler_jobs`: APScheduler's MongoDB job store (owned by APScheduler).
 
 ### `matches`
 One per (user, job) that was scored and passed hard filters.

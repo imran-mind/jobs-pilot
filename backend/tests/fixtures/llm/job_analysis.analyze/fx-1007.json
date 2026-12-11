@@ -1,0 +1,22 @@
+{
+  "_match": "Riverstone Analytics data platform.",
+  "seniority": "mid",
+  "min_years": 3,
+  "must_have_skills": [
+    "Spark",
+    "Airflow",
+    "Python"
+  ],
+  "nice_to_have_skills": [
+    "AWS"
+  ],
+  "domain": [
+    "analytics"
+  ],
+  "responsibilities": [
+    "Build data pipelines"
+  ],
+  "work_mode": "hybrid",
+  "visa_sponsorship": null,
+  "salary": null
+}

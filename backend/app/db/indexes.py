@@ -117,26 +117,24 @@ async def apply_vector_indexes(db: Db, settings: Settings, max_wait: float = 180
     coll = db["jobs"]
     if "jobs" not in await db.list_collection_names():
         await db.create_collection("jobs")
-    existing: list[str] = []
+    # Both listing and creating can fail with "Error connecting to Search Index Management
+    # service" while a fresh Atlas Local warms up, so the whole step is retried.
     async with asyncio.timeout(max_wait):
         while True:
             try:
                 existing = [ix["name"] async for ix in await coll.list_search_indexes()]
-                break
+                if JOBS_VECTOR_INDEX not in existing:
+                    await coll.create_search_index(
+                        SearchIndexModel(
+                            definition=vector_index_definition(settings),
+                            name=JOBS_VECTOR_INDEX,
+                            type="vectorSearch",
+                        )
+                    )
+                    log.info("db.vector_index_created", name=JOBS_VECTOR_INDEX)
+                return
             except OperationFailure as exc:
+                if "already exists" in str(exc).lower():
+                    return
                 log.info("db.search_service_waiting", error=str(exc)[:120])
                 await asyncio.sleep(2)
-    if JOBS_VECTOR_INDEX in existing:
-        return
-    try:
-        await coll.create_search_index(
-            SearchIndexModel(
-                definition=vector_index_definition(settings),
-                name=JOBS_VECTOR_INDEX,
-                type="vectorSearch",
-            )
-        )
-        log.info("db.vector_index_created", name=JOBS_VECTOR_INDEX)
-    except OperationFailure as exc:  # pragma: no cover - depends on server
-        log.warning("db.vector_index_failed", error=str(exc))
-        raise
