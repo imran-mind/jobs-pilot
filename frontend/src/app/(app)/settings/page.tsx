@@ -1,3 +1,7 @@
-export default function Page() {
-  return <h1 className="text-[32px] font-semibold tracking-tight">Settings</h1>;
+"use client";
+
+import { PreferencesScreen } from "@/components/preferences/preferences-screen";
+
+export default function SettingsPage() {
+  return <PreferencesScreen mode="settings" onDone={() => undefined} />;
 }

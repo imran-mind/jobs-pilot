@@ -7,6 +7,7 @@ from app.core.errors import AppError
 from app.db.repositories.users import UserRepository
 from app.models.user import User
 from app.schemas.auth import AgentOut, MeOut, MePatch
+from app.services.agent import is_forward
 
 router = APIRouter(prefix="/me", tags=["me"])
 
@@ -31,6 +32,9 @@ async def get_me(user: CurrentUser) -> MeOut:
 @router.patch("", response_model=MeOut)
 async def patch_me(body: MePatch, user: CurrentUser, db: DbDep, clock: ClockDep) -> MeOut:
     fields = body.model_dump(exclude_unset=True)
+    step = fields.get("onboarding_step")
+    if step is not None and not is_forward(user.onboarding_step, step):
+        raise AppError("onboarding_backwards", "Onboarding can only move forward", 409)
     if "timezone" in fields and fields["timezone"] not in available_timezones():
         raise AppError("invalid_timezone", "Unknown timezone", 422)
     updated = await UserRepository(db, clock).set_fields(user.oid, fields) if fields else user

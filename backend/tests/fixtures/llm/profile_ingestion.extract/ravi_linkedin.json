@@ -1,0 +1,70 @@
+{
+  "_match": "Top Skills",
+  "contact": {
+    "name": "Ravi Menon",
+    "email": "ravi.menon@example.com",
+    "phone": null,
+    "location": "Bengaluru, Karnataka, India",
+    "linkedin_url": "www.linkedin.com/in/ravi-menon-example"
+  },
+  "headline": "Senior Backend Engineer at Flipkart | Payments | Kafka",
+  "summary": "Backend engineer with 7 years building high-throughput payment and order systems in Java, Python and Go. I like owning services end to end, from design to on-call.",
+  "experiences": [
+    {
+      "company": "Flipkart",
+      "title": "Senior Software Engineer",
+      "start": "2022-03",
+      "end": null,
+      "location": "Bangalore, India",
+      "bullets": [
+        "Built idempotent payment-status consumers on Kafka, cutting duplicate refunds by 38%",
+        "Led migration of the order service from a monolith to 6 Spring Boot microservices on Kubernetes"
+      ],
+      "skills": []
+    },
+    {
+      "company": "Razorpay",
+      "title": "Software Engineer II",
+      "start": "2019-07",
+      "end": "2022-02",
+      "location": "Bangalore, India",
+      "bullets": [
+        "Designed the settlement reconciliation pipeline in Python processing 2M transactions a day",
+        "Built REST and gRPC APIs in Go for merchant payouts"
+      ],
+      "skills": []
+    },
+    {
+      "company": "Infosys",
+      "title": "Software Engineer",
+      "start": "2017-06",
+      "end": "2019-06",
+      "location": "Mysore, India",
+      "bullets": [
+        "Maintained Java services for a banking client's loan origination system",
+        "Automated deployments with Jenkins and Ansible, cutting release time from 2 days to 4 hours"
+      ],
+      "skills": []
+    }
+  ],
+  "education": [
+    {
+      "institution": "National Institute of Technology Calicut",
+      "degree": "Bachelor of Technology - BTech, Computer Science",
+      "start": "2013-01",
+      "end": "2017-01"
+    }
+  ],
+  "certifications": [
+    {
+      "name": "AWS Certified Developer – Associate",
+      "issuer": null,
+      "date": null
+    }
+  ],
+  "skills": [
+    "Kafka",
+    "Java",
+    "Distributed Systems"
+  ]
+}

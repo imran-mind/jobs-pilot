@@ -31,6 +31,7 @@ Indexes: `email` unique.
 ### `sessions`, `login_codes`
 `sessions`: `{user_id, token_hash, expires_at, user_agent}`; TTL index on `expires_at`.
 `login_codes`: `{email, code_hash (HMAC-SHA256), expires_at, attempts: int, used_at, requested_ip, created_at}`; at most one unused code per email (new request replaces it); TTL index on `expires_at`; index on `email`.
+`login_requests`: `{email, ip, created_at}`, one row per code request; drives the resend cooldown and rate limits (30/h per IP, 6/h per email). Indexes on `(email, created_at)` and `(ip, created_at)`; TTL 24 h on `created_at`.
 
 ### `documents`
 Uploaded source files. File bytes live in GridFS bucket `uploads` (encrypted).
@@ -45,7 +46,7 @@ Uploaded source files. File bytes live in GridFS bucket `uploads` (encrypted).
 | parse_status | "pending"\|"parsed"\|"failed" | |
 | parse_summary | {roles: int, skills: int}? | shown on upload screen |
 
-Plus on `users`-adjacent: `linkedin_url` stored in `profiles.contact.linkedin_url`.
+Plus `linkedin_url`: stored on `users.linkedin_url` (set by `PUT /profile/linkedin-url`, link only, never fetched) and copied into `profiles.contact.linkedin_url` when a profile is built.
 
 Indexes: `(user_id, kind)`.
 

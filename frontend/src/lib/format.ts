@@ -113,3 +113,19 @@ export function initials(name: string | null | undefined, email?: string): strin
       .join("") || "?"
   );
 }
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "2021-03" → "Mar 2021"; null → "Present" (for end dates). */
+export function formatMonth(ym: string | null | undefined, empty = "Present"): string {
+  if (!ym) return empty;
+  const [y, m] = ym.split("-");
+  const idx = Number(m) - 1;
+  return idx >= 0 && idx < 12 ? `${MONTHS[idx]} ${y}` : y;
+}
+
+export function formatYears(years: number): string {
+  if (years <= 0) return "under 1 yr";
+  const rounded = years < 1 ? 1 : Math.round(years);
+  return `${rounded} ${rounded === 1 ? "yr" : "yrs"}`;
+}

@@ -32,3 +32,12 @@ export function useSignOut() {
     },
   });
 }
+
+export function useUpdateMe() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { name?: string | null; timezone?: string }) =>
+      unwrap<Me>(api.PATCH("/api/v1/me", { body })),
+    onSuccess: (me) => qc.setQueryData(meKey, me),
+  });
+}

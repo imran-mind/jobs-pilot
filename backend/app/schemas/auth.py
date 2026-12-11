@@ -37,6 +37,7 @@ class MeOut(BaseModel):
 class MePatch(BaseModel):
     name: str | None = Field(default=None, max_length=120)
     timezone: str | None = None
+    onboarding_step: Literal["upload", "profile", "preferences"] | None = None
 
 
 class TestLoginIn(BaseModel):
