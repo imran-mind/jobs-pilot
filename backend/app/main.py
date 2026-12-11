@@ -21,6 +21,7 @@ from app.db.indexes import apply_indexes
 from app.db.repositories.llm_usage import LlmUsageRepository
 from app.email.base import EmailSender, get_email_sender
 from app.llm.usage import UsageCallbackHandler
+from app.services.scheduler import DigestScheduler, NoopScheduler
 
 log = structlog.get_logger(__name__)
 
@@ -36,6 +37,7 @@ def create_app(
     connect_db: bool = True,
     clock: Clock | None = None,
     email: EmailSender | None = None,
+    scheduler: DigestScheduler | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings)
@@ -88,6 +90,7 @@ def create_app(
     app.state.db = None
     app.state.clock = clock or SystemClock()
     app.state.email = email or get_email_sender(settings)
+    app.state.scheduler = scheduler or NoopScheduler()
     app.add_middleware(OriginCheckMiddleware, allowed_origin=settings.app_base_url)
     app.add_middleware(RequestIdMiddleware)
     install_error_handlers(app)

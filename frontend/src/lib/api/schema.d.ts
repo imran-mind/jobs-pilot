@@ -26,6 +26,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/agent/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Activate */
+        post: operations["agent_activate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agent/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause */
+        post: operations["agent_pause"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agent/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resume */
+        post: operations["agent_resume"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/otp/request": {
         parameters: {
             query?: never;
@@ -77,6 +128,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Documents */
+        get: operations["documents_list_documents"];
+        put?: never;
+        /** Upload Document */
+        post: operations["documents_upload_document"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Document */
+        delete: operations["documents_delete_document"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -110,6 +196,183 @@ export interface paths {
         head?: never;
         /** Patch Me */
         patch: operations["me_patch_me"];
+        trace?: never;
+    };
+    "/api/v1/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Preferences */
+        get: operations["preferences_get_preferences"];
+        /** Put Preferences */
+        put: operations["preferences_put_preferences"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Profile */
+        get: operations["profile_get_profile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Profile */
+        patch: operations["profile_patch_profile"];
+        trace?: never;
+    };
+    "/api/v1/profile/build": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Build Profile */
+        post: operations["profile_build_profile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile/conflicts/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve Conflicts */
+        post: operations["profile_resolve_conflicts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile/experiences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Experience */
+        post: operations["profile_add_experience"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile/experiences/{exp_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Experience */
+        delete: operations["profile_delete_experience"];
+        options?: never;
+        head?: never;
+        /** Edit Experience */
+        patch: operations["profile_edit_experience"];
+        trace?: never;
+    };
+    "/api/v1/profile/linkedin-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Linkedin Url
+         * @description Stored for reference only. We never fetch LinkedIn (product rule 2).
+         */
+        put: operations["profile_put_linkedin_url"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile/skills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Skill */
+        post: operations["profile_add_skill"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile/skills/{skill_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Skill */
+        delete: operations["profile_delete_skill"];
+        options?: never;
+        head?: never;
+        /** Edit Skill */
+        patch: operations["profile_edit_skill"];
+        trace?: never;
+    };
+    "/api/v1/profile/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Versions */
+        get: operations["profile_list_versions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
 }
@@ -164,6 +427,182 @@ export interface components {
             /** Step */
             step?: string | null;
         };
+        /** Body_documents_upload_document */
+        Body_documents_upload_document: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "resume" | "linkedin_pdf";
+        };
+        /** Bullet */
+        Bullet: {
+            /** Id */
+            id: string;
+            /**
+             * Sources
+             * @default []
+             */
+            sources: ("resume" | "linkedin_pdf" | "user")[];
+            /** Text */
+            text: string;
+        };
+        /** Certification */
+        Certification: {
+            /** Date */
+            date?: string | null;
+            /** Id */
+            id: string;
+            /** Issuer */
+            issuer?: string | null;
+            /** Name */
+            name: string;
+        };
+        /** Conflict */
+        Conflict: {
+            /** Field */
+            field: string;
+            /** Id */
+            id: string;
+            /**
+             * Label
+             * @default
+             */
+            label: string;
+            /** Options */
+            options: components["schemas"]["ConflictOption"][];
+            /** Resolved Value */
+            resolved_value?: string | null;
+        };
+        /** ConflictOption */
+        ConflictOption: {
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "resume" | "linkedin_pdf" | "user";
+            /** Value */
+            value: string | null;
+        };
+        /** Contact */
+        Contact: {
+            /** Email */
+            email?: string | null;
+            /** Linkedin Url */
+            linkedin_url?: string | null;
+            /** Location */
+            location?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Phone */
+            phone?: string | null;
+        };
+        /** DocumentOut */
+        DocumentOut: {
+            /** Filename */
+            filename: string;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "resume" | "linkedin_pdf";
+            /** Parse Error */
+            parse_error?: string | null;
+            /**
+             * Parse Status
+             * @enum {string}
+             */
+            parse_status: "pending" | "parsed" | "failed";
+            parse_summary?: components["schemas"]["ParseSummary"] | null;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Updated At */
+            updated_at?: string | null;
+        };
+        /** Education */
+        Education: {
+            /** Degree */
+            degree?: string | null;
+            /** End */
+            end?: string | null;
+            /** Id */
+            id: string;
+            /** Institution */
+            institution: string;
+            /** Start */
+            start?: string | null;
+        };
+        /** Experience */
+        Experience: {
+            /**
+             * Bullets
+             * @default []
+             */
+            bullets: components["schemas"]["Bullet"][];
+            /** Company */
+            company: string;
+            /** End */
+            end?: string | null;
+            /** Id */
+            id: string;
+            /** Location */
+            location?: string | null;
+            /**
+             * Skills
+             * @default []
+             */
+            skills: string[];
+            /**
+             * Sources
+             * @default []
+             */
+            sources: ("resume" | "linkedin_pdf" | "user")[];
+            /** Start */
+            start?: string | null;
+            /** Title */
+            title: string;
+        };
+        /** ExperienceIn */
+        ExperienceIn: {
+            /** Bullets */
+            bullets?: string[];
+            /** Company */
+            company: string;
+            /** End */
+            end?: string | null;
+            /** Location */
+            location?: string | null;
+            /** Skills */
+            skills?: string[];
+            /** Start */
+            start?: string | null;
+            /** Title */
+            title: string;
+        };
+        /** ExperiencePatch */
+        ExperiencePatch: {
+            /** Bullets */
+            bullets?: string[] | null;
+            /** Company */
+            company?: string | null;
+            /** End */
+            end?: string | null;
+            /** Location */
+            location?: string | null;
+            /** Skills */
+            skills?: string[] | null;
+            /** Start */
+            start?: string | null;
+            /** Title */
+            title?: string | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -183,6 +622,33 @@ export interface components {
             status: "ok";
             /** Version */
             version: string;
+        };
+        /** LinkedinUrlIn */
+        LinkedinUrlIn: {
+            /** Url */
+            url: string;
+        };
+        /** LinkedinUrlOut */
+        LinkedinUrlOut: {
+            /** Url */
+            url: string;
+        };
+        /** Location */
+        Location: {
+            /** City */
+            city?: string | null;
+            /** Country Code */
+            country_code?: string | null;
+            /**
+             * Kind
+             * @default city
+             * @enum {string}
+             */
+            kind: "city" | "country" | "remote_global" | "remote_region";
+            /** Label */
+            label: string;
+            /** Region */
+            region?: string | null;
         };
         /** MeOut */
         MeOut: {
@@ -210,6 +676,8 @@ export interface components {
         MePatch: {
             /** Name */
             name?: string | null;
+            /** Onboarding Step */
+            onboarding_step?: ("upload" | "profile" | "preferences") | null;
             /** Timezone */
             timezone?: string | null;
         };
@@ -231,10 +699,289 @@ export interface components {
              */
             email: string;
         };
+        /** ParseSummary */
+        ParseSummary: {
+            /**
+             * Roles
+             * @default 0
+             */
+            roles: number;
+            /**
+             * Skills
+             * @default 0
+             */
+            skills: number;
+        };
+        /** PauseIn */
+        PauseIn: {
+            /** Days */
+            days?: number | null;
+        };
+        /** PreferencesContent */
+        PreferencesContent: {
+            /** Company Sizes */
+            company_sizes?: ("1-50" | "51-200" | "201-1000" | "1001-5000" | "5000+")[];
+            /**
+             * Delivery Time
+             * @default 08:00
+             */
+            delivery_time: string;
+            /** Excluded Companies */
+            excluded_companies?: string[];
+            /** Excluded Industries */
+            excluded_industries?: string[];
+            /**
+             * Frequency
+             * @default daily
+             * @enum {string}
+             */
+            frequency: "daily" | "weekdays" | "weekly";
+            /** Locations */
+            locations?: components["schemas"]["Location"][];
+            /**
+             * Match Threshold
+             * @default 75
+             */
+            match_threshold: number;
+            /**
+             * Max Jobs Per Digest
+             * @default 10
+             * @enum {integer}
+             */
+            max_jobs_per_digest: 5 | 10 | 20;
+            /** Notice Period Days */
+            notice_period_days?: number | null;
+            salary_floor?: components["schemas"]["SalaryFloor"] | null;
+            /**
+             * Tailor Top K
+             * @default 3
+             */
+            tailor_top_k: number;
+            /**
+             * Tailored Resumes Enabled
+             * @default true
+             */
+            tailored_resumes_enabled: boolean;
+            /** Target Titles */
+            target_titles?: string[];
+            /** Work Authorization */
+            work_authorization?: components["schemas"]["WorkAuthorization"][];
+            /** Work Modes */
+            work_modes?: ("onsite" | "hybrid" | "remote")[];
+        };
+        /** PreferencesOut */
+        PreferencesOut: {
+            /** Company Sizes */
+            company_sizes?: ("1-50" | "51-200" | "201-1000" | "1001-5000" | "5000+")[];
+            /**
+             * Delivery Time
+             * @default 08:00
+             */
+            delivery_time: string;
+            /** Excluded Companies */
+            excluded_companies?: string[];
+            /** Excluded Industries */
+            excluded_industries?: string[];
+            /**
+             * Frequency
+             * @default daily
+             * @enum {string}
+             */
+            frequency: "daily" | "weekdays" | "weekly";
+            /** Locations */
+            locations?: components["schemas"]["Location"][];
+            /**
+             * Match Threshold
+             * @default 75
+             */
+            match_threshold: number;
+            /**
+             * Max Jobs Per Digest
+             * @default 10
+             * @enum {integer}
+             */
+            max_jobs_per_digest: 5 | 10 | 20;
+            /** Notice Period Days */
+            notice_period_days?: number | null;
+            salary_floor?: components["schemas"]["SalaryFloor"] | null;
+            /**
+             * Saved
+             * @description False while these are suggested defaults
+             */
+            saved: boolean;
+            /**
+             * Tailor Top K
+             * @default 3
+             */
+            tailor_top_k: number;
+            /**
+             * Tailored Resumes Enabled
+             * @default true
+             */
+            tailored_resumes_enabled: boolean;
+            /** Target Titles */
+            target_titles?: string[];
+            /** Work Authorization */
+            work_authorization?: components["schemas"]["WorkAuthorization"][];
+            /** Work Modes */
+            work_modes?: ("onsite" | "hybrid" | "remote")[];
+        };
+        /** ProfileOut */
+        ProfileOut: {
+            /**
+             * Certifications
+             * @default []
+             */
+            certifications: components["schemas"]["Certification"][];
+            /**
+             * Conflicts
+             * @default []
+             */
+            conflicts: components["schemas"]["Conflict"][];
+            /** @default {} */
+            contact: components["schemas"]["Contact"];
+            /**
+             * Domains
+             * @default []
+             */
+            domains: string[];
+            /**
+             * Education
+             * @default []
+             */
+            education: components["schemas"]["Education"][];
+            /**
+             * Experiences
+             * @default []
+             */
+            experiences: components["schemas"]["Experience"][];
+            /** Headline */
+            headline?: string | null;
+            /** Pending Run Id */
+            pending_run_id?: string | null;
+            /** Seniority */
+            seniority?: ("intern" | "junior" | "mid" | "senior" | "staff" | "principal" | "manager" | "director") | null;
+            /**
+             * Skills
+             * @default []
+             */
+            skills: components["schemas"]["Skill"][];
+            /**
+             * Status
+             * @description 'ready', or 'draft' while conflicts wait for you
+             */
+            status: string;
+            /** Summary */
+            summary?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Version */
+            version: number;
+            /**
+             * Years Experience
+             * @default 0
+             */
+            years_experience: number;
+        };
+        /** ProfilePatch */
+        ProfilePatch: {
+            /** Domains */
+            domains?: string[] | null;
+            /** Headline */
+            headline?: string | null;
+            /** Location */
+            location?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Seniority */
+            seniority?: ("intern" | "junior" | "mid" | "senior" | "staff" | "principal" | "manager" | "director") | null;
+            /** Summary */
+            summary?: string | null;
+        };
+        /** ProfileVersionOut */
+        ProfileVersionOut: {
+            /** Change Summary */
+            change_summary?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Version */
+            version: number;
+        };
+        /** Resolution */
+        Resolution: {
+            /** Conflict Id */
+            conflict_id: string;
+            /** Value */
+            value: string | null;
+        };
+        /** ResolveIn */
+        ResolveIn: {
+            /** Resolutions */
+            resolutions: components["schemas"]["Resolution"][];
+        };
+        /** ResolveOut */
+        ResolveOut: {
+            /** Run Id */
+            run_id?: string | null;
+            /** Version */
+            version?: number | null;
+        };
+        /** RunStarted */
+        RunStarted: {
+            /** Run Id */
+            run_id: string;
+        };
+        /** SalaryFloor */
+        SalaryFloor: {
+            /** Amount */
+            amount: number;
+            /** Currency */
+            currency: string;
+            /**
+             * Period
+             * @default year
+             * @constant
+             */
+            period: "year";
+        };
         /** SignInOut */
         SignInOut: {
             /** Next */
             next: string;
+        };
+        /** Skill */
+        Skill: {
+            /** Canonical */
+            canonical: string;
+            /**
+             * Evidence
+             * @default []
+             */
+            evidence: string[];
+            /** Id */
+            id: string;
+            /** Last Used */
+            last_used?: string | null;
+            /** Name */
+            name: string;
+            /**
+             * User Added
+             * @default false
+             */
+            user_added: boolean;
+            /**
+             * Years Used
+             * @default 0
+             */
+            years_used: number;
+        };
+        /** SkillIn */
+        SkillIn: {
+            /** Name */
+            name: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -248,6 +995,16 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** WorkAuthorization */
+        WorkAuthorization: {
+            /** Country Code */
+            country_code: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "citizen" | "permit" | "needs_sponsorship";
         };
     };
     responses: never;
@@ -285,6 +1042,79 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    agent_activate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeOut"];
+                };
+            };
+        };
+    };
+    agent_pause: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PauseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    agent_resume: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeOut"];
                 };
             };
         };
@@ -371,6 +1201,88 @@ export interface operations {
             };
         };
     };
+    documents_list_documents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentOut"][];
+                };
+            };
+        };
+    };
+    documents_upload_document: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_documents_upload_document"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    documents_delete_document: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_health: {
         parameters: {
             query?: never;
@@ -440,6 +1352,416 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preferences_get_preferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreferencesOut"];
+                };
+            };
+        };
+    };
+    preferences_put_preferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreferencesContent"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreferencesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    profile_get_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+        };
+    };
+    profile_patch_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfilePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    profile_build_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunStarted"];
+                };
+            };
+        };
+    };
+    profile_resolve_conflicts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResolveOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    profile_add_experience: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExperienceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    profile_delete_experience: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exp_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    profile_edit_experience: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exp_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExperiencePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    profile_put_linkedin_url: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkedinUrlIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkedinUrlOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    profile_add_skill: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SkillIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    profile_delete_skill: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                skill_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    profile_edit_skill: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                skill_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SkillIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    profile_list_versions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileVersionOut"][];
                 };
             };
         };
