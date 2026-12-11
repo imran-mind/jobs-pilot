@@ -130,6 +130,9 @@ Implementation notes:
 - There is no untailored fallback for a letter: `give_up` stores `failed` with no text, and the UI says so.
 - Runs only when the user turned on `outreach_drafts_enabled`. We never send anything; the UI only copies to the clipboard (rule 3).
 
+### 6b. Instant alerts (S70, no graph of its own)
+After each scheduled ingestion, `app/services/instant_alerts.send_instant_alerts` runs the matching graph on that run's new jobs (`job_ids` with `paste=False`, so hard filters, the digest bar and the cap still apply) for each active user with `instant_alerts_enabled`. A match at or above max(`alert_threshold`, `match_threshold`) is claimed (`matches.claim_alert`: status `sent`, `alerted_at`) and emailed alone; at most 3 per local day, best first. A failed send releases the claim so the digest still carries the job. Alerts go out within minutes of ingestion, so the delay is bounded by `INGEST_INTERVAL_MINUTES`.
+
 ## 7. Digest graph (`digest`)
 
 Per user per scheduled slot. Checkpointed.

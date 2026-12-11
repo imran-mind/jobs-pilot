@@ -129,7 +129,8 @@ async def test_weekly_tick_computes_once_per_user_per_week(db: Db, clock: FixedC
         await feedback(db, clock, uids[0], mid, "good_fit")
 
     assert await insights_tick(db, clock) == 2  # inactive users are skipped
-    assert await insights_tick(db, clock) == 0  # already done this week
+    # Ravi's is settled for the week; the user without enough feedback is retried.
+    assert await insights_tick(db, clock) == 1
     repo = SkillInsightRepository(db, clock)
     first = await repo.get_week(uids[0], "2026-12-07")
     assert first is not None and [g.skill for g in first.gaps] == ["Cassandra", "Terraform"]
@@ -138,3 +139,17 @@ async def test_weekly_tick_computes_once_per_user_per_week(db: Db, clock: FixedC
     clock.advance(days=7)
     assert await insights_tick(db, clock) == 2
     assert await repo.get_week(uids[0], "2026-12-14") is not None
+
+
+async def test_insight_without_enough_feedback_is_not_frozen_for_the_week(
+    app_client: httpx.AsyncClient, ravi: str, db: Db, clock: FixedClock
+) -> None:
+    uid = ObjectId(ravi)
+    a, b, c, _ = await seed(db, clock, uid)
+    early = (await app_client.get("/api/v1/insights/skill-gaps")).json()
+    assert early["jobs_considered"] == 0 and early["gaps"] == []
+    for mid in (a, b, c):
+        await feedback(db, clock, uid, mid, "good_fit")
+    later = (await app_client.get("/api/v1/insights/skill-gaps")).json()
+    assert later["week_start"] == early["week_start"]
+    assert [g["skill"] for g in later["gaps"]] == ["Cassandra", "Terraform"]

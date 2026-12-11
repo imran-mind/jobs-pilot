@@ -21,12 +21,16 @@ from app.db.repositories.users import UserRepository
 from app.models.insights import SkillInsight
 from app.models.profile import Profile
 from app.services import skills
-from app.services.skill_gaps import JobSkills, skill_gaps, week_start
+from app.services.skill_gaps import MIN_JOBS, JobSkills, skill_gaps, week_start
 
 log = structlog.get_logger(__name__)
 
 POSITIVE_STATUSES = ("saved", "applied", "interviewing", "offer")
 MAX_JOBS = 200
+
+
+def settled(insight: SkillInsight | None) -> bool:
+    return insight is not None and insight.jobs_considered >= MIN_JOBS
 
 
 def profile_canonicals(profile: Profile | None) -> set[str]:
@@ -75,21 +79,25 @@ class SkillInsightService:
         return await SkillInsightRepository(self.db, self.clock).save(insight)
 
     async def for_week(self, user_id: ObjectId, timezone: str) -> SkillInsight:
-        """This week's insight, computing it once if it isn't stored yet."""
+        """This week's insight: computed once, then fixed for the week. Until the user has
+        liked enough jobs it is recomputed on each read, so a new user doesn't wait a week."""
         ws = week_start(self.clock.now(), timezone).isoformat()
         existing = await SkillInsightRepository(self.db, self.clock).get_week(user_id, ws)
-        return existing or await self.compute(user_id, timezone)
+        if settled(existing):
+            assert existing is not None
+            return existing
+        return await self.compute(user_id, timezone)
 
 
 async def insights_tick(db: Db, clock: Clock) -> int:
-    """Compute this week's insight for every active user who doesn't have one. Returns how
-    many were computed."""
+    """Compute this week's insight for every active user who doesn't have a settled one.
+    Returns how many were computed."""
     service = SkillInsightService(db, clock)
     repo = SkillInsightRepository(db, clock)
     done = 0
     for user in await UserRepository(db, clock).active_users():
         ws = week_start(clock.now(), user.timezone).isoformat()
-        if await repo.get_week(user.oid, ws) is not None:
+        if settled(await repo.get_week(user.oid, ws)):
             continue
         try:
             insight = await service.compute(user.oid, user.timezone)

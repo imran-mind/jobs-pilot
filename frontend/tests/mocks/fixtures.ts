@@ -117,6 +117,8 @@ export const preferences: Preferences = {
   tailored_resumes_enabled: true,
   tailor_top_k: 3,
   outreach_drafts_enabled: false,
+  instant_alerts_enabled: false,
+  alert_threshold: 90,
 };
 
 export function run(status: AgentRun["status"], extra: Partial<AgentRun> = {}): AgentRun {

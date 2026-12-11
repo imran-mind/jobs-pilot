@@ -80,6 +80,8 @@ describe("PreferencesForm", () => {
     await user.selectOptions(screen.getByLabelText("How often"), "weekdays");
     await user.click(screen.getByRole("switch", { name: "Tailored resume for each job" }));
     await user.click(screen.getByRole("switch", { name: "Cover letter and LinkedIn note drafts" }));
+    expect(screen.getByText(/when it scores 90% or more/)).toBeInTheDocument();
+    await user.click(screen.getByRole("switch", { name: "Instant alerts for top matches" }));
     await user.click(screen.getByRole("button", { name: "Start my agent" }));
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
@@ -101,6 +103,8 @@ describe("PreferencesForm", () => {
       frequency: "weekdays",
       tailored_resumes_enabled: false,
       outreach_drafts_enabled: true,
+      instant_alerts_enabled: true,
+      alert_threshold: 90,
       tailor_top_k: 3,
     });
   });

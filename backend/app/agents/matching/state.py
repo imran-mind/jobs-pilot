@@ -4,6 +4,7 @@ from typing import Any, TypedDict
 class MatchingState(TypedDict, total=False):
     user_id: str
     job_ids: list[str] | None  # paste-a-job: score exactly these, no threshold or cap
+    paste: bool  # with job_ids: paste-a-job mode (default True); False = normal rules
     profile: dict[str, Any]
     prefs: dict[str, Any]
     exclude_ids: list[str]

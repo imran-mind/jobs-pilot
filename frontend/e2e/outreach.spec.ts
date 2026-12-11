@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { runDigestNow } from "./helpers/agent";
 import { loginAs } from "./helpers/auth";
 
-test("job detail: turn on drafts, draft a cover letter and LinkedIn note, copy them", async ({
+test("preferences: turn on drafts and instant alerts; job detail: draft a cover letter and LinkedIn note, copy them", async ({
   page,
   context,
 }) => {
@@ -15,7 +15,7 @@ test("job detail: turn on drafts, draft a cover letter and LinkedIn note, copy t
   const list = (await (await page.request.get("/api/v1/matches?limit=50")).json()) as {
     items: { id: string; job: { title: string; company: string } }[];
   };
-  const target = list.items[0];
+  const target = list.items.find((m) => m.job.company === "Northwind Pay") ?? list.items[0];
   expect(target, "a match").toBeDefined();
 
   // Off by default: the panel points to preferences and offers nothing to send.
@@ -25,8 +25,17 @@ test("job detail: turn on drafts, draft a cover letter and LinkedIn note, copy t
   await panel.getByRole("link", { name: "preferences" }).click();
 
   await page.getByRole("switch", { name: "Cover letter and LinkedIn note drafts" }).click();
+  // Instant alerts (S70) are opt-in on the same screen.
+  const alerts = page.getByRole("switch", { name: "Instant alerts for top matches" });
+  await expect(alerts).not.toBeChecked();
+  await alerts.click();
   await page.getByRole("button", { name: "Save preferences" }).click();
-  await expect(page.getByText("Saved.")).toBeVisible();
+  await expect(page).toHaveURL(/\/settings$/); // saving returns to Settings
+  await page.goto("/settings/preferences");
+  await expect(page.getByRole("switch", { name: "Instant alerts for top matches" })).toBeChecked();
+  await expect(
+    page.getByRole("switch", { name: "Cover letter and LinkedIn note drafts" }),
+  ).toBeChecked();
 
   await page.goto(`/matches/${target!.id}`);
   await panel.getByRole("button", { name: "Draft cover letter and note" }).click();

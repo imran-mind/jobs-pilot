@@ -1648,6 +1648,11 @@ export interface components {
         };
         /** PreferencesContent */
         PreferencesContent: {
+            /**
+             * Alert Threshold
+             * @default 90
+             */
+            alert_threshold: number;
             /** Company Sizes */
             company_sizes?: ("1-50" | "51-200" | "201-1000" | "1001-5000" | "5000+")[];
             /**
@@ -1665,6 +1670,11 @@ export interface components {
              * @enum {string}
              */
             frequency: "daily" | "weekdays" | "weekly";
+            /**
+             * Instant Alerts Enabled
+             * @default false
+             */
+            instant_alerts_enabled: boolean;
             /** Locations */
             locations?: components["schemas"]["Location"][];
             /**
@@ -1705,6 +1715,11 @@ export interface components {
         };
         /** PreferencesOut */
         PreferencesOut: {
+            /**
+             * Alert Threshold
+             * @default 90
+             */
+            alert_threshold: number;
             /** Company Sizes */
             company_sizes?: ("1-50" | "51-200" | "201-1000" | "1001-5000" | "5000+")[];
             /**
@@ -1722,6 +1737,11 @@ export interface components {
              * @enum {string}
              */
             frequency: "daily" | "weekdays" | "weekly";
+            /**
+             * Instant Alerts Enabled
+             * @default false
+             */
+            instant_alerts_enabled: boolean;
             /** Locations */
             locations?: components["schemas"]["Location"][];
             /**

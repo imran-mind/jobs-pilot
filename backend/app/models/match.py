@@ -49,3 +49,4 @@ class Match(MongoModel):
     applied_at: datetime | None = None  # first time it reached "applied" (tracker, S67)
     nudge_dismissed_at: datetime | None = None  # follow-up nudge done or dismissed
     sent_at: datetime | None = None
+    alerted_at: datetime | None = None  # sent on its own as an instant alert (S70)

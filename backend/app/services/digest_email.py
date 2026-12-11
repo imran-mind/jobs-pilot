@@ -216,3 +216,33 @@ def render_nudge(*, threshold: int, days: int, links: LinkBuilder) -> RenderedEm
         text=env.get_template("nudge.txt.j2").render(**ctx),
         headers=links.list_unsubscribe_headers(),
     )
+
+
+def alert_subject(job: DigestJob) -> str:
+    return f"{job.score}% match, just posted: {job.title}"
+
+
+def render_alert(*, job: DigestJob, alert_threshold: int, links: LinkBuilder) -> RenderedEmail:
+    """A single very-high match, sent right after ingestion (S70). Same layout as the digest."""
+    subject = alert_subject(job)
+    ctx = {
+        "subject": subject,
+        "heading": "A top match, just posted",
+        "preheader": job.title,
+        "greeting": (
+            f"This one scored {job.score}%, above your {alert_threshold}% alert bar. "
+            "Early applicants hear back more often, so we didn't wait for your digest. "
+            "It won't be in the digest again."
+        ),
+        "jobs": [job],
+        "fewer_note": None,
+        "skill_gaps": [],
+        "links": links.footer(),
+    }
+    env = _env()
+    return RenderedEmail(
+        subject=subject,
+        html=env.get_template("digest.html.j2").render(**ctx),
+        text=env.get_template("digest.txt.j2").render(**ctx),
+        headers=links.list_unsubscribe_headers(),
+    )

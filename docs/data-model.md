@@ -110,6 +110,8 @@ Indexes: `profiles.user_id` unique; `profile_versions (user_id, version)` unique
 | tailored_resumes_enabled | bool | default true |
 | tailor_top_k | int | default 3 pre-generated, rest on click |
 | outreach_drafts_enabled | bool | default false; turns on cover letter + LinkedIn note drafts (S68) |
+| instant_alerts_enabled | bool | default false; email very high matches right after ingestion (S70) |
+| alert_threshold | int 80–100 | default 90; the effective bar is max(alert_threshold, match_threshold) |
 
 Index: `user_id` unique.
 
@@ -164,7 +166,8 @@ One per (user, job) that was scored and passed hard filters, or that the user pa
 | status | "new"\|"sent"\|"saved"\|"applied"\|"dismissed" | |
 | sent_in_digest_id | ObjectId? | "never send twice" |
 | run_id | ObjectId | |
-| sent_at | datetime? | when it went out in a digest (weekly stats) |
+| sent_at | datetime? | when it went out in a digest or an instant alert (weekly stats) |
+| alerted_at | datetime? | sent on its own as an instant alert (S70); status becomes `sent`, so no digest repeats it; at most 3 per user per local day |
 | status_changed_at | datetime? | last status change (weekly "applied" stat) |
 
 Re-scoring a job updates its match only while `status` is "new"; once sent, saved, applied or dismissed the match is locked.
@@ -188,7 +191,7 @@ Tracker (S67): `status` also takes `interviewing`, `offer`, `rejected` (all "loc
 `suggestions`: `{ user_id, kind: "exclude_company"|"exclude_industry", value, key (normalised), evidence, message, status: "pending"|"accepted"|"dismissed", decided_at }`. Unique `(user_id, kind, key)` so a dismissed suggestion never comes back. Both are user data (export + delete).
 
 ### `skill_insights` (S69)
-`{ user_id, week_start: "YYYY-MM-DD" (Monday, user's timezone), jobs_considered, gaps: [{skill, canonical, count, share, message}], computed_at }`. One per user per week: unique `(user_id, week_start)`. Written by the worker's hourly `insights_tick` or on first read. User data (export + delete).
+`{ user_id, week_start: "YYYY-MM-DD" (Monday, user's timezone), jobs_considered, gaps: [{skill, canonical, count, share, message}], computed_at }`. One per user per week: unique `(user_id, week_start)`. Written by the worker's hourly `insights_tick` or on first read; fixed for the week once `jobs_considered` ≥ 3, recomputed until then. User data (export + delete).
 
 ### `digests`
 `{ user_id, digest_date (local date string), scheduled_for, sent_at, status: "pending"|"sent"|"skipped_empty"|"failed", match_ids: [..], jobs_checked: int, threshold, provider_message_id, run_id, error }`. The digest graph claims the row first; a row that is no longer `pending` stops any later run for that date. Index: `(user_id, digest_date)` unique (idempotency).

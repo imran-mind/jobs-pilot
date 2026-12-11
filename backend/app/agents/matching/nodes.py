@@ -51,6 +51,12 @@ JOB_FIELDS = {
 }
 
 
+def _paste(state: MatchingState) -> bool:
+    """Paste-a-job mode: score exactly the given jobs, keep failing filters, no bar or cap.
+    Instant alerts (S70) also pass job_ids but keep the normal filters, bar and cap."""
+    return bool(state.get("job_ids")) and state.get("paste", True)
+
+
 def _uid(state: MatchingState) -> ObjectId:
     return ObjectId(state["user_id"])
 
@@ -142,7 +148,7 @@ def apply_hard_filters(state: MatchingState) -> MatchingState:
     prefs = _prefs(state)
     kept: list[dict[str, Any]] = []
     filtered: dict[str, int] = {}
-    asked = bool(state.get("job_ids"))  # paste-a-job: report failing filters, don't drop
+    asked = _paste(state)  # paste-a-job: report failing filters, don't drop
     for c in state.get("candidates", []):
         result = filters.apply_all(_job(c), prefs)
         if not result.passed and not asked:
@@ -193,7 +199,7 @@ def score_deterministic(state: MatchingState, deps: Deps) -> MatchingState:
 
 def shortlist(state: MatchingState, deps: Deps) -> MatchingState:
     cands = sorted(state.get("candidates", []), key=lambda c: c["base"], reverse=True)
-    if state.get("job_ids"):
+    if _paste(state):
         picked = cands
     else:
         threshold = _prefs(state).match_threshold
@@ -372,7 +378,7 @@ class _Ranked:
 
 def rank_and_cap_node(state: MatchingState) -> MatchingState:
     items = state.get("shortlist", [])
-    if state.get("job_ids"):
+    if _paste(state):
         ranked = sorted(items, key=lambda c: c["score"], reverse=True)
     else:
         prefs = _prefs(state)
@@ -405,7 +411,7 @@ async def persist_matches(
                 filters={
                     k: v
                     for k, v in c["filters"].items()
-                    if v in {"pass", "unknown"} or (v == "fail" and state.get("job_ids"))
+                    if v in {"pass", "unknown"} or (v == "fail" and _paste(state))
                 },
                 filter_notes=c.get("filter_notes", {}),
                 why_fits=c.get("why_fits", []),

@@ -116,7 +116,7 @@ Every `POST /feedback` (and email feedback link) refreshes the user's learned we
 ### Insights (S69)
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/insights/skill-gaps` | This week's skill gaps: `{week_start, jobs_considered, min_jobs, gaps: [{skill, canonical, count, share, message}]}`. Jobs considered = applied, latest thumbs "good fit", or tracked as saved/applied/interviewing/offer. A gap is in ≥2 and ≥30% of those jobs and on no profile skill list; top 3. Empty below `min_jobs` (3). Computed once per local week (Monday) and stored; the Monday digest shows the same lines. |
+| GET | `/insights/skill-gaps` | This week's skill gaps: `{week_start, jobs_considered, min_jobs, gaps: [{skill, canonical, count, share, message}]}`. Jobs considered = applied, latest thumbs "good fit", or tracked as saved/applied/interviewing/offer. A gap is in ≥2 and ≥30% of those jobs and on no profile skill list; top 3. Empty below `min_jobs` (3). Computed once per local week (Monday) and stored; until the user has `min_jobs` liked jobs it is recomputed on each read, so a new user doesn't wait a week. The Monday digest shows the same lines. |
 
 ### Usage
 | Method | Path | Notes |

@@ -193,6 +193,40 @@ class MatchRepository(BaseRepository[Match]):
             {"$set": {"sent_in_digest_id": digest_id, "sent_at": now, "updated_at": now}},
         )
 
+    async def claim_alert(self, user_id: ObjectId, match_id: ObjectId) -> bool:
+        """Mark a new, never-sent match as sent by instant alert. False if it was already sent
+        (digest or alert) or acted on, so an alert can never repeat or follow a digest."""
+        now = self.clock.now()
+        result = await self.coll.update_one(
+            {
+                "user_id": user_id,
+                "_id": match_id,
+                "status": "new",
+                "sent_in_digest_id": None,
+                "alerted_at": None,
+            },
+            {
+                "$set": {
+                    "status": "sent",
+                    "status_changed_at": now,
+                    "sent_at": now,
+                    "alerted_at": now,
+                    "updated_at": now,
+                }
+            },
+        )
+        return result.modified_count == 1
+
+    async def release_alert(self, user_id: ObjectId, match_id: ObjectId) -> None:
+        """Undo `claim_alert` when the email could not be sent, so the digest still has it."""
+        await self.coll.update_one(
+            {"user_id": user_id, "_id": match_id, "status": "sent", "alerted_at": {"$ne": None}},
+            {"$set": {"status": "new", "sent_at": None, "alerted_at": None}},
+        )
+
+    async def count_alerted_since(self, user_id: ObjectId, since: datetime) -> int:
+        return await self.coll.count_documents({"user_id": user_id, "alerted_at": {"$gte": since}})
+
     async def get_many(self, user_id: ObjectId, match_ids: Sequence[ObjectId]) -> list[Match]:
         docs = await self.coll.find({"user_id": user_id, "_id": {"$in": list(match_ids)}}).to_list()
         by_id = {Match.model_validate(d).oid: Match.model_validate(d) for d in docs}
