@@ -33,7 +33,7 @@ Status: v1 (11 Dec 2026). Owner: Imran. Matches product vision v0.2.
 Two backend processes share one codebase:
 
 - **api**: FastAPI. Serves the web app, handles uploads, triggers on-demand agent runs (profile ingestion, tailoring on click, score a pasted job).
-- **worker**: APScheduler loop. Runs the shared job ingestion on a cadence and each user's digest before their delivery time.
+- **worker**: APScheduler loop. Runs the shared job ingestion on a cadence, each user's digest before their delivery time, and an hourly `insights_tick` that computes each active user's weekly skill-gap insight once per local week (S69).
 
 The frontend never talks to MongoDB or LLMs. It only calls the backend `/api/v1/*` through a Next.js rewrite (same origin, so the session cookie just works).
 

@@ -36,3 +36,4 @@ export type Tracker = Schemas["TrackerOut"];
 export type TrackerColumn = Schemas["TrackerColumnOut"];
 export type TrackerCard = Schemas["TrackerCardOut"];
 export type Outreach = Schemas["OutreachOut"];
+export type SkillGaps = Schemas["SkillGapsOut"];

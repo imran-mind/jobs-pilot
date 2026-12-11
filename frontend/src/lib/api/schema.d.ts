@@ -323,6 +323,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/insights/skill-gaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Skill Gaps
+         * @description This week's skills that keep showing up in jobs you liked or applied to but aren't on
+         *     your profile. Computed once a week (Monday, your timezone); empty until you've liked or
+         *     applied to `min_jobs` jobs.
+         */
+        get: operations["insights_get_skill_gaps"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/jobs/submit": {
         parameters: {
             query?: never;
@@ -1895,6 +1917,30 @@ export interface components {
              */
             years_used: number;
         };
+        /** SkillGap */
+        SkillGap: {
+            /** Canonical */
+            canonical: string;
+            /** Count */
+            count: number;
+            /** Message */
+            message: string;
+            /** Share */
+            share: number;
+            /** Skill */
+            skill: string;
+        };
+        /** SkillGapsOut */
+        SkillGapsOut: {
+            /** Gaps */
+            gaps: components["schemas"]["SkillGap"][];
+            /** Jobs Considered */
+            jobs_considered: number;
+            /** Min Jobs */
+            min_jobs: number;
+            /** Week Start */
+            week_start: string;
+        };
         /** SkillIn */
         SkillIn: {
             /** Name */
@@ -2776,6 +2822,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthOut"];
+                };
+            };
+        };
+    };
+    insights_get_skill_gaps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillGapsOut"];
                 };
             };
         };

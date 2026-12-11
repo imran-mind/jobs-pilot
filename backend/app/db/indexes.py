@@ -80,6 +80,11 @@ INDEXES: list[IndexSpec] = [
     IndexSpec("feedback", [("user_id", A), ("match_id", A)], {"name": "user_match"}),
     IndexSpec("scoring_profiles", [("user_id", A)], {"name": "user_unique", "unique": True}),
     IndexSpec(
+        "skill_insights",
+        [("user_id", A), ("week_start", A)],
+        {"name": "user_week_unique", "unique": True},
+    ),
+    IndexSpec(
         "suggestions",
         [("user_id", A), ("kind", A), ("key", A)],
         {"name": "user_kind_key_unique", "unique": True},

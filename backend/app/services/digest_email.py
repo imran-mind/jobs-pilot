@@ -158,6 +158,7 @@ def render_digest(
     max_count: int,
     tailored_count: int,
     links: LinkBuilder,
+    skill_gaps: list[str] | None = None,
 ) -> RenderedEmail:
     count = len(jobs)
     subject = subject_for(count, day)
@@ -184,6 +185,7 @@ def render_digest(
         "greeting": greeting,
         "jobs": jobs,
         "fewer_note": fewer_note(count, max_count),
+        "skill_gaps": skill_gaps or [],
         "links": links.footer(),
     }
     env = _env()

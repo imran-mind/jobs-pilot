@@ -20,6 +20,9 @@ export const handlers = [
   http.get("*/api/v1/matches/:id/outreach", () =>
     HttpResponse.json({ error: { code: "not_found", message: "Not found" } }, { status: 404 }),
   ),
+  http.get("*/api/v1/insights/skill-gaps", () =>
+    HttpResponse.json({ week_start: "2026-12-07", jobs_considered: 0, min_jobs: 3, gaps: [] }),
+  ),
   http.get("*/api/v1/health", () =>
     HttpResponse.json({ status: "ok", db: "ok", version: "0.1.0" }),
   ),

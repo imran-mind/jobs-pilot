@@ -31,6 +31,7 @@ USER_COLLECTIONS: tuple[UserCollection, ...] = (
     UserCollection("outreach_drafts", export_as="outreach_drafts"),
     UserCollection("scoring_profiles", export_as="learned_weights"),
     UserCollection("suggestions", export_as="suggestions"),
+    UserCollection("skill_insights", export_as="skill_insights"),
     UserCollection("digests", export_as="digests"),
     UserCollection("agent_runs", export_as="agent_runs"),
     UserCollection("llm_usage"),

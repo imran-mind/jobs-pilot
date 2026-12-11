@@ -69,6 +69,7 @@ async def test_run_sends_one_email_with_capped_jobs_above_bar(
     assert "Morning, Ravi. We checked 9 new jobs. These 3 cleared your 60% bar." in email.text
     assert "Tailored resumes are ready for the top 2." in email.text
     assert "Fewer than your usual 5, on purpose" in email.text
+    assert "Skills worth a look" not in email.text  # Monday digests only
     assert email.headers["List-Unsubscribe-Post"] == "List-Unsubscribe=One-Click"
     assert email.text.count("Tailored resume: ") == 2
     assert email.text.count("Good fit: http") == 3
@@ -130,3 +131,26 @@ async def test_tailoring_failure_still_sends(
     result = await run(runner, uid)
     assert result.stats["status"] == "sent" and result.stats["tailor_failed"] == 1
     assert len(outbox.sent) == 1 and "Tailored resume:" not in outbox.sent[0].text
+
+
+async def test_monday_digest_has_skill_gap_section(
+    runner: AgentRunner, pool_deps: Deps, make_ravi: RaviFactory, outbox: FakeEmailSender
+) -> None:
+    from app.db.repositories.insights import SkillInsightRepository
+    from app.models.insights import SkillGap, SkillInsight
+
+    uid = await active_ravi(pool_deps, make_ravi, max_jobs_per_digest=5)
+    line = "Cassandra appears in 60% of jobs you liked and isn't on your profile."
+    await SkillInsightRepository(pool_deps.db, pool_deps.clock).save(
+        SkillInsight(
+            user_id=uid,
+            week_start="2026-12-07",
+            jobs_considered=5,
+            gaps=[
+                SkillGap(skill="Cassandra", canonical="cassandra", count=3, share=0.6, message=line)
+            ],
+        )
+    )
+    monday = await run(runner, uid, "2026-12-14")
+    assert monday.stats["status"] == "sent", monday.stats
+    assert f"Skills worth a look this week\n- {line}" in outbox.sent[-1].text

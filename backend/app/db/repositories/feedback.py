@@ -51,5 +51,19 @@ class FeedbackRepository(BaseRepository[Feedback]):
             {"user_id": user_id, "kind": kind, "created_at": {"$gte": since}}
         )
 
+    async def liked_or_applied(self, user_id: ObjectId) -> list[ObjectId]:
+        """Matches the user applied to, or whose latest thumbs verdict is "good fit"."""
+        rows: list[dict[str, Any]] = (
+            await self.coll.find({"user_id": user_id}, {"match_id": 1, "kind": 1})
+            .sort("updated_at", 1)
+            .to_list()
+        )
+        thumbs: dict[ObjectId, str] = {
+            r["match_id"]: r["kind"] for r in rows if r["kind"] != "applied"
+        }
+        out: set[ObjectId] = {m for m, k in thumbs.items() if k == "good_fit"}
+        out |= {r["match_id"] for r in rows if r["kind"] == "applied"}
+        return sorted(out, key=str)
+
     async def delete_for_user(self, user_id: ObjectId) -> None:
         await self.coll.delete_many({"user_id": user_id})
