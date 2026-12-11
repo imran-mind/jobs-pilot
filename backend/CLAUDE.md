@@ -50,5 +50,5 @@ When `FAKE_LLM=1`, add or update fixtures under `tests/fixtures/llm/<prompt_id>/
 ## Gotchas
 - `$vectorSearch` only works on Atlas / Atlas Local, and the index must exist (`app.cli db-init`). Tests create it in the session fixture and wait until it is queryable.
 - LangGraph `interrupt()` requires a checkpointer and a stable `thread_id`; resume with `Command(resume=...)` on the same thread.
-- WeasyPrint needs system libraries (Pango). The backend Dockerfile installs them; locally see README.
+- WeasyPrint (tailored resume PDFs) needs system libraries: on Debian/Ubuntu `apt-get install libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libfontconfig1` (plus a font package such as `fonts-dejavu-core` in slim images); on macOS `brew install pango`. The backend Dockerfile must install the same packages.
 - GridFS files are encrypted; always go through `app/db/files.py`.

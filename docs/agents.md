@@ -114,6 +114,13 @@ load_inputs ─▶ select_evidence ─▶ rewrite ─▶ verify_grounding ──
 - `render_files`: one HTML template → PDF (WeasyPrint) and DOCX (python-docx), single column, standard headings, no tables/images (ATS-friendly).
 - `compute_diff`: list of human-readable changes with sources ("Moved Kafka experience to top — source: Flipkart role").
 
+Implementation notes:
+- Prompts: `tailoring/rewrite` (v1, `rewrite` role → reasoning model) and `tailoring/judge` (v1, `extraction` model). Both get PII-scrubbed text only.
+- The LLM returns `RewriteOutput` (text + `source_ids` only); `app/services/tailoring.assemble` builds the stored resume and copies titles, companies, dates, education and certifications from the profile. Roles the draft skips keep their original bullets; roles it invents are never rendered and are reported as issues.
+- Code checks live in `app/services/grounding.py`. Besides the four checks above, a skill named in a line must appear in the items it cites (or the cited role's skill list), which catches claims borrowed from a different bullet. The judge runs only when the code checks pass.
+- `select_evidence` = 0.7 × keyword score (must-have skills, nice-to-haves, responsibility words) + 0.3 × embedding similarity. `tailor_max_attempts` (2) and `tailor_evidence_items` (12) are settings.
+- The adversarial table in `tests/unit/services/test_grounding.py` must never shrink.
+
 ## 7. Digest graph (`digest`)
 
 Per user per scheduled slot. Checkpointed.

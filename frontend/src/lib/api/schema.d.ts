@@ -180,6 +180,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/matches/{match_id}/tailored-resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Tailored Resume */
+        get: operations["tailored resumes_get_tailored_resume"];
+        put?: never;
+        /**
+         * Request Tailored Resume
+         * @description Generate on demand. 202 with `run_id` when a run starts; 200 with the existing resume
+         *     when it is ready (or already being generated).
+         */
+        post: operations["tailored resumes_request_tailored_resume"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/matches/{match_id}/tailored-resume/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Tailored Resume */
+        get: operations["tailored resumes_download_tailored_resume"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -483,6 +522,18 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** Change */
+        Change: {
+            /** Source */
+            source: string;
+            /**
+             * Source Ids
+             * @default []
+             */
+            source_ids: string[];
+            /** What */
+            what: string;
+        };
         /** Conflict */
         Conflict: {
             /** Field */
@@ -622,6 +673,13 @@ export interface components {
             start?: string | null;
             /** Title */
             title?: string | null;
+        };
+        /** GroundingOut */
+        GroundingOut: {
+            /** Attempts */
+            attempts: number;
+            /** Passed */
+            passed: boolean;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -1003,6 +1061,105 @@ export interface components {
             /** Name */
             name: string;
         };
+        /**
+         * SourcedLine
+         * @description One bullet or summary sentence. Every line must cite at least one profile item id.
+         */
+        SourcedLine: {
+            /** Source Ids */
+            source_ids: string[];
+            /** Text */
+            text: string;
+        };
+        /** TailoredCertification */
+        TailoredCertification: {
+            /** Date */
+            date?: string | null;
+            /** Issuer */
+            issuer?: string | null;
+            /** Name */
+            name: string;
+            /** Source Id */
+            source_id: string;
+        };
+        /** TailoredEducation */
+        TailoredEducation: {
+            /** Degree */
+            degree?: string | null;
+            /** End */
+            end?: string | null;
+            /** Institution */
+            institution: string;
+            /** Source Id */
+            source_id: string;
+            /** Start */
+            start?: string | null;
+        };
+        /** TailoredExperience */
+        TailoredExperience: {
+            /** Bullets */
+            bullets?: components["schemas"]["SourcedLine"][];
+            /** Company */
+            company: string;
+            /** End */
+            end?: string | null;
+            /** Experience Id */
+            experience_id: string;
+            /** Location */
+            location?: string | null;
+            /** Start */
+            start?: string | null;
+            /** Title */
+            title: string;
+        };
+        /**
+         * TailoredResume
+         * @description Mirrors the profile sections. Contact details are not stored here (added at render).
+         */
+        TailoredResume: {
+            /** Certifications */
+            certifications?: components["schemas"]["TailoredCertification"][];
+            /** Education */
+            education?: components["schemas"]["TailoredEducation"][];
+            /** Experiences */
+            experiences?: components["schemas"]["TailoredExperience"][];
+            /** Headline */
+            headline?: string | null;
+            /** Skills */
+            skills?: string[];
+            /** Summary */
+            summary?: components["schemas"]["SourcedLine"][];
+        };
+        /**
+         * TailoredResumeOut
+         * @description `pending` while the run works; `ready` (tailored, grounded) or `fallback` (the original
+         *     resume, reordered only, because no grounded rewrite passed); `failed` on errors.
+         */
+        TailoredResumeOut: {
+            /**
+             * Changes
+             * @default []
+             */
+            changes: components["schemas"]["Change"][];
+            content?: components["schemas"]["TailoredResume"] | null;
+            /** Error */
+            error?: string | null;
+            /**
+             * Formats
+             * @default []
+             */
+            formats: ("pdf" | "docx")[];
+            grounding: components["schemas"]["GroundingOut"];
+            /** Profile Version */
+            profile_version: number;
+            /** Run Id */
+            run_id?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "ready" | "failed" | "fallback";
+        };
         /** ThresholdPoint */
         ThresholdPoint: {
             /** Est Jobs Per Day */
@@ -1340,6 +1497,111 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthOut"];
+                };
+            };
+        };
+    };
+    "tailored resumes_get_tailored_resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TailoredResumeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    "tailored resumes_request_tailored_resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Already ready or in progress */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TailoredResumeOut"];
+                };
+            };
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TailoredResumeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    "tailored resumes_download_tailored_resume": {
+        parameters: {
+            query?: {
+                format?: "pdf" | "docx";
+            };
+            header?: never;
+            path: {
+                match_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": unknown;
+                    "application/pdf": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
