@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Annotated, Literal
 
-from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 Env = Literal["development", "test", "production"]
@@ -67,6 +67,11 @@ class Settings(BaseSettings):
     analysis_concurrency: int = 5
     adzuna_daily_budget: int = 200
     worker_lock_ttl_seconds: int = 1800
+    # Cloud Run sets PORT; the worker then serves /healthz there. Unset locally = no server.
+    worker_health_port: int | None = Field(
+        default=None, validation_alias=AliasChoices("worker_health_port", "PORT")
+    )
+    worker_shutdown_seconds: float = 8.0
     ingest_on_start: bool = False
 
     # Email
@@ -147,6 +152,22 @@ class Settings(BaseSettings):
         if isinstance(v, str):
             return [p.strip().lower() for p in v.split(",") if p.strip()]
         return v
+
+    @model_validator(mode="after")
+    def _production_is_not_dev(self) -> "Settings":
+        """A production process must never start with the dev secrets or fake models."""
+        if self.env != "production":
+            return self
+        weak = [
+            name
+            for name in ("session_secret", "signing_secret", "otp_secret")
+            if getattr(self, name).get_secret_value().endswith("change-me")
+        ]
+        if weak:
+            raise ValueError(f"production needs real values for: {', '.join(weak)}")
+        if self.fake_llm:
+            raise ValueError("FAKE_LLM must be off in production")
+        return self
 
     @model_validator(mode="after")
     def _weights_sum_to_one(self) -> "Settings":

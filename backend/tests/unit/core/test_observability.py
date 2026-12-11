@@ -15,6 +15,13 @@ from app.core.tracing import hash_user_id, observability_callbacks, scrub_metada
 pytestmark = pytest.mark.unit
 
 
+@pytest.fixture(autouse=True)
+def _restore_tracing_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    # observability_callbacks() writes these; monkeypatch puts the originals back.
+    for flag in ("LANGSMITH_TRACING", "LANGCHAIN_TRACING_V2", "LANGCHAIN_TRACING"):
+        monkeypatch.setenv(flag, "false")
+
+
 @pytest.mark.parametrize(
     ("raw", "clean"),
     [
@@ -58,7 +65,7 @@ def test_processor_scrubs_nested_values_and_exceptions() -> None:
 
 def test_configured_logger_never_prints_an_email(monkeypatch: pytest.MonkeyPatch) -> None:
     buf = io.StringIO()
-    configure_logging(Settings(env="production", log_level="info"))
+    configure_logging(Settings(env="test", log_json=True, log_level="info"))
     structlog.configure(logger_factory=structlog.PrintLoggerFactory(file=buf))
     structlog.get_logger().info("auth.otp_sent", email="ravi.menon@example.com")
     line = buf.getvalue().strip()

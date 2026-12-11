@@ -140,6 +140,16 @@ class AgentRunner:
                 output_ref=_jsonable(values.get("output_ref", {})),
             )
             bound.info("agent_run.succeeded")
+        except asyncio.CancelledError:
+            # Process shutdown (SIGTERM): record it so the run doesn't look stuck, then stop.
+            bound.warning("agent_run.interrupted")
+            await self.runs.update(
+                run.oid,
+                status="failed",
+                error="interrupted by shutdown",
+                finished_at=self.deps.clock.now(),
+            )
+            raise
         except Exception as exc:
             message = exc.message if isinstance(exc, AppError) else str(exc) or type(exc).__name__
             bound.error("agent_run.failed", error=message, exc_info=True)

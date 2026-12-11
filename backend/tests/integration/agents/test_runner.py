@@ -62,3 +62,17 @@ async def test_other_users_run_is_404(
 
 async def test_run_requires_auth(app_client: httpx.AsyncClient) -> None:
     assert (await app_client.get(f"/api/v1/agent-runs/{ObjectId()}")).status_code == 401
+
+
+async def test_shutdown_marks_in_flight_run_failed(
+    app_client: httpx.AsyncClient, ravi: str
+) -> None:
+    import asyncio
+
+    runner = runner_of(app_client)
+    run = await runner.start_run("echo", {"text": "slow", "sleep": 30}, ObjectId(ravi))
+    await asyncio.sleep(0.2)
+    await asyncio.wait_for(runner.shutdown(), 5)
+    done = await runner.runs.get(run.oid)
+    assert done is not None
+    assert done.status == "failed" and done.error == "interrupted by shutdown"

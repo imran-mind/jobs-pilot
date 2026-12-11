@@ -1,5 +1,6 @@
 """Tiny demo graph used only in tests to prove run status, failure and interrupt/resume."""
 
+import asyncio
 from typing import Any, TypedDict
 
 from langgraph.checkpoint.base import BaseCheckpointSaver
@@ -14,6 +15,7 @@ class EchoState(TypedDict, total=False):
     text: str
     ask: bool
     fail: bool
+    sleep: float
     answer: str
     stats: dict[str, Any]
 
@@ -22,6 +24,8 @@ def build_graph(
     deps: Deps, checkpointer: BaseCheckpointSaver[Any] | None = None
 ) -> CompiledStateGraph[Any]:
     async def shout(state: EchoState) -> EchoState:
+        if state.get("sleep"):
+            await asyncio.sleep(state["sleep"])
         if state.get("fail"):
             raise RuntimeError("echo failed on purpose")
         return {"text": state.get("text", "").upper()}

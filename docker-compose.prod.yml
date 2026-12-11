@@ -1,0 +1,56 @@
+# Example: run the production images on one machine (a small VM) against MongoDB Atlas.
+# The recommended host is Cloud Run (docs/deployment.md); this file is the simple fallback
+# and a way to try the real images locally. See docs/hosting.md.
+#
+#   cp backend/.env.example backend/.env.prod   # fill in real values, ENV=production
+#   docker compose -f docker-compose.prod.yml up -d --build
+#   docker compose -f docker-compose.prod.yml run --rm api cli db-init
+name: jobpilot-prod
+
+x-backend: &backend
+  build:
+    context: backend
+  image: jobpilot-backend:local
+  env_file: backend/.env.prod
+  restart: unless-stopped
+  stop_grace_period: 10s
+
+services:
+  api:
+    <<: *backend
+    command: ["api"]
+    environment:
+      PORT: "8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/v1/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  worker:
+    <<: *backend
+    command: ["worker"]
+    environment:
+      PORT: "8081"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  web:
+    build:
+      context: frontend
+      args:
+        # Server-side rewrite target; the browser only talks to the web container.
+        API_ORIGIN: http://api:8080
+    image: jobpilot-web:local
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      # Put a TLS-terminating reverse proxy (Caddy, nginx) in front in real use.
+      - "3000:8080"
