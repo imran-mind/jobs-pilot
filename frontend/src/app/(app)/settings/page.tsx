@@ -1,7 +1,5 @@
-"use client";
-
-import { PreferencesScreen } from "@/components/preferences/preferences-screen";
+import { SettingsScreen } from "@/components/settings/settings-screen";
 
 export default function SettingsPage() {
-  return <PreferencesScreen mode="settings" onDone={() => undefined} />;
+  return <SettingsScreen />;
 }

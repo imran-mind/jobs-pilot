@@ -56,6 +56,9 @@ test("onboarding: upload, resolve the Flipkart title, set preferences, start the
 
   // Settings shows the saved preferences without the onboarding chrome.
   await page.goto("/settings");
+  await expect(page.locator("#match-bar")).toContainText("80%");
+  await page.getByRole("link", { name: "Change match bar" }).click();
+  await expect(page).toHaveURL(/\/settings\/preferences#bar-heading$/);
   await expect(page.getByTestId("threshold-value")).toHaveText("80%");
   await expect(page.getByRole("list", { name: "Locations" })).toContainText("Remote · global");
   await expect(page.getByRole("list", { name: "Onboarding progress" })).toHaveCount(0);
