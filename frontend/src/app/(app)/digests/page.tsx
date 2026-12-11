@@ -1,3 +1,5 @@
+import { DigestHistory } from "@/components/digests/digest-history";
+
 export default function Page() {
-  return <h1 className="text-[32px] font-semibold tracking-tight">Digest history</h1>;
+  return <DigestHistory />;
 }

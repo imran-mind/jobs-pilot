@@ -95,6 +95,9 @@ export function useSetMatchStatus() {
     onError: (_err, _vars, ctx) => {
       ctx?.snapshot.forEach(([key, data]: [QueryKey, unknown]) => qc.setQueryData(key, data));
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: matchesKey }),
+    onSettled: async () => {
+      await qc.invalidateQueries({ queryKey: matchesKey });
+      await qc.invalidateQueries({ queryKey: ["digests"] });
+    },
   });
 }

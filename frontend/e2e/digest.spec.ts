@@ -55,4 +55,14 @@ test("run-now sends the digest; Good fit from the email is recorded", async ({
       { timeout: 30_000 },
     )
     .toBe("already_done");
+
+  // Digest history shows the email that was just sent, with its jobs.
+  await page.goto("/digests");
+  const row = page.getByRole("list", { name: "Digests" }).getByRole("link").first();
+  await expect(row).toContainText(/Sent · \d+ jobs?/);
+  await row.click();
+  await expect(page).toHaveURL(/\/digests\/[0-9a-f]{24}$/);
+  await expect(
+    page.getByRole("list", { name: "Matches" }).getByRole("article").first(),
+  ).toBeVisible();
 });

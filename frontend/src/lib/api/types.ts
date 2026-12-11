@@ -25,3 +25,6 @@ export type Feedback = Schemas["FeedbackOut"];
 export type TailoredResume = Schemas["TailoredResumeOut"];
 export type FeedbackKind = FeedbackIn["kind"];
 export type FeedbackReason = NonNullable<FeedbackIn["reason"]>;
+export type Digest = Schemas["DigestOut"];
+export type DigestPage = Schemas["DigestPageOut"];
+export type DigestDetail = Schemas["DigestDetailOut"];

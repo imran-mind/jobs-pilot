@@ -86,8 +86,8 @@ Base path: `/api/v1`. JSON only (except uploads and file downloads). The FastAPI
 ### Digests
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/digests` | Paginated history: `{id, digest_date, status, sent_at, match_count, jobs_checked}` |
-| GET | `/digests/{id}` | With match cards. |
+| GET | `/digests?cursor=&limit=` | Newest first: `{items: [{id, digest_date, status: "pending"\|"sent"\|"skipped_empty"\|"failed", sent_at, match_count, jobs_checked, threshold}], next_cursor}`. `match_count` is 0 unless sent. |
+| GET | `/digests/{id}` | The same fields plus `matches`: the match cards that were in the email, in email order. 404 for another user's digest. |
 
 ### Agent runs
 | Method | Path | Notes |
