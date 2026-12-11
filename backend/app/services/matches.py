@@ -1,5 +1,6 @@
 """Matches for the web app: cards, detail, status, weekly stats (docs/api.md)."""
 
+from collections.abc import Sequence
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -112,7 +113,7 @@ class MatchService:
         user: User,
         *,
         date: str | None,
-        status: list[str] | None,
+        status: Sequence[str] | None,
         min_score: int | None,
         cursor: str | None,
         limit: int,

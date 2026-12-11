@@ -147,14 +147,14 @@ ATS boards to poll. `{ provider: "greenhouse"|"lever"|"ashby", board_token: str,
 `worker_locks`: `{_id: job name, owner, expires_at, acquired_at}`, a lease so only one worker runs a job (e.g. `ingest`) at a time; an expired lease can be taken over. `scheduler_jobs`: APScheduler's MongoDB job store (owned by APScheduler).
 
 ### `matches`
-One per (user, job) that was scored and passed hard filters.
+One per (user, job) that was scored and passed hard filters, or that the user pasted in to score (S36).
 | Field | Type | Notes |
 |---|---|---|
 | user_id, job_id | ObjectId | unique together |
 | profile_version | int | explain score changes after profile edits |
 | score | int 0–100 | final |
 | breakdown | {skills: int, seniority: int, domain: int, semantic: int, llm_adjustment: int, stale_penalty: int} | `score = clamp(base + llm_adjustment) - stale_penalty` |
-| filters | {location: "pass"\|"unknown", salary: "pass"\|"unknown", work_auth: …} | hard fails are never stored as matches |
+| filters | {location: "pass"\|"unknown", salary: "pass"\|"unknown", work_auth: …} | hard fails are never stored as matches, except on a job the user pasted (`"fail"`, reported in the UI); those never go in a digest |
 | filter_notes | {check: str} | why a filter passed as "unknown" (e.g. "salary not listed") |
 | job_posted_at | datetime? | copied from the job so ranking ties sort newest first without a join |
 | why_fits | list[str] (≤3) | plain language |
