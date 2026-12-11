@@ -22,6 +22,7 @@ from app.db.repositories.llm_usage import LlmUsageRepository
 from app.email.base import EmailSender, get_email_sender
 from app.llm.usage import UsageCallbackHandler
 from app.services.scheduler import DigestScheduler, NoopScheduler
+from app.worker.scheduling import DbDigestScheduler
 
 log = structlog.get_logger(__name__)
 
@@ -67,6 +68,8 @@ def create_app(
                 UsageCallbackHandler(LlmUsageRepository(app.state.db, app.state.clock), settings)
             )
             app.state.deps = deps
+            if scheduler is None:
+                app.state.scheduler = DbDigestScheduler(app.state.db, app.state.clock, settings)
             app.state.runner = AgentRunner(deps, checkpointer)
         yield
         if connect_db:

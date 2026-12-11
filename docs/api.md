@@ -24,8 +24,8 @@ Base path: `/api/v1`. JSON only (except uploads and file downloads). The FastAPI
 | POST | `/auth/otp/request` | *public*. `{email}` → always `204` (no account enumeration). If the email is allowed, emails a 6-digit code valid for 10 min and replaces any earlier code. `429` `code: "otp_cooldown"` with `retry_after` within 60 s of the last request. |
 | POST | `/auth/otp/verify` | *public*. `{email, code}` → `200 {next: "/onboarding/upload"\|"/matches"}` and sets the session cookie. Wrong code → `400 code: "otp_invalid"` with `attempts_left`; expired or too many attempts → `400 code: "otp_expired"` (request a new code). Creates the user on first sign-in. |
 | POST | `/auth/sign-out` | Clears session. |
-| GET | `/me` | `{id, email, name, timezone, onboarding_step, agent: {status, paused_until}}` |
-| PATCH | `/me` | `{name?, timezone?}` |
+| GET | `/me` | `{id, email, name, timezone, onboarding_step, agent: {status, paused_until, next_digest_at}}`. `next_digest_at` = next delivery (UTC), null when paused or draft. |
+| PATCH | `/me` | `{name?, timezone?}`. A timezone change reschedules the digest. |
 | GET | `/me/export` | JSON download of all user data. |
 | DELETE | `/me` | Deletes everything (see data-model §Data deletion). `204`. |
 
@@ -56,15 +56,15 @@ Base path: `/api/v1`. JSON only (except uploads and file downloads). The FastAPI
 | POST | `/agent/activate` | Sets agent `active`, schedules digests. Requires profile + preferences. |
 | POST | `/agent/pause` | `{days?: int}` (null = until resumed). |
 | POST | `/agent/resume` | |
-| POST | `/agent/run-now` | Dev/personal convenience: run digest now. `202 {run_id}` |
+| POST | `/agent/run-now` | Dev/personal convenience: run today's digest now (user's local date). `202 {run_id}`. Same entrypoint as the schedule, so a second run that day ends with `output_ref.status = "already_done"` and sends nothing. `409 agent_not_active` for a draft agent. |
 
 ### Matches and jobs
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/matches?date=today\|YYYY-MM-DD&status=&min_score=` | Paginated match cards: `{id, score, job: {title, company, location, work_mode, salary, posted_at, apply_url, source}, why_fits, gaps, status, has_tailored_resume}` |
-| GET | `/matches/{id}` | Full detail incl. `breakdown`, `requirements`, `job.description_text`, `job.company_info`, `tailored_resume` summary. |
-| POST | `/matches/{id}/status` | `{status: "saved"\|"applied"\|"dismissed"}` |
-| GET | `/matches/stats?range=week` | `{sent, applied, good_fit, est_hours_saved}` for the sidebar. |
+| GET | `/matches?date=today\|YYYY-MM-DD&status=&min_score=&cursor=&limit=` | Best first (score desc). `{items: [{id, score, job: {id, title, company, location, work_mode, salary, posted_at, apply_url, source}, why_fits, gaps, status, has_tailored_resume, created_at}], next_cursor, jobs_checked}`. `date` is the user's local day the match was created. `jobs_checked` (for "Out of N new jobs checked overnight") comes from the latest digest, else the latest matching run. |
+| GET | `/matches/{id}` | Card fields plus `job.{url, description_text, company_info}`, `breakdown`, `requirements`, `filters`, `filter_notes`, `profile_version`, `tailored_resume: {status, changes}?`, `feedback: [kind]`. |
+| POST | `/matches/{id}/status` | `{status: "saved"\|"applied"\|"dismissed"\|"new"}` → the card. `"new"` undoes a status (back to `sent` if the match went out in a digest). |
+| GET | `/matches/stats?range=week` | Last 7 days: `{range, sent, applied, good_fit, tailored, est_hours_saved}`; `est_hours_saved = (sent × 8 + tailored × 25) / 60` minutes (settings `minutes_saved_per_*`). |
 | POST | `/jobs/submit` | `{url?, description_text?, title?, company?}` → creates user-submitted job, scores it. `202 {run_id}`; result is a match. |
 
 ### Tailored resumes
@@ -77,9 +77,11 @@ Base path: `/api/v1`. JSON only (except uploads and file downloads). The FastAPI
 ### Feedback
 | Method | Path | Notes |
 |---|---|---|
-| POST | `/feedback` | `{match_id, kind, reason?, note?}` |
-| GET | `/feedback/email?token=` | *public*, signed. Records feedback, redirects to `/feedback/thanks`. |
-| GET | `/email/unsubscribe?token=` and POST (RFC 8058 one-click) | *public*, signed. Pauses digests. |
+| POST | `/feedback` | `{match_id, kind, reason?, note?}` → `201 {id, match_id, kind, reason, note, created}`. Idempotent per (match, kind): a repeat updates reason/note and returns `created: false`. `applied` also marks the match applied. |
+| GET | `/feedback/email?token=` | *public*, signed (good_fit / not_for_me / applied for one match, 14 days). Records feedback (channel `email`), `303` to `/feedback/thanks?kind=<kind>&token=…`; bad or expired links go to `?kind=invalid` / `?kind=expired`. |
+| POST | `/feedback/email/reason` | *public*. `{token, reason}` with a `not_for_me` token: adds the reason from the thanks page. `204`. |
+| GET | `/email/unsubscribe?token=` | *public*, signed. `unsubscribe` token pauses digests until resumed; `pause_week` token pauses 7 days. `303` to `/feedback/thanks?kind=unsubscribed\|paused`. |
+| POST | `/email/unsubscribe?token=` | *public*, RFC 8058 one-click (`List-Unsubscribe-Post`). No Origin check. `200 {status}`. |
 
 ### Digests
 | Method | Path | Notes |

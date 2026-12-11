@@ -9,7 +9,7 @@ export ENV=test FAKE_LLM=1 EMAIL_PROVIDER=mailpit JOB_SOURCES=fixtures
 export MONGODB_URI="${MONGODB_URI:-mongodb://localhost:27017/?directConnection=true}"
 export MONGODB_DB="${MONGODB_DB:-jobpilot_e2e}"
 export APP_BASE_URL="${APP_BASE_URL:-http://localhost:3000}"
-export ALLOWED_EMAILS="${ALLOWED_EMAILS:-ravi.menon@example.com,onboarded.ravi@example.com,onboarding.ravi@example.com,e2e.signin@example.com}"
+export ALLOWED_EMAILS="${ALLOWED_EMAILS:-ravi.menon@example.com,onboarded.ravi@example.com,onboarding.ravi@example.com,e2e.signin@example.com,digest.ravi@example.com}"
 export EMBEDDING_DIMENSIONS="${EMBEDDING_DIMENSIONS:-64}"
 export LOG_JSON=1
 export API_PORT="${API_PORT:-8000}"

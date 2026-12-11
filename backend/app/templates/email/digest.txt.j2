@@ -1,0 +1,29 @@
+{{ heading }}
+
+{{ greeting }}
+{% for job in jobs %}
+
+{{ job.score }}% match · {{ job.title }}
+{{ job.meta }}
+{% for line in job.why_fits %}
+✓ {{ line }}
+{% endfor %}
+{% if job.gap %}
+– {{ job.gap }}
+{% endif %}
+View & apply: {{ job.view_url }}
+{% if job.tailored_url %}
+Tailored resume: {{ job.tailored_url }}
+{% endif %}
+Good fit: {{ job.feedback.good_fit }}
+Not for me: {{ job.feedback.not_for_me }}
+Applied: {{ job.feedback.applied }}
+{% endfor %}
+{% if fewer_note %}
+
+{{ fewer_note }}
+{% endif %}
+
+Change match bar: {{ links.change_bar }}
+Pause for a week: {{ links.pause_week }}
+Unsubscribe: {{ links.unsubscribe }}

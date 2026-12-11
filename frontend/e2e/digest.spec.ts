@@ -1,0 +1,61 @@
+import { expect, test } from "@playwright/test";
+
+import { loginAs } from "./helpers/auth";
+import { deleteMessagesTo, extractLinks, waitForMessage } from "./helpers/mailpit";
+
+const DIGEST_USER = "digest.ravi@example.com";
+
+test("run-now sends the digest; Good fit from the email is recorded", async ({ page }) => {
+  await deleteMessagesTo(DIGEST_USER);
+  await page.goto("/sign-in");
+  await loginAs(page, DIGEST_USER);
+  const origin = new URL(page.url()).origin;
+
+  const started = await page.request.post("/api/v1/agent/run-now", { headers: { Origin: origin } });
+  expect(started.status(), await started.text()).toBe(202);
+  const { run_id } = (await started.json()) as { run_id: string };
+  await expect
+    .poll(
+      async () => {
+        const run = await page.request.get(`/api/v1/agent-runs/${run_id}`);
+        return ((await run.json()) as { status: string }).status;
+      },
+      { timeout: 60_000 },
+    )
+    .toBe("succeeded");
+
+  const email = await waitForMessage(DIGEST_USER, (m) => /worth your time/.test(m.Subject));
+  expect(email.Subject).toMatch(/^\d+ jobs? worth your time · /);
+  expect(email.Text).toContain("cleared your 60% bar");
+  expect(email.Text).toContain("Tailored resume: ");
+
+  const links = extractLinks(email.HTML);
+  const goodFit = links.find((l) => l.includes("/api/v1/feedback/email?token="));
+  const matchLink = links.find((l) => /\/matches\/[0-9a-f]{24}$/.test(l));
+  expect(goodFit).toBeDefined();
+  expect(matchLink).toBeDefined();
+
+  // The first feedback link in a job block is "Good fit".
+  await page.goto(goodFit!);
+  await expect(page).toHaveURL(/\/feedback\/thanks\?kind=good_fit/);
+  await expect(page.getByRole("heading", { name: "Thanks, noted as a good fit" })).toBeVisible();
+
+  const matchId = matchLink!.split("/").pop();
+  const detail = await page.request.get(`/api/v1/matches/${matchId}`);
+  expect(((await detail.json()) as { feedback: string[] }).feedback).toContain("good_fit");
+
+  // A second run on the same day sends nothing more.
+  const again = await page.request.post("/api/v1/agent/run-now", { headers: { Origin: origin } });
+  const second = ((await again.json()) as { run_id: string }).run_id;
+  await expect
+    .poll(
+      async () =>
+        (
+          (await (await page.request.get(`/api/v1/agent-runs/${second}`)).json()) as {
+            output_ref: { status?: string };
+          }
+        ).output_ref.status,
+      { timeout: 30_000 },
+    )
+    .toBe("already_done");
+});

@@ -29,6 +29,7 @@ A, D = ASCENDING, DESCENDING
 
 INDEXES: list[IndexSpec] = [
     IndexSpec("users", [("email", A)], {"unique": True, "name": "email_unique"}),
+    IndexSpec("users", [("agent.status", A), ("agent.next_run_at", A)], {"name": "digest_due"}),
     IndexSpec("sessions", [("token_hash", A)], {"unique": True, "name": "token_hash_unique"}),
     IndexSpec("sessions", [("user_id", A)], {"name": "user_id"}),
     IndexSpec("sessions", [("expires_at", A)], {"expireAfterSeconds": 0, "name": "ttl"}),
@@ -70,6 +71,11 @@ INDEXES: list[IndexSpec] = [
         {"unique": True, "name": "user_match"},
     ),
     IndexSpec("feedback", [("user_id", A), ("match_id", A)], {"name": "user_match"}),
+    IndexSpec(
+        "feedback",
+        [("user_id", A), ("match_id", A), ("kind", A)],
+        {"unique": True, "name": "user_match_kind"},
+    ),
     IndexSpec(
         "digests", [("user_id", A), ("digest_date", A)], {"unique": True, "name": "user_date"}
     ),

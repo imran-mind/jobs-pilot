@@ -22,11 +22,13 @@ Database: `jobpilot` (configurable). All models are Pydantic v2 classes in `back
 | email_verified_at | datetime | set on first successful code sign-in |
 | last_sign_in_at | datetime | |
 | timezone | str | IANA, e.g. `Asia/Kolkata` |
-| agent | {status: "draft"\|"active"\|"paused", paused_until: datetime?, activated_at} | |
+| agent | {status: "draft"\|"active"\|"paused", paused_until: datetime?, activated_at, next_run_at: datetime?, next_digest_at: datetime?, next_digest_date: "YYYY-MM-DD"?} | `next_*` = the digest schedule (UTC run time = delivery − lead, UTC delivery time, local delivery date); null when not active |
 | plan | "early_access" | placeholder for freemium later |
 | onboarding_step | "upload"\|"profile"\|"preferences"\|"done" | |
+| empty_streak | int | consecutive `skipped_empty` digests |
+| last_nudge_at | datetime? | the "nothing cleared your bar" nudge goes out at most once per 7 days |
 
-Indexes: `email` unique.
+Indexes: `email` unique; `(agent.status, agent.next_run_at)` for the worker's due-digest query.
 
 ### `sessions`, `login_codes`
 `sessions`: `{user_id, token_hash, expires_at, user_agent}`; TTL index on `expires_at`.
@@ -161,6 +163,8 @@ One per (user, job) that was scored and passed hard filters.
 | status | "new"\|"sent"\|"saved"\|"applied"\|"dismissed" | |
 | sent_in_digest_id | ObjectId? | "never send twice" |
 | run_id | ObjectId | |
+| sent_at | datetime? | when it went out in a digest (weekly stats) |
+| status_changed_at | datetime? | last status change (weekly "applied" stat) |
 
 Re-scoring a job updates its match only while `status` is "new"; once sent, saved, applied or dismissed the match is locked.
 
@@ -171,10 +175,10 @@ Indexes: `(user_id, job_id)` unique; `(user_id, status, score desc)`; `(user_id,
 `TailoredResume` = `{headline, summary: [SourcedLine], experiences: [{experience_id, title, company, start, end, location, bullets: [SourcedLine]}], skills: [str], education: [{source_id, institution, degree, start, end}], certifications: [{source_id, name, issuer, date}]}`, where `SourcedLine = {text, source_ids: [str] (≥1)}` and every id must exist in the profile version. Titles, companies, dates, education and certifications are copied from the profile by code; contact details are not stored here (added only when rendering). `grounding.issues` keeps the last verifier issues when the status is `fallback`. Files live in the encrypted GridFS bucket `resumes`; a re-generation deletes the old files. Index: `(user_id, match_id)` unique (makes on-demand generation idempotent).
 
 ### `feedback`
-`{ user_id, match_id, job_id, kind: "good_fit"|"not_for_me"|"applied", reason?: "too_junior"|"too_senior"|"wrong_stack"|"wrong_location"|"company"|"salary"|"other", note?: str, channel: "email"|"web", created_at }`. Index: `(user_id, match_id)`.
+`{ user_id, match_id, job_id, kind: "good_fit"|"not_for_me"|"applied", reason?: "too_junior"|"too_senior"|"wrong_stack"|"wrong_location"|"company"|"salary"|"other", note?: str, channel: "email"|"web", created_at }`. One row per `(user_id, match_id, kind)` (unique index): a repeated click or reused email link updates the row instead of adding one; "applied" also sets the match's status. Indexes: `(user_id, match_id)`, `(user_id, match_id, kind)` unique.
 
 ### `digests`
-`{ user_id, digest_date (local date string), scheduled_for, sent_at, status: "pending"|"sent"|"skipped_empty"|"failed", match_ids: [..], jobs_checked: int, provider_message_id, error }`. Index: `(user_id, digest_date)` unique (idempotency).
+`{ user_id, digest_date (local date string), scheduled_for, sent_at, status: "pending"|"sent"|"skipped_empty"|"failed", match_ids: [..], jobs_checked: int, threshold, provider_message_id, run_id, error }`. The digest graph claims the row first; a row that is no longer `pending` stops any later run for that date. Index: `(user_id, digest_date)` unique (idempotency).
 
 ### `agent_runs`
 Every graph execution. `{ user_id?, graph: "profile_ingestion"|"job_ingestion"|"matching"|"tailoring"|"digest", thread_id, status: "running"|"needs_input"|"succeeded"|"failed", input_ref, output_ref, error, started_at, finished_at, stats: {...} }`. Index: `(user_id, graph, started_at desc)`.

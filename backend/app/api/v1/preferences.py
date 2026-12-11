@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query
 
-from app.api.deps import ClockDep, CurrentUser, DbDep, SettingsDep
+from app.api.deps import ClockDep, CurrentUser, DbDep, SchedulerDep, SettingsDep
 from app.core.errors import AppError
 from app.db.repositories.jobs import JobRepository
 from app.db.repositories.preferences import PreferencesRepository
@@ -27,9 +27,15 @@ async def get_preferences(user: CurrentUser, db: DbDep, clock: ClockDep) -> Pref
 
 @router.put("", response_model=PreferencesOut)
 async def put_preferences(
-    body: PreferencesContent, user: CurrentUser, db: DbDep, clock: ClockDep
+    body: PreferencesContent,
+    user: CurrentUser,
+    db: DbDep,
+    clock: ClockDep,
+    scheduler: SchedulerDep,
 ) -> PreferencesOut:
     prefs = await _service(db, clock).put(user.oid, body)
+    if user.agent.status == "active":  # delivery time or frequency may have changed
+        await scheduler.schedule_user(user.oid)
     return PreferencesOut(**prefs.model_dump(), saved=True)
 
 

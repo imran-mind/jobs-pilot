@@ -42,3 +42,5 @@ class Match(MongoModel):
     sent_in_digest_id: PyObjectId | None = None
     run_id: PyObjectId | None = None
     job_posted_at: datetime | None = None
+    status_changed_at: datetime | None = None
+    sent_at: datetime | None = None

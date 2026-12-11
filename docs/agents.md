@@ -132,6 +132,15 @@ Per user per scheduled slot. Checkpointed.
 - `tailor_top_k`: only if `tailored_resumes_enabled`; others are generated lazily on click.
 - `compose_email`: renders the digest template (see `docs/ui-guidelines.md` §Email) with signed feedback links.
 
+Implementation notes:
+- Entry point `app.agents.digest.graph.start_digest(runner, user_id, digest_date)` is shared by `POST /agent/run-now`, `app.cli run-digest --user` and the worker's `digest_tick`.
+- `guard_idempotency` claims the `(user_id, digest_date)` row; anything but `pending` stops the run. `run_matching` keeps only `new`, unsent matches at or above the bar, capped at `max_jobs_per_digest` (rule 5 checked again).
+- `plan_tailoring` → `tailor_one` fans out with `Send` for the top `tailor_top_k` when tailoring is on. A failed tailoring run marks that resume `failed` and never blocks the email; the link falls back to on-demand generation.
+- Empty: digest `skipped_empty`, `users.empty_streak += 1`; at `empty_streak_nudge` (3) a nudge email goes out, at most once per 7 days. A sent digest resets the streak.
+- Emails: `app/services/digest_email.py` + `app/templates/email/` (600 px tables, inline CSS, no images, text version with every link, `List-Unsubscribe` + `List-Unsubscribe-Post` headers). Preview: `uv run python -m app.cli email-preview digest --fixture ravi`.
+
+Scheduling (`app/worker/scheduling.py`): each active user's next slot is stored on the user (`agent.next_run_at` = delivery − 45 min, computed with zoneinfo for daily / weekdays / weekly-Monday). Activate, resume, preferences and timezone changes reschedule from the API; pause clears it. The worker's `digest_tick` (every minute) resumes expired pauses, then claims due users with a compare-and-set that moves them to their next slot, so two workers never run the same digest. A run more than 6 h late (worker down) is skipped, not sent late. On start the worker reschedules everyone.
+
 ## 8. Testing agents
 
 See `docs/testing.md` §Agents. In short: unit-test each node with fake deps; integration-test each compiled graph with `FAKE_LLM=1` and a real MongoDB; opt-in live evals for prompt quality.

@@ -112,6 +112,10 @@ class Settings(BaseSettings):
 
     # Digest
     digest_lead_minutes: int = 45
+    # "~6h saved" in the sidebar: minutes a person would spend per job found / resume tailored.
+    minutes_saved_per_sent_job: int = 8
+    minutes_saved_per_tailored_resume: int = 25
+    email_link_max_age_days: int = 14
     empty_streak_nudge: int = 3
 
     # Observability
