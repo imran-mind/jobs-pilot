@@ -58,6 +58,7 @@ Package-level commands are in `backend/CLAUDE.md` and `frontend/CLAUDE.md`. If a
 | `docs/conventions.md` | Always, before writing code |
 | `docs/ui-guidelines.md` | Any frontend or email UI work |
 | `docs/decisions.md` | Before changing a decision already made |
+| `docs/backlog.md` | Picking the next story: story ID → issue number, in build order |
 
 ## Non-negotiable product rules
 
