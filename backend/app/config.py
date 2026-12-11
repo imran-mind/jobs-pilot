@@ -106,6 +106,10 @@ class Settings(BaseSettings):
     match_stale_penalty: int = 10
     match_assess_concurrency: int = 4
 
+    # Tailoring
+    tailor_max_attempts: int = 2  # rewrite attempts before the untailored fallback
+    tailor_evidence_items: int = 12
+
     # Digest
     digest_lead_minutes: int = 45
     empty_streak_nudge: int = 3

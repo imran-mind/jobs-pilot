@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ contact.name or "Resume" }}</title>
+<style>
+  @page { size: A4; margin: 16mm 18mm; }
+  body { font-family: "Inter", "Helvetica Neue", Arial, sans-serif; font-size: 10.5pt; line-height: 1.4; color: #111; }
+  h1 { font-size: 20pt; margin: 0 0 2pt; }
+  .headline { font-size: 11pt; margin: 0 0 4pt; }
+  .contact { font-size: 9.5pt; color: #333; margin: 0 0 10pt; }
+  h2 { font-size: 11pt; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid #999; padding-bottom: 2pt; margin: 12pt 0 6pt; }
+  h3 { font-size: 10.5pt; margin: 8pt 0 1pt; }
+  .meta { font-size: 9.5pt; color: #333; margin: 0 0 3pt; }
+  ul { margin: 2pt 0 0 14pt; padding: 0; }
+  li { margin: 0 0 2pt; }
+  p { margin: 0 0 4pt; }
+</style>
+</head>
+<body>
+<h1>{{ contact.name or "" }}</h1>
+{% if resume.headline %}<p class="headline">{{ resume.headline }}</p>{% endif %}
+{% if contact_line %}<p class="contact">{{ contact_line }}</p>{% endif %}
+{% if resume.summary %}
+<h2>Summary</h2>
+<p>{% for line in resume.summary %}{{ line.text }}{% if not loop.last %} {% endif %}{% endfor %}</p>
+{% endif %}
+{% if resume.experiences %}
+<h2>Experience</h2>
+{% for e in resume.experiences %}
+<h3>{{ e.title }}, {{ e.company }}</h3>
+<p class="meta">{{ dates(e.start, e.end) }}{% if e.location %} · {{ e.location }}{% endif %}</p>
+{% if e.bullets %}<ul>{% for b in e.bullets %}<li>{{ b.text }}</li>{% endfor %}</ul>{% endif %}
+{% endfor %}
+{% endif %}
+{% if resume.skills %}
+<h2>Skills</h2>
+<p>{{ resume.skills | join(", ") }}</p>
+{% endif %}
+{% if resume.education %}
+<h2>Education</h2>
+{% for ed in resume.education %}
+<p><strong>{{ ed.degree or "" }}{% if ed.degree %}, {% endif %}{{ ed.institution }}</strong>{% if ed.start or ed.end %} · {{ dates(ed.start, ed.end, current="") }}{% endif %}</p>
+{% endfor %}
+{% endif %}
+{% if resume.certifications %}
+<h2>Certifications</h2>
+{% for c in resume.certifications %}
+<p>{{ c.name }}{% if c.issuer %}, {{ c.issuer }}{% endif %}{% if c.date %} · {{ month(c.date) }}{% endif %}</p>
+{% endfor %}
+{% endif %}
+</body>
+</html>

@@ -70,9 +70,9 @@ Base path: `/api/v1`. JSON only (except uploads and file downloads). The FastAPI
 ### Tailored resumes
 | Method | Path | Notes |
 |---|---|---|
-| POST | `/matches/{id}/tailored-resume` | Generate on demand. `202 {run_id}`; `200` with existing if ready. |
-| GET | `/matches/{id}/tailored-resume` | `{status, content, changes: [{what, source}], grounding: {passed}}` |
-| GET | `/matches/{id}/tailored-resume/file?format=pdf\|docx` | File download. |
+| POST | `/matches/{id}/tailored-resume` | Generate on demand. `202` with `{status: "pending", run_id, …}` when a run starts; `200` with the existing resume when it is ready (or `fallback`) for the current profile version, or already being generated. A failed run or an older profile version starts a new run. `409 profile_required` without a profile. |
+| GET | `/matches/{id}/tailored-resume` | `{status: "pending"\|"ready"\|"fallback"\|"failed", run_id, profile_version, content: TailoredResume, changes: [{what, source, source_ids}], grounding: {passed, attempts}, formats: ["pdf","docx"], error}`. `fallback` = no grounded rewrite passed, so this is the original resume reordered only. 404 before the first POST. |
+| GET | `/matches/{id}/tailored-resume/file?format=pdf\|docx` | File download (`Content-Disposition: attachment`). `409 resume_not_ready` while pending or failed. |
 
 ### Feedback
 | Method | Path | Notes |

@@ -167,8 +167,8 @@ Re-scoring a job updates its match only while `status` is "new"; once sent, save
 Indexes: `(user_id, job_id)` unique; `(user_id, status, score desc)`; `(user_id, created_at desc)`.
 
 ### `tailored_resumes`
-`{ user_id, match_id, job_id, profile_version, status: "pending"|"ready"|"failed"|"fallback", content: TailoredResume, changes: [{what, source_ids}], grounding: {passed: bool, issues: [str], attempts: int}, files: {pdf_gridfs_id, docx_gridfs_id}, model }`.
-`TailoredResume` mirrors the profile shape but each bullet carries `source_ids: [str]` that must exist in the profile version. Index: `(user_id, match_id)` unique.
+`{ user_id, match_id, job_id, profile_version, status: "pending"|"ready"|"failed"|"fallback", content: TailoredResume, changes: [{what, source, source_ids}], grounding: {passed: bool, issues: [str], attempts: int}, files: {pdf_gridfs_id, docx_gridfs_id}, model, run_id, error }`.
+`TailoredResume` = `{headline, summary: [SourcedLine], experiences: [{experience_id, title, company, start, end, location, bullets: [SourcedLine]}], skills: [str], education: [{source_id, institution, degree, start, end}], certifications: [{source_id, name, issuer, date}]}`, where `SourcedLine = {text, source_ids: [str] (≥1)}` and every id must exist in the profile version. Titles, companies, dates, education and certifications are copied from the profile by code; contact details are not stored here (added only when rendering). `grounding.issues` keeps the last verifier issues when the status is `fallback`. Files live in the encrypted GridFS bucket `resumes`; a re-generation deletes the old files. Index: `(user_id, match_id)` unique (makes on-demand generation idempotent).
 
 ### `feedback`
 `{ user_id, match_id, job_id, kind: "good_fit"|"not_for_me"|"applied", reason?: "too_junior"|"too_senior"|"wrong_stack"|"wrong_location"|"company"|"salary"|"other", note?: str, channel: "email"|"web", created_at }`. Index: `(user_id, match_id)`.
@@ -186,4 +186,4 @@ LangGraph checkpoints use the official MongoDB checkpointer in its own collectio
 
 ## Data deletion
 
-`DELETE /api/v1/me` removes, for that `user_id`: `users`, `sessions`, `documents` + GridFS files, `profiles`, `profile_versions`, `preferences`, `matches`, `tailored_resumes` + files, `feedback`, `digests`, `agent_runs` + their checkpoints, `llm_usage` (or anonymise `user_id` to null), and `jobs` with `submitted_by = user_id`. A test asserts no collection still holds the `user_id`.
+`DELETE /api/v1/me` removes, for that `user_id`: `users`, `sessions`, `documents` + GridFS files, `profiles`, `profile_versions`, `preferences`, `matches`, `tailored_resumes` + files (GridFS bucket `resumes`), `feedback`, `digests`, `agent_runs` + their checkpoints, `llm_usage` (or anonymise `user_id` to null), and `jobs` with `submitted_by = user_id`. A test asserts no collection still holds the `user_id`.
