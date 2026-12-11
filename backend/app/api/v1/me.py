@@ -3,7 +3,7 @@ from zoneinfo import available_timezones
 from fastapi import APIRouter, Response, status
 from fastapi.responses import StreamingResponse
 
-from app.api.deps import ClockDep, CurrentUser, DbDep, SchedulerDep, SettingsDep
+from app.api.deps import ClockDep, CurrentUser, DbDep, SchedulerDep, SettingsDep, rate_limit
 from app.core.errors import AppError
 from app.db.repositories.account_data import AccountDataRepository
 from app.db.repositories.users import UserRepository
@@ -56,6 +56,7 @@ async def patch_me(
 
 @router.get(
     "/export",
+    dependencies=[rate_limit("export")],
     response_class=StreamingResponse,
     responses={200: {"content": {"application/json": {}}}},
 )

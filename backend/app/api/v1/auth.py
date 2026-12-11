@@ -1,17 +1,11 @@
 from fastapi import APIRouter, Request, Response, status
 
-from app.api.deps import AuthServiceDep, SettingsDep
+from app.api.deps import AuthServiceDep, SettingsDep, rate_limit
 from app.config import Settings
+from app.core.client_ip import client_ip
 from app.schemas.auth import OtpRequestIn, OtpVerifyIn, SignInOut
 
 router = APIRouter(prefix="/auth", tags=["auth"])
-
-
-def client_ip(request: Request) -> str | None:
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    return request.client.host if request.client else None
 
 
 def set_session_cookie(response: Response, token: str, settings: Settings) -> None:
@@ -32,7 +26,11 @@ async def request_otp(body: OtpRequestIn, request: Request, auth: AuthServiceDep
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-@router.post("/otp/verify", response_model=SignInOut)
+@router.post(
+    "/otp/verify",
+    response_model=SignInOut,
+    dependencies=[rate_limit("verify_code", per_user=False)],
+)
 async def verify_otp(
     body: OtpVerifyIn,
     request: Request,

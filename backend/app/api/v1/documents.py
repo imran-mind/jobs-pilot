@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Form, Response, UploadFile, status
 
-from app.api.deps import ClockDep, CurrentUser, DbDep, FileStoreDep, SettingsDep
+from app.api.deps import ClockDep, CurrentUser, DbDep, FileStoreDep, SettingsDep, rate_limit
 from app.core.errors import NotFoundError
 from app.db.repositories.base import to_object_id
 from app.db.repositories.documents import DocumentRepository
@@ -26,7 +26,12 @@ def to_out(doc: Document) -> DocumentOut:
     )
 
 
-@router.post("", status_code=status.HTTP_201_CREATED, response_model=DocumentOut)
+@router.post(
+    "",
+    status_code=status.HTTP_201_CREATED,
+    response_model=DocumentOut,
+    dependencies=[rate_limit("upload")],
+)
 async def upload_document(
     file: UploadFile,
     kind: Annotated[DocumentKind, Form()],

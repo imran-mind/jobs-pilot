@@ -86,6 +86,21 @@ class Settings(BaseSettings):
     otp_resend_cooldown_seconds: int = 60
     otp_max_requests_per_email_hour: int = 6
     otp_max_requests_per_ip_hour: int = 30
+    # "<per user>/<per IP>/<window minutes>"; 0 turns one side off (S61).
+    rate_limits: dict[str, str] = Field(
+        default_factory=lambda: {
+            "verify_code": "0/30/60",
+            "upload": "30/60/60",
+            "submit_job": "20/60/60",
+            "tailor": "30/60/60",
+            "run_now": "10/30/60",
+            "export": "10/30/60",
+        }
+    )
+    # Upload parsing limits (zip bombs, huge or slow PDFs).
+    parse_timeout_seconds: float = 30
+    max_pdf_pages: int = 30
+    max_docx_uncompressed_bytes: int = 50 * 1024 * 1024
     session_ttl_days: int = 30
     session_cookie_name: str = "jp_session"
     signed_link_ttl_days: int = 14

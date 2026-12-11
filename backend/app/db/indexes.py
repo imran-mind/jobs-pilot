@@ -28,6 +28,8 @@ class IndexSpec:
 A, D = ASCENDING, DESCENDING
 
 INDEXES: list[IndexSpec] = [
+    IndexSpec("rate_limits", [("expires_at", A)], {"expireAfterSeconds": 0, "name": "ttl"}),
+    IndexSpec("rate_limits", [("user_id", A)], {"name": "user_id", "sparse": True}),
     IndexSpec("users", [("email", A)], {"unique": True, "name": "email_unique"}),
     IndexSpec("users", [("agent.status", A), ("agent.next_run_at", A)], {"name": "digest_due"}),
     IndexSpec("sessions", [("token_hash", A)], {"unique": True, "name": "token_hash_unique"}),

@@ -16,6 +16,7 @@ from app.core.clock import Clock, SystemClock
 from app.core.errors import install_error_handlers
 from app.core.logging import RequestIdMiddleware, configure_logging
 from app.core.origin import OriginCheckMiddleware
+from app.core.security_headers import SecurityHeadersMiddleware
 from app.db.client import create_client, database
 from app.db.indexes import apply_indexes
 from app.db.repositories.llm_usage import LlmUsageRepository
@@ -96,6 +97,7 @@ def create_app(
     app.state.scheduler = scheduler or NoopScheduler()
     app.add_middleware(OriginCheckMiddleware, allowed_origin=settings.app_base_url)
     app.add_middleware(RequestIdMiddleware)
+    app.add_middleware(SecurityHeadersMiddleware, hsts=settings.is_production)
     install_error_handlers(app)
     app.include_router(build_router(settings))
     return app

@@ -7,7 +7,7 @@ import httpx
 from fastapi import APIRouter, Depends
 
 from app.agents.score_job.graph import start_score_job
-from app.api.deps import ClockDep, CurrentUser, DbDep, RunnerDep
+from app.api.deps import ClockDep, CurrentUser, DbDep, RunnerDep, rate_limit
 from app.core.errors import AppError
 from app.db.repositories.profiles import ProfileRepository
 from app.schemas.agent_runs import RunStarted
@@ -28,7 +28,12 @@ class SubmitJobOut(RunStarted):
     job_id: str
 
 
-@router.post("/submit", status_code=202, response_model=SubmitJobOut)
+@router.post(
+    "/submit",
+    status_code=202,
+    response_model=SubmitJobOut,
+    dependencies=[rate_limit("submit_job")],
+)
 async def submit_job(
     body: SubmitJobIn,
     user: CurrentUser,
