@@ -1,0 +1,4 @@
+[
+  {"email": "ravi.menon@example.com", "name": "Ravi Menon", "timezone": "Asia/Kolkata"},
+  {"email": "onboarded.ravi@example.com", "name": "Ravi Menon", "timezone": "Asia/Kolkata", "onboarding_step": "done"}
+]

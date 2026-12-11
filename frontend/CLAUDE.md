@@ -3,12 +3,14 @@
 Read the root `CLAUDE.md` first, then `docs/ui-guidelines.md`. This file adds frontend-specific rules.
 
 ## Stack
+
 Next.js (App Router, latest stable) · React · TypeScript strict · Tailwind CSS · shadcn/ui (Radix primitives) · TanStack Query · React Hook Form + Zod · `openapi-typescript` + `openapi-fetch` for the typed API client · `next/font` Inter · lucide-react icons.
 Tests: Vitest + jsdom + React Testing Library + `@testing-library/user-event` + MSW · Playwright for e2e.
 
 Next.js ships version-matched docs in `node_modules/next/dist/docs/`. Read the relevant page there before using an API you're unsure of; don't rely on memory of older versions.
 
 ## Commands (run from `frontend/`)
+
 ```bash
 pnpm install
 pnpm dev                  # :3000, proxies /api/* to the backend (BACKEND_URL, default http://localhost:8000)
@@ -19,6 +21,7 @@ pnpm gen:types            # regenerate src/lib/api/schema.d.ts from the backend 
 ```
 
 ## Layout
+
 ```
 src/app/(auth)/sign-in/page.tsx
 src/app/(onboarding)/onboarding/{upload,profile,preferences}/page.tsx
@@ -36,6 +39,7 @@ e2e/                                  # playwright specs, fixtures, helpers
 ```
 
 ## Rules
+
 - All backend calls go through `src/lib/api/client.ts` (`openapi-fetch` typed with `schema.d.ts`) wrapped in TanStack Query hooks. No ad-hoc `fetch`.
 - `next.config.ts` rewrites `/api/:path*` → `${BACKEND_URL}/api/:path*` so cookies are same-origin. Never call the backend URL directly from the browser.
 - Route protection: `middleware.ts` checks the session cookie exists; pages also handle `401` from the API by redirecting to `/sign-in`.
@@ -47,6 +51,7 @@ e2e/                                  # playwright specs, fixtures, helpers
 - Accessibility is required, not optional (see `docs/conventions.md`). Playwright tests use roles/labels, so accessible markup also keeps e2e stable.
 
 ## Testing
+
 - Each feature component: Vitest tests for loading / empty / error / success states and key interactions.
 - MSW handlers typed from `schema.d.ts` in `tests/mocks/handlers.ts`; fixtures use the "Ravi Menon" persona.
 - A new user flow gets a Playwright spec in `e2e/` (see `docs/testing.md` for the core journeys).

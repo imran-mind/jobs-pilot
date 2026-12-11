@@ -1,0 +1,131 @@
+"""Application settings. Every runtime knob lives here and is read from the environment."""
+
+from functools import lru_cache
+from typing import Annotated, Literal
+
+from pydantic import Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+Env = Literal["development", "test", "production"]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", extra="ignore", case_sensitive=False
+    )
+
+    # App
+    env: Env = "development"
+    app_name: str = "JobPilot"
+    version: str = "0.1.0"
+    app_base_url: str = "http://localhost:3000"
+    log_level: str = "INFO"
+    log_json: bool | None = None  # default: JSON outside development
+
+    # Database
+    mongodb_uri: str = "mongodb://localhost:27017/?directConnection=true"
+    mongodb_db: str = "jobpilot"
+    mongodb_timeout_ms: int = 5000
+
+    # LLMs
+    anthropic_api_key: SecretStr | None = None
+    llm_model_reasoning: str = "claude-sonnet-5-5"
+    llm_model_extraction: str = "claude-haiku-5-5"
+    llm_temperature_extraction: float = 0.0
+    llm_temperature_reasoning: float = 0.0
+    llm_temperature_rewrite: float = 0.3
+    llm_max_tokens: int = 4096
+    # USD per million tokens: {model: {"input": x, "output": y, "cache_read": z}}
+    llm_prices: dict[str, dict[str, float]] = Field(
+        default_factory=lambda: {
+            "claude-sonnet-5-5": {"input": 3.0, "output": 15.0, "cache_read": 0.3},
+            "claude-haiku-5-5": {"input": 1.0, "output": 5.0, "cache_read": 0.1},
+            "fake": {"input": 0.0, "output": 0.0, "cache_read": 0.0},
+        }
+    )
+
+    # Embeddings
+    voyage_api_key: SecretStr | None = None
+    embedding_model: str = "voyage-3.5"
+    embedding_dimensions: int = 1024
+
+    fake_llm: bool = False
+    llm_fixtures_dir: str = "tests/fixtures/llm"
+
+    # Job sources
+    adzuna_app_id: str | None = None
+    adzuna_app_key: SecretStr | None = None
+    adzuna_countries: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["in", "us", "gb", "de", "nl"]
+    )
+    job_sources: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["adzuna", "greenhouse", "lever", "ashby"]
+    )
+    ingest_interval_minutes: int = 120
+    job_close_after_days: int = 7
+    job_stale_after_days: int = 30
+    analysis_concurrency: int = 5
+
+    # Email
+    email_provider: Literal["mailpit", "resend", "fake"] = "mailpit"
+    resend_api_key: SecretStr | None = None
+    email_from: str = "JobPilot <digest@jobpilot.local>"
+    smtp_host: str = "localhost"
+    smtp_port: int = 1025
+
+    # Auth
+    session_secret: SecretStr = SecretStr("dev-session-secret-change-me")
+    signing_secret: SecretStr = SecretStr("dev-signing-secret-change-me")
+    otp_secret: SecretStr = SecretStr("dev-otp-secret-change-me")
+    allowed_emails: Annotated[list[str], NoDecode] = Field(default_factory=list)
+    otp_ttl_minutes: int = 10
+    otp_max_attempts: int = 5
+    otp_resend_cooldown_seconds: int = 60
+    otp_max_requests_per_email_hour: int = 6
+    otp_max_requests_per_ip_hour: int = 30
+    session_ttl_days: int = 30
+    session_cookie_name: str = "jp_session"
+    signed_link_ttl_days: int = 14
+
+    # Files
+    file_encryption_key: SecretStr | None = None
+    max_upload_bytes: int = 5 * 1024 * 1024
+
+    # Matching (weights and thresholds are config, not code)
+    match_weight_skills: float = 0.45
+    match_weight_seniority: float = 0.2
+    match_weight_domain: float = 0.15
+    match_weight_semantic: float = 0.2
+    match_candidate_limit: int = 300
+    match_recent_days: int = 14
+    match_shortlist_size: int = 25
+    match_shortlist_margin: int = 15
+    match_stale_penalty: int = 10
+
+    # Digest
+    digest_lead_minutes: int = 45
+    empty_streak_nudge: int = 3
+
+    # Observability
+    langsmith_tracing: bool = False
+    langsmith_api_key: SecretStr | None = None
+
+    @field_validator("allowed_emails", "job_sources", "adzuna_countries", mode="before")
+    @classmethod
+    def _split_csv(cls, v: object) -> object:
+        if isinstance(v, str):
+            return [p.strip().lower() for p in v.split(",") if p.strip()]
+        return v
+
+    @property
+    def is_production(self) -> bool:
+        return self.env == "production"
+
+    @property
+    def use_json_logs(self) -> bool:
+        return self.log_json if self.log_json is not None else self.env != "development"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
