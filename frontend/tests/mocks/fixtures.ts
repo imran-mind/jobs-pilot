@@ -1,4 +1,13 @@
-import type { AgentRun, DocumentOut, Me, Preferences, Profile } from "@/lib/api/types";
+import type {
+  AgentRun,
+  DocumentOut,
+  MatchCard,
+  MatchDetail,
+  MatchStats,
+  Me,
+  Preferences,
+  Profile,
+} from "@/lib/api/types";
 
 /** Fictional persona "Ravi Menon". */
 export const me: Me = {
@@ -127,3 +136,71 @@ export function run(status: AgentRun["status"], extra: Partial<AgentRun> = {}): 
 export function apiError(code: string, message: string, status: number) {
   return { body: { error: { code, message, details: {} } }, init: { status } };
 }
+
+export const activeMe: Me = {
+  ...me,
+  onboarding_step: "done",
+  agent: { status: "active", paused_until: null, next_digest_at: "2026-12-12T02:30:00Z" },
+};
+
+export const matchCard: MatchCard = {
+  id: "m_1",
+  score: 92,
+  status: "sent",
+  has_tailored_resume: true,
+  created_at: "2026-12-11T01:45:00Z",
+  why_fits: ["8 yrs Java + Kafka at Flipkart", "Payments domain", "Senior level matches"],
+  gaps: ["No Go experience listed"],
+  job: {
+    id: "j_1",
+    title: "Senior Backend Engineer, Payments",
+    company: "Northwind Pay",
+    location: "Bangalore, IN",
+    work_mode: "hybrid",
+    salary: { amount_min: 4_800_000, amount_max: 6_200_000, currency: "INR", period: "year" },
+    posted_at: "2026-12-10T02:30:00Z",
+    apply_url: "https://boards.example.com/northwind/1",
+    source: "greenhouse",
+  },
+};
+
+export const matchDetail: MatchDetail = {
+  ...matchCard,
+  job: {
+    ...matchCard.job,
+    url: "https://boards.example.com/northwind/1",
+    description_text: "Build the ledger and payouts platform.",
+    company_info: {
+      about: "Northwind Pay runs payouts for 40,000 merchants.",
+      size: "201-500",
+      industry: "Fintech",
+      website: "https://northwind.example.com",
+    },
+  },
+  breakdown: {
+    skills: 90,
+    seniority: 100,
+    domain: 85,
+    semantic: 80,
+    llm_adjustment: 0,
+    stale_penalty: 0,
+  },
+  requirements: [
+    { text: "5+ years Java", kind: "must", status: "met", evidence_ids: ["exp_1"] },
+    { text: "Go", kind: "nice", status: "missing", evidence_ids: [] },
+  ],
+  filters: {},
+  filter_notes: {},
+  profile_version: 1,
+  tailored_resume: { status: "ready", changes: 4 },
+  feedback: [],
+};
+
+export const matchStats: MatchStats = {
+  range: "week",
+  sent: 31,
+  applied: 5,
+  good_fit: 3,
+  tailored: 9,
+  est_hours_saved: 7.9,
+};

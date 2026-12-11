@@ -2170,7 +2170,8 @@ export interface operations {
             query?: {
                 /** @description local date */
                 date?: string | null;
-                status?: ("new" | "sent" | "saved" | "applied" | "dismissed") | null;
+                /** @description Repeat to match any of several statuses */
+                status?: ("new" | "sent" | "saved" | "applied" | "dismissed")[] | null;
                 min_score?: number | null;
                 cursor?: string | null;
                 limit?: number;

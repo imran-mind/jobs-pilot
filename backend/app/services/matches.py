@@ -112,7 +112,7 @@ class MatchService:
         user: User,
         *,
         date: str | None,
-        status: str | None,
+        status: list[str] | None,
         min_score: int | None,
         cursor: str | None,
         limit: int,
@@ -120,7 +120,7 @@ class MatchService:
         start = end = None
         if date:
             start, end = local_day_bounds(date, user.timezone, self.clock.now())
-        statuses = [status] if status else None
+        statuses = list(status) if status else None
         items, next_cursor = await self.matches.page(
             user.oid,
             statuses=statuses,

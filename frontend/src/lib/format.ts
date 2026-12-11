@@ -129,3 +129,36 @@ export function formatYears(years: number): string {
   const rounded = years < 1 ? 1 : Math.round(years);
   return `${rounded} ${rounded === 1 ? "yr" : "yrs"}`;
 }
+
+const WORK_MODES: Record<string, string> = {
+  remote: "Remote",
+  hybrid: "Hybrid",
+  onsite: "On-site",
+};
+
+/** "Northwind Pay · Bangalore, IN · Hybrid · ₹48–62 L"; skips unknowns and a mode the location already says. */
+export function jobMetaLine(job: {
+  company: string;
+  location?: string | null;
+  work_mode?: string | null;
+  salary?: Money | null;
+}): string {
+  const parts = [job.company];
+  if (job.location) parts.push(job.location);
+  const mode = job.work_mode ? WORK_MODES[job.work_mode] : undefined;
+  if (mode && !(job.location ?? "").toLowerCase().includes(mode.toLowerCase())) parts.push(mode);
+  const salary = formatMoney(job.salary);
+  if (salary) parts.push(salary);
+  return parts.join(" · ");
+}
+
+/** "Tomorrow, 8:00 AM IST", "Today, 8:00 AM IST" or "Mon, 14 Dec, 8:00 AM IST" in the user's timezone. */
+export function formatNextDigest(iso: string, timeZone: string, now: Date = new Date()): string {
+  const ymd = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone }).format(d);
+  const when = new Date(iso);
+  const day = ymd(when);
+  const time = formatLocalTime(when, timeZone);
+  if (day === ymd(now)) return `Today, ${time}`;
+  if (day === ymd(new Date(now.getTime() + DAY))) return `Tomorrow, ${time}`;
+  return `${formatLocalDate(day)}, ${time}`;
+}

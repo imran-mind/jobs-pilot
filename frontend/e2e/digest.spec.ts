@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { runDigestNow } from "./helpers/agent";
 import { loginAs } from "./helpers/auth";
 import { deleteMessagesTo, extractLinks, waitForMessage } from "./helpers/mailpit";
 
@@ -18,19 +19,7 @@ test("run-now sends the digest; Good fit from the email is recorded", async ({
   await page.goto("/sign-in");
   await loginAs(page, DIGEST_USER);
   const origin = new URL(page.url()).origin;
-
-  const started = await page.request.post("/api/v1/agent/run-now", { headers: { Origin: origin } });
-  expect(started.status(), await started.text()).toBe(202);
-  const { run_id } = (await started.json()) as { run_id: string };
-  await expect
-    .poll(
-      async () => {
-        const run = await page.request.get(`/api/v1/agent-runs/${run_id}`);
-        return ((await run.json()) as { status: string }).status;
-      },
-      { timeout: 60_000 },
-    )
-    .toBe("succeeded");
+  await runDigestNow(page);
 
   const email = await waitForMessage(DIGEST_USER, (m) => /worth your time/.test(m.Subject));
   expect(email.Subject).toMatch(/^\d+ jobs? worth your time · /);
