@@ -11,7 +11,7 @@ Tests: pytest · pytest-asyncio · testcontainers · respx · time-machine · mo
 uv sync                                   # install
 uv run fastapi dev app/main.py            # API on :8000 (reload)
 uv run python -m app.worker               # worker (scheduler)
-uv run python -m app.cli --help           # CLI: seed, boards, run-ingest, run-digest, email-preview, db-init
+uv run python -m app.cli --help           # CLI: seed, boards, run-ingest, run-digest, email-preview, usage, db-init
 uv run pytest                             # unit + integration
 uv run pytest tests/unit -q               # unit only
 uv run pytest -m llm_eval                 # live-LLM evals (needs keys; never in CI by default)

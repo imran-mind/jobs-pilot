@@ -28,3 +28,5 @@ export type FeedbackReason = NonNullable<FeedbackIn["reason"]>;
 export type Digest = Schemas["DigestOut"];
 export type DigestPage = Schemas["DigestPageOut"];
 export type DigestDetail = Schemas["DigestDetailOut"];
+export type Usage = Schemas["UsageOut"];
+export type UsageGraph = Schemas["UsageGraphRow"];

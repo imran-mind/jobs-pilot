@@ -10,7 +10,7 @@ import {
   statusText,
 } from "@/components/settings/settings-screen";
 
-import { activeMe, preferences, profile, resumeDoc } from "../mocks/fixtures";
+import { activeMe, preferences, profile, resumeDoc, usage } from "../mocks/fixtures";
 import { server } from "../mocks/server";
 import { renderWithQuery } from "../utils";
 
@@ -26,6 +26,7 @@ function api(me = activeMe) {
     http.get("*/api/v1/preferences", () => HttpResponse.json(preferences)),
     http.get("*/api/v1/documents", () => HttpResponse.json([resumeDoc])),
     http.get("*/api/v1/profile", () => HttpResponse.json(profile)),
+    http.get("*/api/v1/usage", () => HttpResponse.json(usage)),
     http.post("*/api/v1/agent/pause", async ({ request }) => {
       calls.push({ path: "pause", body: await request.json() });
       current = {
@@ -87,6 +88,35 @@ describe("SettingsScreen", () => {
     await user.upload(screen.getByLabelText("Choose a new Resume"), file);
     expect(await screen.findByRole("button", { name: "Rebuild my profile" })).toBeInTheDocument();
     expect(calls.some((c) => c.path === "upload")).toBe(true);
+  });
+
+  it("shows this month's AI usage with a per-graph breakdown", async () => {
+    api();
+    const user = userEvent.setup();
+    renderWithQuery(<SettingsScreen now={NOW} />);
+    expect(await screen.findByTestId("usage-line")).toHaveTextContent(
+      "This month: $0.43 in AI usage",
+    );
+    await user.click(screen.getByRole("button", { name: "Breakdown" }));
+    const pop = await screen.findByRole("dialog", { name: "AI usage this month" });
+    expect(within(pop).getByText("Tailored resumes")).toBeInTheDocument();
+    expect(within(pop).getByText("$0.30")).toBeInTheDocument();
+    expect(within(pop).getByText("Matching")).toBeInTheDocument();
+    expect(within(pop).getByText("<$0.01")).toBeInTheDocument();
+  });
+
+  it("hides the breakdown when nothing was used", async () => {
+    api();
+    server.use(
+      http.get("*/api/v1/usage", () =>
+        HttpResponse.json({ ...usage, calls: 0, cost_usd: 0, by_graph: [] }),
+      ),
+    );
+    renderWithQuery(<SettingsScreen now={NOW} />);
+    expect(await screen.findByTestId("usage-line")).toHaveTextContent(
+      "This month: $0.00 in AI usage",
+    );
+    expect(screen.queryByRole("button", { name: "Breakdown" })).not.toBeInTheDocument();
   });
 
   it("rejects a wrong file type before uploading", async () => {

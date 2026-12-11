@@ -9,15 +9,24 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { DocumentKind, DocumentOut, Me, Preferences } from "@/lib/api/types";
-import { formatClock, formatLocalDate, formatNextDigest } from "@/lib/format";
+import {
+  formatClock,
+  formatLocalDate,
+  formatNextDigest,
+  formatUsd,
+  usageGraphLabel,
+  usageLine,
+} from "@/lib/format";
 import { EXPORT_URL, useDeleteAccount } from "@/lib/hooks/use-account";
 import { stepText, useAgentRun } from "@/lib/hooks/use-agent-run";
 import { useDocuments, useUploadDocument } from "@/lib/hooks/use-documents";
 import { useMe } from "@/lib/hooks/use-me";
 import { useAgentAction, usePreferences } from "@/lib/hooks/use-preferences";
 import { useBuildProfile, useProfile } from "@/lib/hooks/use-profile";
+import { useUsage } from "@/lib/hooks/use-usage";
 
 const FREQUENCY: Record<Preferences["frequency"], string> = {
   daily: "Every day",
@@ -151,6 +160,7 @@ export function SettingsScreen({ now }: { now?: Date }) {
           <p className="text-muted-foreground text-[15px]">
             Everything included while we test. Paid plans come later.
           </p>
+          <UsageLine />
         </div>
       </Section>
 
@@ -338,6 +348,36 @@ export function DocumentRow({
         <p role="alert" className="text-destructive text-[13px]">
           {error}
         </p>
+      ) : null}
+    </div>
+  );
+}
+
+function UsageLine() {
+  const usage = useUsage();
+  if (!usage.data) return null;
+  const { cost_usd, by_graph } = usage.data;
+  return (
+    <div className="mt-3 flex items-center gap-3 border-t pt-3">
+      <p className="flex-1 text-[15px]" data-testid="usage-line">
+        {usageLine(cost_usd)}
+      </p>
+      {by_graph.length > 0 ? (
+        <Popover>
+          <PopoverTrigger className="inline-flex min-h-11 items-center text-[15px] underline-offset-4 hover:underline">
+            Breakdown
+          </PopoverTrigger>
+          <PopoverContent aria-label="AI usage this month">
+            <dl className="flex flex-col gap-2 text-[14px]">
+              {by_graph.map((g) => (
+                <div key={g.graph} className="flex justify-between gap-4">
+                  <dt className="text-muted-foreground">{usageGraphLabel(g.graph)}</dt>
+                  <dd className="font-medium tabular-nums">{formatUsd(g.cost_usd)}</dd>
+                </div>
+              ))}
+            </dl>
+          </PopoverContent>
+        </Popover>
       ) : null}
     </div>
   );

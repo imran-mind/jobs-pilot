@@ -162,3 +162,26 @@ export function formatNextDigest(iso: string, timeZone: string, now: Date = new 
   if (day === ymd(new Date(now.getTime() + DAY))) return `Tomorrow, ${time}`;
   return `${formatLocalDate(day)}, ${time}`;
 }
+
+/** Dollars for AI usage: two decimals, "<$0.01" for tiny non-zero amounts. */
+export function formatUsd(amount: number): string {
+  if (amount > 0 && amount < 0.005) return "<$0.01";
+  return `$${amount.toFixed(2)}`;
+}
+
+const GRAPH_LABELS: Record<string, string> = {
+  profile_ingestion: "Reading your documents",
+  job_ingestion: "Analysing jobs",
+  matching: "Matching",
+  score_job: "Pasted jobs",
+  tailoring: "Tailored resumes",
+  digest: "Digest emails",
+};
+
+export function usageGraphLabel(graph: string): string {
+  return GRAPH_LABELS[graph] ?? "Other";
+}
+
+export function usageLine(costUsd: number): string {
+  return `This month: ${formatUsd(costUsd)} in AI usage`;
+}
