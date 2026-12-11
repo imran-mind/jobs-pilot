@@ -31,8 +31,11 @@ def clear_cache() -> None:
     _cache.clear()
 
 
-def _key(user_id: ObjectId, profile: Profile, prefs: PreferencesContent) -> str:
-    digest = hashlib.sha256(json.dumps(prefs.model_dump(mode="json"), sort_keys=True).encode())
+def _key(
+    user_id: ObjectId, profile: Profile, prefs: PreferencesContent, weights: scoring.Weights
+) -> str:
+    payload = {"prefs": prefs.model_dump(mode="json"), "weights": weights.__dict__}
+    digest = hashlib.sha256(json.dumps(payload, sort_keys=True).encode())
     return f"{user_id}:{profile.version}:{digest.hexdigest()[:16]}"
 
 
@@ -42,9 +45,11 @@ async def recent_scores(
     prefs: PreferencesContent,
     settings: Settings,
     clock: Clock,
+    weights: scoring.Weights | None = None,
 ) -> list[int]:
+    """Scores with the user's learned weights when given (S66), else the defaults."""
     now = clock.now()
-    weights = scoring.Weights(
+    weights = weights or scoring.Weights(
         skills=settings.match_weight_skills,
         seniority=settings.match_weight_seniority,
         domain=settings.match_weight_domain,
@@ -75,13 +80,20 @@ async def cached_scores(
     prefs: PreferencesContent,
     settings: Settings,
     clock: Clock,
+    weights: scoring.Weights | None = None,
 ) -> tuple[list[int], bool]:
     """Returns (scores, cache_hit)."""
-    key = _key(user_id, profile, prefs)
+    weights = weights or scoring.Weights(
+        skills=settings.match_weight_skills,
+        seniority=settings.match_weight_seniority,
+        domain=settings.match_weight_domain,
+        semantic=settings.match_weight_semantic,
+    )
+    key = _key(user_id, profile, prefs, weights)
     hit = _cache.get(key)
     if hit and time.monotonic() - hit[0] < CACHE_TTL_SECONDS:
         return hit[1], True
-    scores = await recent_scores(jobs, profile, prefs, settings, clock)
+    scores = await recent_scores(jobs, profile, prefs, settings, clock, weights)
     _cache[key] = (time.monotonic(), scores)
     return scores, False
 

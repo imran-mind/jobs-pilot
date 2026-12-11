@@ -1,7 +1,7 @@
 from typing import Annotated, Literal
 
 from bson import ObjectId
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
 
 from app.api.deps import ClockDep, CurrentUser, DbDep, SettingsDep
 from app.core.errors import NotFoundError
@@ -12,12 +12,14 @@ from app.db.repositories.feedback import FeedbackRepository
 from app.db.repositories.jobs import JobRepository
 from app.db.repositories.matches import MatchRepository
 from app.db.repositories.tailored_resumes import TailoredResumeRepository
+from app.models.match import MatchStatus
 from app.schemas.matches import (
     MatchCardOut,
     MatchDetailOut,
     MatchPageOut,
     MatchStatsOut,
     MatchStatusIn,
+    TrackerOut,
 )
 from app.services.matches import MatchService
 
@@ -55,7 +57,7 @@ async def list_matches(
         str | None, Query(pattern=r"^(today|\d{4}-\d{2}-\d{2})$", description="local date")
     ] = None,
     status: Annotated[
-        list[Literal["new", "sent", "saved", "applied", "dismissed"]] | None,
+        list[MatchStatus] | None,
         Query(description="Repeat to match any of several statuses"),
     ] = None,
     min_score: Annotated[int | None, Query(ge=0, le=100)] = None,
@@ -76,6 +78,20 @@ async def match_stats(
 ) -> MatchStatsOut:
     """Last 7 days. est_hours_saved = sent × 8 min + tailored × 25 min (settings)."""
     return await service.stats(user.oid)
+
+
+@router.get("/tracker", response_model=TrackerOut)
+async def get_tracker(user: CurrentUser, service: ServiceDep) -> TrackerOut:
+    """Application tracker board (S67): Recommended → Saved → Applied → Interviewing →
+    Offer / Rejected, with follow-up nudges 7 days after applying."""
+    return await service.tracker(user.oid)
+
+
+@router.post("/{match_id}/nudge/dismiss", status_code=204)
+async def dismiss_nudge(match_id: str, user: CurrentUser, service: ServiceDep) -> Response:
+    """Done following up (or not going to): hide the nudge for this application."""
+    await service.dismiss_nudge(user.oid, match_oid(match_id))
+    return Response(status_code=204)
 
 
 @router.get("/{match_id}", response_model=MatchDetailOut)

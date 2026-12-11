@@ -26,6 +26,7 @@ from app.models.match import Match, MatchBreakdown, MatchRequirement
 from app.models.preferences import PreferencesContent
 from app.models.profile import Profile
 from app.services import filters, scoring
+from app.services.learning_store import default_weights, weights_for
 from app.services.ranking import rank_and_cap
 from app.services.retrieval import retrieve_candidates as retrieve
 
@@ -48,6 +49,12 @@ JOB_FIELDS = {
     "analysis",
     "source",
 }
+
+
+def _paste(state: MatchingState) -> bool:
+    """Paste-a-job mode: score exactly the given jobs, keep failing filters, no bar or cap.
+    Instant alerts (S70) also pass job_ids but keep the normal filters, bar and cap."""
+    return bool(state.get("job_ids")) and state.get("paste", True)
 
 
 def _uid(state: MatchingState) -> ObjectId:
@@ -93,9 +100,11 @@ async def load_context(state: MatchingState, deps: Deps) -> MatchingState:
         PreferencesContent.model_validate(prefs.model_dump()) if prefs else PreferencesContent()
     )
     exclude = await MatchRepository(deps.db, deps.clock).excluded_job_ids(user_id)
+    weights = await weights_for(deps.db, deps.clock, deps.settings, user_id)
     return {
         "profile": profile.model_dump(mode="json", by_alias=True),
         "prefs": content.model_dump(mode="json"),
+        "weights": dict(weights.__dict__),
         "exclude_ids": [str(x) for x in exclude],
         "stats": {},
     }
@@ -139,7 +148,7 @@ def apply_hard_filters(state: MatchingState) -> MatchingState:
     prefs = _prefs(state)
     kept: list[dict[str, Any]] = []
     filtered: dict[str, int] = {}
-    asked = bool(state.get("job_ids"))  # paste-a-job: report failing filters, don't drop
+    asked = _paste(state)  # paste-a-job: report failing filters, don't drop
     for c in state.get("candidates", []):
         result = filters.apply_all(_job(c), prefs)
         if not result.passed and not asked:
@@ -164,12 +173,10 @@ def apply_hard_filters(state: MatchingState) -> MatchingState:
 
 def score_deterministic(state: MatchingState, deps: Deps) -> MatchingState:
     profile = _profile(state)
-    s = deps.settings
-    weights = scoring.Weights(
-        skills=s.match_weight_skills,
-        seniority=s.match_weight_seniority,
-        domain=s.match_weight_domain,
-        semantic=s.match_weight_semantic,
+    weights = (
+        scoring.Weights(**state["weights"])
+        if state.get("weights")
+        else default_weights(deps.settings)
     )
     today = deps.clock.now().date()
     out = []
@@ -192,7 +199,7 @@ def score_deterministic(state: MatchingState, deps: Deps) -> MatchingState:
 
 def shortlist(state: MatchingState, deps: Deps) -> MatchingState:
     cands = sorted(state.get("candidates", []), key=lambda c: c["base"], reverse=True)
-    if state.get("job_ids"):
+    if _paste(state):
         picked = cands
     else:
         threshold = _prefs(state).match_threshold
@@ -371,7 +378,7 @@ class _Ranked:
 
 def rank_and_cap_node(state: MatchingState) -> MatchingState:
     items = state.get("shortlist", [])
-    if state.get("job_ids"):
+    if _paste(state):
         ranked = sorted(items, key=lambda c: c["score"], reverse=True)
     else:
         prefs = _prefs(state)
@@ -404,7 +411,7 @@ async def persist_matches(
                 filters={
                     k: v
                     for k, v in c["filters"].items()
-                    if v in {"pass", "unknown"} or (v == "fail" and state.get("job_ids"))
+                    if v in {"pass", "unknown"} or (v == "fail" and _paste(state))
                 },
                 filter_notes=c.get("filter_notes", {}),
                 why_fits=c.get("why_fits", []),

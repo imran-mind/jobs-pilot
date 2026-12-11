@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { LearnedBlock } from "@/components/learning/learned-block";
 import { validateFile } from "@/components/upload/drop-zone";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -148,6 +149,10 @@ export function SettingsScreen({ now }: { now?: Date }) {
         ) : (
           <Skeleton className="h-48 w-full" />
         )}
+      </Section>
+
+      <Section id="learned-heading" title="What your agent learned">
+        <LearnedBlock />
       </Section>
 
       <Section id="documents-heading" title="Documents">

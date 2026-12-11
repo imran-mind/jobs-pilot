@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { SkillGapsCard } from "@/components/insights/skill-gaps-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Me, MatchStats, Preferences } from "@/lib/api/types";
 import { formatNextDigest } from "@/lib/format";
@@ -70,6 +71,7 @@ export function AgentSidebar({
           <Skeleton className="h-16 w-full" />
         )}
       </section>
+      <SkillGapsCard />
     </aside>
   );
 }

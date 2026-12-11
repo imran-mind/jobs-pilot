@@ -21,6 +21,11 @@ class JobRepository(BaseRepository[Job]):
     async def get(self, job_id: ObjectId) -> Job | None:
         return await self._find_one({"_id": job_id})
 
+    async def new_since(self, since: datetime) -> list[ObjectId]:
+        """Active jobs first seen at or after `since` (this ingestion's new jobs)."""
+        cursor = self.coll.find({"first_seen_at": {"$gte": since}, "status": "active"}, {"_id": 1})
+        return [ObjectId(str(d["_id"])) async for d in cursor]
+
     async def get_by_source(self, source: str, source_job_id: str) -> Job | None:
         return await self._find_one({"source": source, "source_job_id": source_job_id})
 

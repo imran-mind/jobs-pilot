@@ -130,3 +130,24 @@ def test_nudge() -> None:
     e = digest_email.render_nudge(threshold=90, days=3, links=links())
     assert e.subject == "Nothing cleared your 90% bar for 3 days"
     assert "Lower the bar: https://app.example.com/settings#match-bar" in e.text
+
+
+def test_skill_gap_section_only_when_given() -> None:
+    plain = render(3, 10)
+    assert "Skills worth a look" not in plain.html and "Skills worth a look" not in plain.text
+    lb = links()
+    line = "Cassandra appears in 67% of jobs you liked and isn't on your profile."
+    email = digest_email.render_digest(
+        first_name="Ravi",
+        day=date(2026, 12, 14),
+        jobs=[digest_email.digest_job(*job(0), False, lb)],
+        jobs_checked=10,
+        threshold=75,
+        max_count=10,
+        tailored_count=0,
+        links=lb,
+        skill_gaps=[line],
+    )
+    assert "Skills worth a look this week" in email.html
+    assert "Cassandra appears in 67% of jobs you liked and isn&#39;t on your profile." in email.html
+    assert f"- {line}" in email.text

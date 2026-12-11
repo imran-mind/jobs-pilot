@@ -12,7 +12,7 @@ from app.db.repositories.base import MAX_PAGE_SIZE, BaseRepository
 from app.models.match import Match
 
 # A job in one of these states is never matched (or sent) again.
-LOCKED_STATUSES = ("sent", "saved", "applied", "dismissed")
+LOCKED_STATUSES = ("sent", "saved", "applied", "interviewing", "offer", "rejected", "dismissed")
 
 
 class MatchRepository(BaseRepository[Match]):
@@ -134,9 +134,50 @@ class MatchRepository(BaseRepository[Match]):
         return items, next_cursor
 
     async def set_status(self, user_id: ObjectId, match_id: ObjectId, status: str) -> Match | None:
+        now = self.clock.now()
+        if status == "applied":
+            # Keep the first application date: it drives the follow-up nudge.
+            await self.coll.update_one(
+                {"_id": match_id, "user_id": user_id, "applied_at": None},
+                {"$set": {"applied_at": now}},
+            )
         return await self._update_one(
             {"_id": match_id, "user_id": user_id},
-            {"status": status, "status_changed_at": self.clock.now()},
+            {"status": status, "status_changed_at": now},
+        )
+
+    async def tracker(self, user_id: ObjectId, statuses: Sequence[str], limit: int) -> list[Match]:
+        """Tracker board: matches in these statuses, most recently moved first."""
+        docs = (
+            await self.coll.find({"user_id": user_id, "status": {"$in": list(statuses)}})
+            .sort([("status_changed_at", -1), ("_id", -1)])
+            .limit(limit)
+            .to_list()
+        )
+        return [Match.model_validate(d) for d in docs]
+
+    async def set_applied_at(self, user_id: ObjectId, match_id: ObjectId, when: datetime) -> bool:
+        """Test support only (e2e backdating)."""
+        r = await self.coll.update_one(
+            {"_id": match_id, "user_id": user_id}, {"$set": {"applied_at": when}}
+        )
+        return r.matched_count == 1
+
+    async def dismiss_nudge(self, user_id: ObjectId, match_id: ObjectId) -> Match | None:
+        return await self._update_one(
+            {"_id": match_id, "user_id": user_id}, {"nudge_dismissed_at": self.clock.now()}
+        )
+
+    async def count_applied_since(self, user_id: ObjectId, since: datetime) -> int:
+        return await self.coll.count_documents(
+            {
+                "user_id": user_id,
+                "$or": [
+                    {"applied_at": {"$gte": since}},
+                    # Applied before S67 recorded applied_at.
+                    {"applied_at": None, "status": "applied", "status_changed_at": {"$gte": since}},
+                ],
+            }
         )
 
     async def mark_sent(
@@ -151,6 +192,40 @@ class MatchRepository(BaseRepository[Match]):
             {"user_id": user_id, "_id": {"$in": list(match_ids)}},
             {"$set": {"sent_in_digest_id": digest_id, "sent_at": now, "updated_at": now}},
         )
+
+    async def claim_alert(self, user_id: ObjectId, match_id: ObjectId) -> bool:
+        """Mark a new, never-sent match as sent by instant alert. False if it was already sent
+        (digest or alert) or acted on, so an alert can never repeat or follow a digest."""
+        now = self.clock.now()
+        result = await self.coll.update_one(
+            {
+                "user_id": user_id,
+                "_id": match_id,
+                "status": "new",
+                "sent_in_digest_id": None,
+                "alerted_at": None,
+            },
+            {
+                "$set": {
+                    "status": "sent",
+                    "status_changed_at": now,
+                    "sent_at": now,
+                    "alerted_at": now,
+                    "updated_at": now,
+                }
+            },
+        )
+        return result.modified_count == 1
+
+    async def release_alert(self, user_id: ObjectId, match_id: ObjectId) -> None:
+        """Undo `claim_alert` when the email could not be sent, so the digest still has it."""
+        await self.coll.update_one(
+            {"user_id": user_id, "_id": match_id, "status": "sent", "alerted_at": {"$ne": None}},
+            {"$set": {"status": "new", "sent_at": None, "alerted_at": None}},
+        )
+
+    async def count_alerted_since(self, user_id: ObjectId, since: datetime) -> int:
+        return await self.coll.count_documents({"user_id": user_id, "alerted_at": {"$gte": since}})
 
     async def get_many(self, user_id: ObjectId, match_ids: Sequence[ObjectId]) -> list[Match]:
         docs = await self.coll.find({"user_id": user_id, "_id": {"$in": list(match_ids)}}).to_list()

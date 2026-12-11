@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { REASONS } from "@/components/feedback/thanks";
+import { OutreachPanel } from "@/components/matches/outreach-panel";
 import { TailoredResumePanel } from "@/components/matches/tailored-resume-panel";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -190,6 +191,8 @@ export function MatchDetail({ matchId, now }: { matchId: string; now?: Date }) {
       <FeedbackBlock match={m} />
 
       <TailoredResumePanel matchId={m.id} />
+
+      <OutreachPanel matchId={m.id} />
     </div>
   );
 }

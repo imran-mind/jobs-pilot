@@ -63,7 +63,9 @@ Base path: `/api/v1`. JSON only (except uploads and file downloads). The FastAPI
 |---|---|---|
 | GET | `/matches?date=today\|YYYY-MM-DD&status=…&min_score=&cursor=&limit=` | Best first (score desc). `{items: [{id, score, job: {id, title, company, location, work_mode, salary, posted_at, apply_url, source}, why_fits, gaps, status, has_tailored_resume, created_at}], next_cursor, jobs_checked}`. `date` is the user's local day the match was created. Repeat `status` to match any of several. `jobs_checked` (for "Out of N new jobs checked overnight") comes from the latest digest, else the latest matching run. |
 | GET | `/matches/{id}` | Card fields plus `job.{url, description_text, company_info}`, `breakdown`, `requirements`, `filters`, `filter_notes`, `profile_version`, `tailored_resume: {status, changes}?`, `feedback: [kind]`. |
-| POST | `/matches/{id}/status` | `{status: "saved"\|"applied"\|"dismissed"\|"new"}` → the card. `"new"` undoes a status (back to `sent` if the match went out in a digest). |
+| POST | `/matches/{id}/status` | `{status: "saved"\|"applied"\|"interviewing"\|"offer"\|"rejected"\|"dismissed"\|"new"}` → the card. `"new"` undoes a status (back to `sent` if the match went out in a digest). The first move to `applied` stamps `applied_at`. |
+| GET | `/matches/tracker` | Application tracker (S67): `{columns: [{id, label, move_to, items: [card + applied_at, nudge]}], nudges}`. Columns: recommended (new/sent), saved, applied, interviewing, offer, rejected; dismissed jobs are off the board. `nudge` is set 7 days after `applied_at` while the card is still in Applied. |
+| POST | `/matches/{id}/nudge/dismiss` | Hide the follow-up nudge for this application. `204`. |
 | GET | `/matches/stats?range=week` | Last 7 days: `{range, sent, applied, good_fit, tailored, est_hours_saved}`; `est_hours_saved = (sent × 8 + tailored × 25) / 60` minutes (settings `minutes_saved_per_*`). |
 | POST | `/jobs/submit` | `{url?, description_text?, title?, company?}` (URL or text required). Creates a `user_submitted` job (`submitted_by`) and starts the `score_job` run. `202 {run_id, job_id}`; the run's `output_ref.match_id` is the match to open. Scored whatever the match bar; failing hard filters are kept and reported (`filters.<name> = "fail"`), and such matches never go in a digest. A URL is fetched once (10 s, 2 MB, public addresses only; schema.org `JobPosting` JSON-LD first, else page text). LinkedIn URLs are never fetched: `422 paste_description_required` (also when the page has no usable description or can't load). `409 profile_required` without a profile. |
 
@@ -74,6 +76,12 @@ Base path: `/api/v1`. JSON only (except uploads and file downloads). The FastAPI
 | GET | `/matches/{id}/tailored-resume` | `{status: "pending"\|"ready"\|"fallback"\|"failed", run_id, profile_version, content: TailoredResume, changes: [{what, source, source_ids}], grounding: {passed, attempts}, formats: ["pdf","docx"], error}`. `fallback` = no grounded rewrite passed, so this is the original resume reordered only. 404 before the first POST. |
 | GET | `/matches/{id}/tailored-resume/file?format=pdf\|docx` | File download (`Content-Disposition: attachment`). `409 resume_not_ready` while pending or failed. |
 
+### Outreach drafts (S68)
+| Method | Path | Notes |
+|---|---|---|
+| POST | `/matches/{id}/outreach` | Draft a cover letter and a LinkedIn note. `409 outreach_disabled` unless `preferences.outreach_drafts_enabled`; `409 profile_required` without a profile. `202` with `{status: "pending", run_id, …}` when a run starts; `200` when a draft for the current profile is ready or in progress. A failed draft or an older profile version starts a new run. Rate limit `outreach`. |
+| GET | `/matches/{id}/outreach` | `{status: "pending"\|"ready"\|"failed", run_id, profile_version, cover_letter, linkedin_message, message_chars, sources: [SourcedLine], error}`. `failed` has no text: nothing that failed grounding is ever shown. 404 before the first POST. Nothing is ever sent from here; the web app offers Copy only. |
+
 ### Feedback
 | Method | Path | Notes |
 |---|---|---|
@@ -82,6 +90,17 @@ Base path: `/api/v1`. JSON only (except uploads and file downloads). The FastAPI
 | POST | `/feedback/email/reason` | *public*. `{token, reason}` with a `not_for_me` token: adds the reason from the thanks page. `204`. |
 | GET | `/email/unsubscribe?token=` | *public*, signed. `unsubscribe` token pauses digests until resumed; `pause_week` token pauses 7 days. `303` to `/feedback/thanks?kind=unsubscribed\|paused`. |
 | POST | `/email/unsubscribe?token=` | *public*, RFC 8058 one-click (`List-Unsubscribe-Post`). No Origin check. `200 {status}`. |
+
+### Learning from feedback (S66)
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/learning` | `LearningOut { active, feedback_used, min_feedback, weights, defaults, deltas, explanations[] }`. Weights are the defaults until `active`. |
+| DELETE | `/learning` | Reset to default weights (feedback is kept). `204`. |
+| GET | `/suggestions?status=pending` | `SuggestionOut[] { id, kind: "exclude_company"\|"exclude_industry", value, evidence, message, status }`, newest first. `status` = `pending` (default) / `accepted` / `dismissed`. |
+| POST | `/suggestions/{id}/accept` | Adds the value to `preferences.excluded_companies` / `excluded_industries` (a hard filter from the next run). |
+| POST | `/suggestions/{id}/dismiss` | Never suggested again. |
+
+Every `POST /feedback` (and email feedback link) refreshes the user's learned weights and suggestions.
 
 ### Digests
 | Method | Path | Notes |
@@ -93,6 +112,11 @@ Base path: `/api/v1`. JSON only (except uploads and file downloads). The FastAPI
 | Method | Path | Notes |
 |---|---|---|
 | GET | `/agent-runs/{id}` | `{id, graph, status, error?, stats, needs_input?: {...}}` |
+
+### Insights (S69)
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/insights/skill-gaps` | This week's skill gaps: `{week_start, jobs_considered, min_jobs, gaps: [{skill, canonical, count, share, message}]}`. Jobs considered = applied, latest thumbs "good fit", or tracked as saved/applied/interviewing/offer. A gap is in ≥2 and ≥30% of those jobs and on no profile skill list; top 3. Empty below `min_jobs` (3). Computed once per local week (Monday) and stored; until the user has `min_jobs` liked jobs it is recomputed on each read, so a new user doesn't wait a week. The Monday digest shows the same lines. |
 
 ### Usage
 | Method | Path | Notes |

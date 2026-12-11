@@ -26,9 +26,13 @@ from app.schemas.matches import (
     MatchPageOut,
     MatchStatsOut,
     TailoredSummaryOut,
+    TrackerCardOut,
+    TrackerColumnOut,
+    TrackerOut,
 )
+from app.services import tracker
 
-STATUSES = ("new", "sent", "saved", "applied", "dismissed")
+STATUSES = ("new", "sent", "saved", "applied", "interviewing", "offer", "rejected", "dismissed")
 
 
 def job_out(job: Job) -> MatchJobOut:
@@ -98,6 +102,33 @@ class MatchService:
         jobs = {j.oid: j for j in await self.jobs.get_many([m.job_id for m in matches])}
         tailored = await self._tailored_ids(user_id, [m.oid for m in matches])
         return [card(m, jobs[m.job_id], m.oid in tailored) for m in matches if m.job_id in jobs]
+
+    async def tracker(self, user_id: ObjectId, limit: int = 300) -> TrackerOut:
+        now = self.clock.now()
+        matches = await self.matches.tracker(user_id, tracker.BOARD_STATUSES, limit)
+        by_id = {m.oid: m for m in matches}
+        columns = {
+            c.id: TrackerColumnOut(id=c.id, label=c.label, move_to=c.move_to, items=[])
+            for c in tracker.COLUMNS
+        }
+        nudges = 0
+        for card_out in await self.cards(user_id, matches):
+            m = by_id[ObjectId(card_out.id)]
+            nudge = None
+            if tracker.nudge_due(m, now):
+                assert m.applied_at is not None
+                nudge = tracker.nudge_text(card_out.job.company, m.applied_at, now)
+                nudges += 1
+            col = tracker.column_for(m.status)
+            if col:
+                columns[col].items.append(
+                    TrackerCardOut(**card_out.model_dump(), applied_at=m.applied_at, nudge=nudge)
+                )
+        return TrackerOut(columns=list(columns.values()), nudges=nudges)
+
+    async def dismiss_nudge(self, user_id: ObjectId, match_id: ObjectId) -> None:
+        if await self.matches.dismiss_nudge(user_id, match_id) is None:
+            raise NotFoundError("match")
 
     async def jobs_checked(self, user_id: ObjectId) -> int | None:
         digest = await self.digests.latest(user_id)
@@ -181,7 +212,7 @@ class MatchService:
     async def stats(self, user_id: ObjectId) -> MatchStatsOut:
         since = self.clock.now() - timedelta(days=7)
         sent = await self.matches.count_sent_since(user_id, since)
-        applied = await self.matches.count_status_since(user_id, "applied", since)
+        applied = await self.matches.count_applied_since(user_id, since)
         good_fit = await self.feedback.count_since(user_id, "good_fit", since)
         tailored = await self.resumes.count_done_since(user_id, since)
         minutes = (

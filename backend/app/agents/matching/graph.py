@@ -51,6 +51,7 @@ async def run_matching(
     job_ids: list[ObjectId] | None = None,
     *,
     run_id: str | None = None,
+    paste: bool = True,
 ) -> MatchingState:
     """Standalone entry (digest subgraph, paste-a-job). No checkpointer: not interactive."""
     graph = build_graph(deps)
@@ -58,6 +59,8 @@ async def run_matching(
         "user_id": str(user_id),
         "job_ids": [str(j) for j in job_ids] if job_ids else None,
     }
+    if job_ids and not paste:
+        state["paste"] = False
     result = await graph.ainvoke(
         state,
         config={

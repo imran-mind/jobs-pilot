@@ -47,6 +47,11 @@ class PreferencesContent(BaseModel):
     frequency: Frequency = "daily"
     tailored_resumes_enabled: bool = True
     tailor_top_k: int = Field(default=3, ge=0, le=20)
+    # S68: cover letter + LinkedIn note drafts on the job page (off by default: extra LLM cost)
+    outreach_drafts_enabled: bool = False
+    # Instant alerts (S70): email a single job right after ingestion when it scores this high.
+    instant_alerts_enabled: bool = False
+    alert_threshold: int = Field(default=90, ge=80, le=100)
 
 
 class Preferences(MongoModel, PreferencesContent):
