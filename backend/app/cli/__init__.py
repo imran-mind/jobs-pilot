@@ -13,8 +13,10 @@ cli = typer.Typer(no_args_is_help=True, help="JobPilot backend CLI")
 
 def _register_subcommands() -> None:
     from app.cli.boards import boards_cli
+    from app.cli.email_preview import email_preview_cli
 
     cli.add_typer(boards_cli, name="boards")
+    cli.add_typer(email_preview_cli, name="email-preview")
 
 
 _register_subcommands()
@@ -84,6 +86,51 @@ def run_ingest_cmd(
             return
         stats = {k: v for k, v in run.stats.items() if k != "sources"}
         typer.echo(json.dumps({"status": run.status, "error": run.error, **stats}, default=str))
+        if run.status != "succeeded":
+            raise typer.Exit(1)
+
+    asyncio.run(go())
+
+
+@cli.command("run-digest")
+def run_digest_cmd(
+    user: str = typer.Option(..., "--user", help="The user's email"),
+    day: str = typer.Option("", "--date", help="Local date YYYY-MM-DD (default: today)"),
+) -> None:
+    """Run one user's digest now (same entrypoint as the scheduler; idempotent per date)."""
+    from app.agents.checkpointer import create_checkpointer
+    from app.agents.deps import Deps
+    from app.agents.digest.graph import start_digest
+    from app.agents.runner import AgentRunner
+    from app.core.clock import SystemClock
+    from app.db.client import create_client, database
+    from app.db.repositories.llm_usage import LlmUsageRepository
+    from app.db.repositories.users import UserRepository
+    from app.email.base import get_email_sender
+    from app.llm.usage import UsageCallbackHandler
+    from app.services.digest_schedule import local_date
+
+    async def go() -> None:
+        settings = get_settings()
+        client = create_client(settings)
+        db = database(client, settings.mongodb_db)
+        clock = SystemClock()
+        deps = Deps(db=db, settings=settings, clock=clock, email=get_email_sender(settings))
+        deps.callbacks.append(UsageCallbackHandler(LlmUsageRepository(db, clock), settings))
+        checkpointer, checkpoint_client = create_checkpointer(settings)
+        try:
+            target = await UserRepository(db, clock).by_email(user)
+            if target is None:
+                typer.echo(f"no user {user}")
+                raise typer.Exit(1)
+            when = day or local_date(clock.now(), target.timezone).isoformat()
+            runner = AgentRunner(deps, checkpointer)
+            run = await start_digest(runner, target.oid, when, wait=True)
+            run = await runner.wait(run.oid)
+        finally:
+            checkpoint_client.close()
+            await client.close()
+        typer.echo(json.dumps({"status": run.status, "error": run.error, **run.stats}, default=str))
         if run.status != "succeeded":
             raise typer.Exit(1)
 

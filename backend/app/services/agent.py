@@ -39,7 +39,7 @@ class AgentService:
         if await self.preferences.get(user.oid) is None:
             raise AppError("preferences_required", "Save your preferences first", 409)
         now = self.clock.now()
-        updated = await self.users.set_fields(
+        await self.users.set_fields(
             user.oid,
             {
                 "agent.status": "active",
@@ -49,6 +49,7 @@ class AgentService:
             },
         )
         await self.scheduler.schedule_user(user.oid)
+        updated = await self.users.get(user.oid)
         assert updated is not None
         return updated
 
@@ -56,19 +57,22 @@ class AgentService:
         if user.agent.status == "draft":
             raise AppError("agent_not_active", "Start your agent first", 409)
         until = self.clock.now() + timedelta(days=days) if days else None
-        updated = await self.users.set_fields(
+        await self.users.set_fields(
             user.oid, {"agent.status": "paused", "agent.paused_until": until}
         )
+        await self.scheduler.unschedule_user(user.oid)
+        updated = await self.users.get(user.oid)
         assert updated is not None
         return updated
 
     async def resume(self, user: User) -> User:
         if user.agent.status == "draft":
             raise AppError("agent_not_active", "Start your agent first", 409)
-        updated = await self.users.set_fields(
+        await self.users.set_fields(
             user.oid, {"agent.status": "active", "agent.paused_until": None}
         )
         await self.scheduler.schedule_user(user.oid)
+        updated = await self.users.get(user.oid)
         assert updated is not None
         return updated
 

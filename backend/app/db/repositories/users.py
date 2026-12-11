@@ -41,6 +41,33 @@ class UserRepository(BaseRepository[User]):
     async def delete(self, user_id: ObjectId) -> None:
         await self.coll.delete_one({"_id": user_id})
 
+    # ---- digest scheduling (worker; these span users by design) ----
+
+    async def due_for_digest(self, now: datetime, limit: int = 50) -> list[User]:
+        docs = (
+            await self.coll.find({"agent.status": "active", "agent.next_run_at": {"$lte": now}})
+            .sort("agent.next_run_at", 1)
+            .limit(limit)
+            .to_list()
+        )
+        return [User.model_validate(d) for d in docs]
+
+    async def claim_digest_run(
+        self, user_id: ObjectId, expected_run_at: datetime, next_fields: dict[str, Any]
+    ) -> bool:
+        """Atomically move a due user to their next slot. Only one worker wins the claim."""
+        result = await self.coll.update_one(
+            {"_id": user_id, "agent.status": "active", "agent.next_run_at": expected_run_at},
+            {"$set": {**next_fields, "updated_at": self.clock.now()}},
+        )
+        return result.modified_count == 1
+
+    async def expired_pauses(self, now: datetime) -> list[User]:
+        docs = await self.coll.find(
+            {"agent.status": "paused", "agent.paused_until": {"$ne": None, "$lte": now}}
+        ).to_list()
+        return [User.model_validate(d) for d in docs]
+
 
 class SessionRepository(BaseRepository[Session]):
     collection_name = "sessions"

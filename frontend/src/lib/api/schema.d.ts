@@ -77,6 +77,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/agent/run-now": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run Now
+         * @description Run today's digest now (personal/dev convenience). Same entrypoint as the schedule, so
+         *     a second run on the same local day sends nothing.
+         */
+        post: operations["agent_run_now"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/otp/request": {
         parameters: {
             query?: never;
@@ -163,6 +184,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/email/unsubscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Unsubscribe Link
+         * @description 'Unsubscribe' pauses digests until resumed; 'Pause for a week' for 7 days.
+         */
+        get: operations["email links_unsubscribe_link"];
+        put?: never;
+        /**
+         * Unsubscribe One Click
+         * @description RFC 8058 one-click unsubscribe (List-Unsubscribe-Post). No Origin check.
+         */
+        post: operations["email links_unsubscribe_one_click"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Feedback
+         * @description Idempotent per (match, kind); a repeat returns the same row with `created: false`.
+         *     'applied' also marks the match applied.
+         */
+        post: operations["feedback_post_feedback"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/feedback/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Email Feedback
+         * @description One-click feedback from the digest. Clicking twice records it once.
+         */
+        get: operations["email links_email_feedback"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/feedback/email/reason": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Email Feedback Reason
+         * @description Optional reason for 'Not for me', from the public thanks page (same signed token).
+         */
+        post: operations["email links_email_feedback_reason"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -174,6 +280,80 @@ export interface paths {
         get: operations["health_health"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Matches
+         * @description Best first. `jobs_checked` is for "Out of N new jobs checked overnight".
+         */
+        get: operations["matches_list_matches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/matches/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Match Stats
+         * @description Last 7 days. est_hours_saved = sent × 8 min + tailored × 25 min (settings).
+         */
+        get: operations["matches_match_stats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/matches/{match_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Match */
+        get: operations["matches_get_match"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/matches/{match_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set Match Status */
+        post: operations["matches_set_match_status"];
         delete?: never;
         options?: never;
         head?: never;
@@ -440,6 +620,8 @@ export interface components {
     schemas: {
         /** AgentOut */
         AgentOut: {
+            /** Next Digest At */
+            next_digest_at?: string | null;
             /** Paused Until */
             paused_until?: string | null;
             /**
@@ -534,6 +716,17 @@ export interface components {
             /** What */
             what: string;
         };
+        /** CompanyInfo */
+        CompanyInfo: {
+            /** About */
+            about?: string | null;
+            /** Industry */
+            industry?: string | null;
+            /** Size */
+            size?: string | null;
+            /** Website */
+            website?: string | null;
+        };
         /** Conflict */
         Conflict: {
             /** Field */
@@ -610,6 +803,16 @@ export interface components {
             /** Start */
             start?: string | null;
         };
+        /** EmailReasonIn */
+        EmailReasonIn: {
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "too_junior" | "too_senior" | "wrong_stack" | "wrong_location" | "company" | "salary" | "other";
+            /** Token */
+            token: string;
+        };
         /** Experience */
         Experience: {
             /**
@@ -674,6 +877,38 @@ export interface components {
             /** Title */
             title?: string | null;
         };
+        /** FeedbackIn */
+        FeedbackIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "good_fit" | "not_for_me" | "applied";
+            /** Match Id */
+            match_id: string;
+            /** Note */
+            note?: string | null;
+            /** Reason */
+            reason?: ("too_junior" | "too_senior" | "wrong_stack" | "wrong_location" | "company" | "salary" | "other") | null;
+        };
+        /** FeedbackOut */
+        FeedbackOut: {
+            /** Created */
+            created: boolean;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "good_fit" | "not_for_me" | "applied";
+            /** Match Id */
+            match_id: string;
+            /** Note */
+            note?: string | null;
+            /** Reason */
+            reason?: ("too_junior" | "too_senior" | "wrong_stack" | "wrong_location" | "company" | "salary" | "other") | null;
+        };
         /** GroundingOut */
         GroundingOut: {
             /** Attempts */
@@ -728,6 +963,232 @@ export interface components {
             /** Region */
             region?: string | null;
         };
+        /** MatchBreakdown */
+        MatchBreakdown: {
+            /** Domain */
+            domain: number;
+            /**
+             * Llm Adjustment
+             * @default 0
+             */
+            llm_adjustment: number;
+            /** Semantic */
+            semantic: number;
+            /** Seniority */
+            seniority: number;
+            /** Skills */
+            skills: number;
+            /**
+             * Stale Penalty
+             * @default 0
+             */
+            stale_penalty: number;
+        };
+        /** MatchCardOut */
+        MatchCardOut: {
+            /** Created At */
+            created_at?: string | null;
+            /**
+             * Gaps
+             * @default []
+             */
+            gaps: string[];
+            /**
+             * Has Tailored Resume
+             * @default false
+             */
+            has_tailored_resume: boolean;
+            /** Id */
+            id: string;
+            job: components["schemas"]["MatchJobOut"];
+            /** Score */
+            score: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "sent" | "saved" | "applied" | "dismissed";
+            /**
+             * Why Fits
+             * @default []
+             */
+            why_fits: string[];
+        };
+        /** MatchDetailOut */
+        MatchDetailOut: {
+            breakdown: components["schemas"]["MatchBreakdown"];
+            /** Created At */
+            created_at?: string | null;
+            /**
+             * Feedback
+             * @default []
+             */
+            feedback: ("good_fit" | "not_for_me" | "applied")[];
+            /**
+             * Filter Notes
+             * @default {}
+             */
+            filter_notes: {
+                [key: string]: string;
+            };
+            /**
+             * Filters
+             * @default {}
+             */
+            filters: {
+                [key: string]: string;
+            };
+            /**
+             * Gaps
+             * @default []
+             */
+            gaps: string[];
+            /**
+             * Has Tailored Resume
+             * @default false
+             */
+            has_tailored_resume: boolean;
+            /** Id */
+            id: string;
+            job: components["schemas"]["MatchJobDetailOut"];
+            /** Profile Version */
+            profile_version: number;
+            /**
+             * Requirements
+             * @default []
+             */
+            requirements: components["schemas"]["MatchRequirement"][];
+            /** Score */
+            score: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "sent" | "saved" | "applied" | "dismissed";
+            tailored_resume?: components["schemas"]["TailoredSummaryOut"] | null;
+            /**
+             * Why Fits
+             * @default []
+             */
+            why_fits: string[];
+        };
+        /** MatchJobDetailOut */
+        MatchJobDetailOut: {
+            /** Apply Url */
+            apply_url: string;
+            /** Company */
+            company: string;
+            /** @default {} */
+            company_info: components["schemas"]["CompanyInfo"];
+            /**
+             * Description Text
+             * @default
+             */
+            description_text: string;
+            /** Id */
+            id: string;
+            /** Location */
+            location?: string | null;
+            /** Posted At */
+            posted_at?: string | null;
+            salary?: components["schemas"]["Money"] | null;
+            /** Source */
+            source: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+            /**
+             * Work Mode
+             * @default unknown
+             * @enum {string}
+             */
+            work_mode: "onsite" | "hybrid" | "remote" | "unknown";
+        };
+        /** MatchJobOut */
+        MatchJobOut: {
+            /** Apply Url */
+            apply_url: string;
+            /** Company */
+            company: string;
+            /** Id */
+            id: string;
+            /** Location */
+            location?: string | null;
+            /** Posted At */
+            posted_at?: string | null;
+            salary?: components["schemas"]["Money"] | null;
+            /** Source */
+            source: string;
+            /** Title */
+            title: string;
+            /**
+             * Work Mode
+             * @default unknown
+             * @enum {string}
+             */
+            work_mode: "onsite" | "hybrid" | "remote" | "unknown";
+        };
+        /** MatchPageOut */
+        MatchPageOut: {
+            /** Items */
+            items: components["schemas"]["MatchCardOut"][];
+            /**
+             * Jobs Checked
+             * @description New jobs checked for the latest digest or matching run
+             */
+            jobs_checked?: number | null;
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** MatchRequirement */
+        MatchRequirement: {
+            /**
+             * Evidence Ids
+             * @default []
+             */
+            evidence_ids: string[];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "must" | "nice";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "met" | "partial" | "missing";
+            /** Text */
+            text: string;
+        };
+        /** MatchStatsOut */
+        MatchStatsOut: {
+            /** Applied */
+            applied: number;
+            /** Est Hours Saved */
+            est_hours_saved: number;
+            /** Good Fit */
+            good_fit: number;
+            /**
+             * Range
+             * @default week
+             * @constant
+             */
+            range: "week";
+            /** Sent */
+            sent: number;
+            /** Tailored */
+            tailored: number;
+        };
+        /** MatchStatusIn */
+        MatchStatusIn: {
+            /**
+             * Status
+             * @description 'new' undoes a status (back to 'sent' if the match was in a digest)
+             * @enum {string}
+             */
+            status: "saved" | "applied" | "dismissed" | "new";
+        };
         /** MeOut */
         MeOut: {
             agent: components["schemas"]["AgentOut"];
@@ -758,6 +1219,21 @@ export interface components {
             onboarding_step?: ("upload" | "profile" | "preferences") | null;
             /** Timezone */
             timezone?: string | null;
+        };
+        /** Money */
+        Money: {
+            /** Amount Max */
+            amount_max?: number | null;
+            /** Amount Min */
+            amount_min?: number | null;
+            /** Currency */
+            currency: string;
+            /**
+             * Period
+             * @default year
+             * @enum {string}
+             */
+            period: "year" | "month" | "day" | "hour";
         };
         /** OtpRequestIn */
         OtpRequestIn: {
@@ -1160,6 +1636,19 @@ export interface components {
              */
             status: "pending" | "ready" | "failed" | "fallback";
         };
+        /** TailoredSummaryOut */
+        TailoredSummaryOut: {
+            /**
+             * Changes
+             * @default 0
+             */
+            changes: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "ready" | "failed" | "fallback";
+        };
         /** ThresholdPoint */
         ThresholdPoint: {
             /** Est Jobs Per Day */
@@ -1313,6 +1802,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MeOut"];
+                };
+            };
+        };
+    };
+    agent_run_now: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunStarted"];
                 };
             };
         };
@@ -1481,6 +1990,161 @@ export interface operations {
             };
         };
     };
+    "email links_unsubscribe_link": {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            303: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    "email links_unsubscribe_one_click": {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    feedback_post_feedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeedbackIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedbackOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    "email links_email_feedback": {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            303: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    "email links_email_feedback_reason": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailReasonIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_health: {
         parameters: {
             query?: never;
@@ -1497,6 +2161,139 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthOut"];
+                };
+            };
+        };
+    };
+    matches_list_matches: {
+        parameters: {
+            query?: {
+                /** @description local date */
+                date?: string | null;
+                status?: ("new" | "sent" | "saved" | "applied" | "dismissed") | null;
+                min_score?: number | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    matches_match_stats: {
+        parameters: {
+            query?: {
+                range?: "week";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchStatsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    matches_get_match: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    matches_set_match_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MatchStatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchCardOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -13,6 +13,10 @@ class AgentState(BaseModel):
     status: AgentStatus = "draft"
     paused_until: datetime | None = None
     activated_at: datetime | None = None
+    # Set by the digest scheduler (app/worker/scheduling.py); None when not scheduled.
+    next_run_at: datetime | None = None  # UTC, delivery time minus the lead time
+    next_digest_at: datetime | None = None  # UTC delivery time
+    next_digest_date: str | None = None  # local delivery date, YYYY-MM-DD
 
 
 class User(MongoModel):
@@ -25,6 +29,7 @@ class User(MongoModel):
     plan: Literal["early_access"] = "early_access"
     onboarding_step: OnboardingStep = "upload"
     empty_streak: int = 0
+    last_nudge_at: datetime | None = None
     linkedin_url: str | None = None
 
 

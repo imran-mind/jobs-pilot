@@ -7,7 +7,10 @@ from app.api.v1 import (
     agent_runs,
     auth,
     documents,
+    email_links,
+    feedback,
     health,
+    matches,
     me,
     preferences,
     profile,
@@ -26,7 +29,10 @@ def build_router(settings: Settings) -> APIRouter:
     router.include_router(profile.router)
     router.include_router(preferences.router)
     router.include_router(agent.router)
+    router.include_router(matches.router)
     router.include_router(tailored_resumes.router)
+    router.include_router(feedback.router)
+    router.include_router(email_links.router)
     if settings.env == "test":
         from app.api.v1 import test_support
 

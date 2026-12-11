@@ -19,6 +19,7 @@ from app.email.base import EmailSender
 from app.models.user import User
 from app.services.auth import AuthService
 from app.services.profile import ProfileService
+from app.services.scheduler import DigestScheduler
 
 
 def get_app_settings(request: Request) -> Settings:
@@ -82,6 +83,14 @@ def get_deps(request: Request) -> Deps:
 
 
 RunnerDep = Annotated[AgentRunner, Depends(get_runner)]
+
+
+def get_scheduler(request: Request) -> DigestScheduler:
+    scheduler: DigestScheduler = request.app.state.scheduler
+    return scheduler
+
+
+SchedulerDep = Annotated[DigestScheduler, Depends(get_scheduler)]
 AgentDeps = Annotated[Deps, Depends(get_deps)]
 
 

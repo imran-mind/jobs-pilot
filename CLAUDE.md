@@ -57,6 +57,7 @@ Package-level commands are in `backend/CLAUDE.md` and `frontend/CLAUDE.md`. If a
 | `docs/testing.md` | Always, before writing tests |
 | `docs/conventions.md` | Always, before writing code |
 | `docs/ui-guidelines.md` | Any frontend or email UI work |
+| `docs/email-deliverability.md` | Email sending, headers, or production email setup |
 | `docs/decisions.md` | Before changing a decision already made |
 | `docs/backlog.md` | Picking the next story: story ID → issue number, in build order |
 

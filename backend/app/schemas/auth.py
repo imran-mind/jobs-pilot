@@ -22,6 +22,7 @@ class SignInOut(BaseModel):
 class AgentOut(BaseModel):
     status: AgentStatus
     paused_until: datetime | None = None
+    next_digest_at: datetime | None = None
 
 
 class MeOut(BaseModel):

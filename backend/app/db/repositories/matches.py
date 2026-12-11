@@ -1,12 +1,14 @@
 """User-scoped matches. Every query filters by user_id."""
 
 from collections.abc import Sequence
+from datetime import datetime
 from typing import Any
 
 from bson import ObjectId
 from pymongo.errors import DuplicateKeyError
 
-from app.db.repositories.base import BaseRepository
+from app.core.errors import AppError
+from app.db.repositories.base import MAX_PAGE_SIZE, BaseRepository
 from app.models.match import Match
 
 # A job in one of these states is never matched (or sent) again.
@@ -40,7 +42,15 @@ class MatchRepository(BaseRepository[Match]):
     async def upsert_scored(self, match: Match) -> Match:
         """Insert or refresh a `new` match. Matches already sent or acted on are left alone."""
         fields = match.model_dump(
-            exclude={"id", "created_at", "updated_at", "status", "sent_in_digest_id"}
+            exclude={
+                "id",
+                "created_at",
+                "updated_at",
+                "status",
+                "sent_in_digest_id",
+                "status_changed_at",
+                "sent_at",
+            }
         )
         now = self.clock.now()
         try:
@@ -85,5 +95,87 @@ class MatchRepository(BaseRepository[Match]):
         docs = await self.coll.find(query).sort("score", -1).limit(limit).to_list()
         return [Match.model_validate(d) for d in docs]
 
+    async def page(
+        self,
+        user_id: ObjectId,
+        *,
+        statuses: Sequence[str] | None = None,
+        min_score: int | None = None,
+        created_from: datetime | None = None,
+        created_to: datetime | None = None,
+        cursor: str | None = None,
+        limit: int = 20,
+    ) -> tuple[list[Match], str | None]:
+        """Best first: score desc, then newest. Keyset cursor `<score>.<id>`."""
+        limit = max(1, min(limit, MAX_PAGE_SIZE))
+        query: dict[str, Any] = {"user_id": user_id}
+        if statuses:
+            query["status"] = {"$in": list(statuses)}
+        if min_score is not None:
+            query["score"] = {"$gte": min_score}
+        if created_from or created_to:
+            query["created_at"] = {
+                k: v for k, v in (("$gte", created_from), ("$lt", created_to)) if v is not None
+            }
+        if cursor:
+            score, oid = _decode(cursor)
+            query["$or"] = [
+                {"score": {"$lt": score}},
+                {"score": score, "_id": {"$lt": oid}},
+            ]
+        docs = (
+            await self.coll.find(query)
+            .sort([("score", -1), ("_id", -1)])
+            .limit(limit + 1)
+            .to_list()
+        )
+        items = [Match.model_validate(d) for d in docs[:limit]]
+        next_cursor = _encode(items[-1]) if len(docs) > limit else None
+        return items, next_cursor
+
+    async def set_status(self, user_id: ObjectId, match_id: ObjectId, status: str) -> Match | None:
+        return await self._update_one(
+            {"_id": match_id, "user_id": user_id},
+            {"status": status, "status_changed_at": self.clock.now()},
+        )
+
+    async def mark_sent(
+        self, user_id: ObjectId, match_ids: Sequence[ObjectId], digest_id: ObjectId
+    ) -> None:
+        now = self.clock.now()
+        await self.coll.update_many(
+            {"user_id": user_id, "_id": {"$in": list(match_ids)}, "status": "new"},
+            {"$set": {"status": "sent", "status_changed_at": now}},
+        )
+        await self.coll.update_many(
+            {"user_id": user_id, "_id": {"$in": list(match_ids)}},
+            {"$set": {"sent_in_digest_id": digest_id, "sent_at": now, "updated_at": now}},
+        )
+
+    async def get_many(self, user_id: ObjectId, match_ids: Sequence[ObjectId]) -> list[Match]:
+        docs = await self.coll.find({"user_id": user_id, "_id": {"$in": list(match_ids)}}).to_list()
+        by_id = {Match.model_validate(d).oid: Match.model_validate(d) for d in docs}
+        return [by_id[m] for m in match_ids if m in by_id]
+
+    async def count_sent_since(self, user_id: ObjectId, since: datetime) -> int:
+        return await self.coll.count_documents({"user_id": user_id, "sent_at": {"$gte": since}})
+
+    async def count_status_since(self, user_id: ObjectId, status: str, since: datetime) -> int:
+        return await self.coll.count_documents(
+            {"user_id": user_id, "status": status, "status_changed_at": {"$gte": since}}
+        )
+
     async def delete_for_user(self, user_id: ObjectId) -> None:
         await self.coll.delete_many({"user_id": user_id})
+
+
+def _encode(m: Match) -> str:
+    return f"{m.score}.{m.id_str}"
+
+
+def _decode(cursor: str) -> tuple[int, ObjectId]:
+    try:
+        score, oid = cursor.split(".", 1)
+        return int(score), ObjectId(oid)
+    except Exception as exc:
+        raise AppError("invalid_cursor", "The page cursor is invalid", 400) from exc

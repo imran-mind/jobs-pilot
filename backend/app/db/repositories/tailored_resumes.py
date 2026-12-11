@@ -1,5 +1,6 @@
 """User-scoped tailored resumes. Every query filters by user_id."""
 
+from datetime import datetime
 from typing import Any, cast
 
 from bson import ObjectId
@@ -40,6 +41,15 @@ class TailoredResumeRepository(BaseRepository[TailoredResumeDoc]):
         self, user_id: ObjectId, match_id: ObjectId, **fields: Any
     ) -> TailoredResumeDoc | None:
         return await self._update_one({"user_id": user_id, "match_id": match_id}, fields)
+
+    async def count_done_since(self, user_id: ObjectId, since: datetime) -> int:
+        return await self.coll.count_documents(
+            {
+                "user_id": user_id,
+                "status": {"$in": ["ready", "fallback"]},
+                "updated_at": {"$gte": since},
+            }
+        )
 
     async def file_ids_for_user(self, user_id: ObjectId) -> list[ObjectId]:
         ids: list[ObjectId] = []

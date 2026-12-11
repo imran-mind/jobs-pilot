@@ -92,14 +92,16 @@ async def test_activate_requires_profile_then_pause_resume(
     r = await app_client.post("/api/v1/agent/activate")
     assert r.status_code == 200
     assert r.json()["agent"]["status"] == "active" and r.json()["onboarding_step"] == "done"
-    scheduler = app_client.app.state.scheduler  # type: ignore[attr-defined]
-    assert len(scheduler.scheduled) == 1
+    # VALID delivers 07:30 IST on weekdays. It is Fri 08:00 IST, so the next is Mon 14 Dec.
+    assert r.json()["agent"]["next_digest_at"].startswith("2026-12-14T02:00")
 
     r = await app_client.post("/api/v1/agent/pause", json={"days": 7})
     assert r.json()["agent"]["status"] == "paused"
     assert r.json()["agent"]["paused_until"].startswith("2026-12-18")
+    assert r.json()["agent"]["next_digest_at"] is None
     r = await app_client.post("/api/v1/agent/resume")
-    assert r.json()["agent"] == {"status": "active", "paused_until": None}
+    assert r.json()["agent"]["status"] == "active" and r.json()["agent"]["paused_until"] is None
+    assert r.json()["agent"]["next_digest_at"] is not None
 
 
 async def test_onboarding_step_cannot_go_backwards(

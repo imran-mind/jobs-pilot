@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>{{ subject }}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f4f5;">
+<div style="display:none;max-height:0;overflow:hidden;">{{ preheader }}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f4f4f5;">
+<tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#ffffff;border:1px solid #e4e4e7;border-radius:12px;">
+<tr><td style="padding:28px 32px 8px 32px;font-family:Inter,Helvetica,Arial,sans-serif;color:#18181b;">
+<p style="margin:0 0 4px 0;font-size:13px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:#52525b;">JobPilot</p>
+<h1 style="margin:0 0 12px 0;font-size:22px;line-height:28px;font-weight:600;color:#18181b;">{{ heading }}</h1>
+<p style="margin:0;font-size:15px;line-height:22px;color:#3f3f46;">{{ greeting }}</p>
+</td></tr>
+{% for job in jobs %}
+<tr><td style="padding:16px 32px 0 32px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #e4e4e7;border-radius:10px;">
+<tr><td style="padding:18px 20px;font-family:Inter,Helvetica,Arial,sans-serif;color:#18181b;">
+<p style="margin:0 0 2px 0;font-size:13px;font-weight:600;color:#15803d;">{{ job.score }}% match</p>
+<p style="margin:0 0 2px 0;font-size:17px;line-height:24px;font-weight:600;"><a href="{{ job.view_url }}" style="color:#18181b;text-decoration:none;">{{ job.title }}</a></p>
+<p style="margin:0 0 10px 0;font-size:14px;line-height:20px;color:#52525b;">{{ job.meta }}</p>
+{% for line in job.why_fits %}<p style="margin:0 0 4px 0;font-size:14px;line-height:20px;color:#3f3f46;"><span style="color:#15803d;" aria-hidden="true">&#10003;</span>&nbsp; {{ line }}</p>{% endfor %}
+{% if job.gap %}<p style="margin:0 0 4px 0;font-size:14px;line-height:20px;color:#3f3f46;"><span style="color:#b45309;" aria-hidden="true">&ndash;</span>&nbsp; {{ job.gap }}</p>{% endif %}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:14px;"><tr>
+<td style="background-color:#18181b;border-radius:8px;"><a href="{{ job.view_url }}" style="display:inline-block;padding:10px 16px;font-family:Inter,Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;">View &amp; apply</a></td>
+{% if job.tailored_url %}<td style="width:8px;"></td>
+<td style="border:1px solid #d4d4d8;border-radius:8px;"><a href="{{ job.tailored_url }}" style="display:inline-block;padding:9px 16px;font-family:Inter,Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;color:#18181b;text-decoration:none;">Tailored resume</a></td>{% endif %}
+</tr></table>
+<p style="margin:14px 0 0 0;font-size:13px;line-height:18px;color:#71717a;">Quick feedback:
+<a href="{{ job.feedback.good_fit }}" style="color:#3f3f46;">Good fit</a> &middot;
+<a href="{{ job.feedback.not_for_me }}" style="color:#3f3f46;">Not for me</a> &middot;
+<a href="{{ job.feedback.applied }}" style="color:#3f3f46;">Applied</a></p>
+</td></tr>
+</table>
+</td></tr>
+{% endfor %}
+{% if fewer_note %}
+<tr><td style="padding:16px 32px 0 32px;font-family:Inter,Helvetica,Arial,sans-serif;">
+<p style="margin:0;font-size:14px;line-height:20px;color:#52525b;">{{ fewer_note }}</p>
+</td></tr>
+{% endif %}
+<tr><td style="padding:24px 32px 28px 32px;font-family:Inter,Helvetica,Arial,sans-serif;">
+<p style="margin:0;font-size:13px;line-height:20px;color:#71717a;">
+<a href="{{ links.change_bar }}" style="color:#52525b;">Change match bar</a> &middot;
+<a href="{{ links.pause_week }}" style="color:#52525b;">Pause for a week</a> &middot;
+<a href="{{ links.unsubscribe }}" style="color:#52525b;">Unsubscribe</a></p>
+<p style="margin:8px 0 0 0;font-size:12px;line-height:18px;color:#a1a1aa;">Every tailored resume uses only your real experience. We never apply or message anyone for you.</p>
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>
