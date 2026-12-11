@@ -1,5 +1,6 @@
 """Declarative index list, applied idempotently at startup and in test setup."""
 
+import asyncio
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -108,12 +109,23 @@ def vector_index_definition(settings: Settings) -> dict[str, Any]:
     }
 
 
-async def apply_vector_indexes(db: Db, settings: Settings) -> None:
-    """Create Atlas vector search indexes (Atlas / Atlas Local only). Idempotent."""
+async def apply_vector_indexes(db: Db, settings: Settings, max_wait: float = 180) -> None:
+    """Create Atlas vector search indexes (Atlas / Atlas Local only). Idempotent.
+
+    Atlas Local's search service can start after mongod, so listing is retried for a while.
+    """
     coll = db["jobs"]
     if "jobs" not in await db.list_collection_names():
         await db.create_collection("jobs")
-    existing = [ix["name"] async for ix in await coll.list_search_indexes()]
+    existing: list[str] = []
+    async with asyncio.timeout(max_wait):
+        while True:
+            try:
+                existing = [ix["name"] async for ix in await coll.list_search_indexes()]
+                break
+            except OperationFailure as exc:
+                log.info("db.search_service_waiting", error=str(exc)[:120])
+                await asyncio.sleep(2)
     if JOBS_VECTOR_INDEX in existing:
         return
     try:
