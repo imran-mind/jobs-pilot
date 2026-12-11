@@ -4,10 +4,14 @@ import asyncio
 import os
 import uuid
 from collections.abc import AsyncIterator, Iterator
+from typing import TYPE_CHECKING
 
 import httpx
 import pytest
 from pymongo import AsyncMongoClient
+
+if TYPE_CHECKING:
+    from testcontainers.core.container import DockerContainer
 
 from app.config import Settings
 from app.core.clock import FixedClock
@@ -38,8 +42,22 @@ def mongo_uri() -> Iterator[str]:
         host = container.get_container_host_ip()
         port = container.get_exposed_port(27017)
         uri = f"mongodb://{host}:{port}/?directConnection=true"
+        _wait_until_healthy(container)
         _wait_for_search_service(uri)
         yield uri
+
+
+def _wait_until_healthy(container: "DockerContainer", max_wait: float = 180) -> None:
+    """Atlas Local restarts mongod once after first boot; its own healthcheck knows when done."""
+    import time
+
+    deadline = time.monotonic() + max_wait
+    while time.monotonic() < deadline:
+        code, _ = container.exec(["/usr/local/bin/runner", "healthcheck"])
+        if code == 0:
+            return
+        time.sleep(1)
+    raise TimeoutError("Atlas Local container did not become healthy")
 
 
 def _wait_for_search_service(uri: str, max_wait: float = 180) -> None:

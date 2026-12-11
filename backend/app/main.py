@@ -53,7 +53,11 @@ def create_app(
                 log.error("db.startup_failed", error=str(exc))
         checkpoint_client = None
         if connect_db:
-            checkpointer, checkpoint_client = create_checkpointer(settings)
+            checkpointer = None
+            try:
+                checkpointer, checkpoint_client = create_checkpointer(settings)
+            except Exception as exc:  # degraded mode: health reports db down
+                log.error("db.checkpointer_failed", error=str(exc))
             deps = Deps(
                 db=app.state.db, settings=settings, clock=app.state.clock, email=app.state.email
             )

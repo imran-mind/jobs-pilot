@@ -14,7 +14,11 @@ from app.config import Settings
 
 def create_checkpointer(settings: Settings) -> tuple[MongoDBSaver, MongoClient[dict[str, object]]]:
     client: MongoClient[dict[str, object]] = MongoClient(
-        settings.mongodb_uri, tz_aware=True, tzinfo=UTC, appname="jobpilot-checkpointer"
+        settings.mongodb_uri,
+        tz_aware=True,
+        tzinfo=UTC,
+        appname="jobpilot-checkpointer",
+        serverSelectionTimeoutMS=settings.mongodb_timeout_ms,
     )
     saver = MongoDBSaver(
         client,
