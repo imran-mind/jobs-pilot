@@ -3,9 +3,17 @@ import { expect, test } from "@playwright/test";
 import { loginAs } from "./helpers/auth";
 import { deleteMessagesTo, extractLinks, waitForMessage } from "./helpers/mailpit";
 
-const DIGEST_USER = "digest.ravi@example.com";
+// Seeded per project (see app/cli/seed/extra.py): a digest runs once per user per day.
+const DIGEST_USERS: Record<string, string> = {
+  chromium: "digest.ravi@example.com",
+  mobile: "digest.mobile.ravi@example.com",
+};
 
-test("run-now sends the digest; Good fit from the email is recorded", async ({ page }) => {
+test("run-now sends the digest; Good fit from the email is recorded", async ({
+  page,
+}, testInfo) => {
+  const DIGEST_USER = DIGEST_USERS[testInfo.project.name];
+  expect(DIGEST_USER, `no seeded digest user for ${testInfo.project.name}`).toBeDefined();
   await deleteMessagesTo(DIGEST_USER);
   await page.goto("/sign-in");
   await loginAs(page, DIGEST_USER);

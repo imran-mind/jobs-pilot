@@ -10,7 +10,8 @@ from app.db.repositories.company_boards import CompanyBoardRepository
 
 async def seed_extra(db: Db, settings: Settings, target: str) -> None:
     if target == "e2e":
-        await seed_digest_user(db, settings)
+        for email in DIGEST_USERS:
+            await seed_digest_user(db, settings, email)
     if target == "dev":
         # Real public ATS boards for local runs with network access. e2e uses JOB_SOURCES=fixtures.
         from app.cli.boards import load_seed
@@ -20,10 +21,11 @@ async def seed_extra(db: Db, settings: Settings, target: str) -> None:
             await repo.add(b["provider"], b["token"], b["company"], b.get("regions", []))
 
 
-DIGEST_USER = "digest.ravi@example.com"
+# One per Playwright project: a digest runs once per user per day, so projects cannot share.
+DIGEST_USERS = ("digest.ravi@example.com", "digest.mobile.ravi@example.com")
 
 
-async def seed_digest_user(db: Db, settings: Settings) -> None:
+async def seed_digest_user(db: Db, settings: Settings, email: str) -> None:
     """e2e only: an onboarded, active Ravi whose digest can run straight away."""
     from app.db.repositories.preferences import PreferencesRepository
     from app.db.repositories.profiles import ProfileRepository
@@ -35,7 +37,7 @@ async def seed_digest_user(db: Db, settings: Settings) -> None:
 
     clock = SystemClock()
     users = UserRepository(db, clock)
-    user, _ = await users.get_or_create(DIGEST_USER, "Asia/Kolkata")
+    user, _ = await users.get_or_create(email, "Asia/Kolkata")
     await users.set_fields(
         user.oid,
         {"name": "Ravi Menon", "onboarding_step": "done", "agent.status": "active"},
