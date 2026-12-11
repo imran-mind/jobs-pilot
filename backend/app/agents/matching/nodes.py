@@ -26,6 +26,7 @@ from app.models.match import Match, MatchBreakdown, MatchRequirement
 from app.models.preferences import PreferencesContent
 from app.models.profile import Profile
 from app.services import filters, scoring
+from app.services.learning_store import default_weights, weights_for
 from app.services.ranking import rank_and_cap
 from app.services.retrieval import retrieve_candidates as retrieve
 
@@ -93,9 +94,11 @@ async def load_context(state: MatchingState, deps: Deps) -> MatchingState:
         PreferencesContent.model_validate(prefs.model_dump()) if prefs else PreferencesContent()
     )
     exclude = await MatchRepository(deps.db, deps.clock).excluded_job_ids(user_id)
+    weights = await weights_for(deps.db, deps.clock, deps.settings, user_id)
     return {
         "profile": profile.model_dump(mode="json", by_alias=True),
         "prefs": content.model_dump(mode="json"),
+        "weights": dict(weights.__dict__),
         "exclude_ids": [str(x) for x in exclude],
         "stats": {},
     }
@@ -164,12 +167,10 @@ def apply_hard_filters(state: MatchingState) -> MatchingState:
 
 def score_deterministic(state: MatchingState, deps: Deps) -> MatchingState:
     profile = _profile(state)
-    s = deps.settings
-    weights = scoring.Weights(
-        skills=s.match_weight_skills,
-        seniority=s.match_weight_seniority,
-        domain=s.match_weight_domain,
-        semantic=s.match_weight_semantic,
+    weights = (
+        scoring.Weights(**state["weights"])
+        if state.get("weights")
+        else default_weights(deps.settings)
     )
     today = deps.clock.now().date()
     out = []

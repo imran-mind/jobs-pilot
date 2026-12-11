@@ -83,6 +83,17 @@ Base path: `/api/v1`. JSON only (except uploads and file downloads). The FastAPI
 | GET | `/email/unsubscribe?token=` | *public*, signed. `unsubscribe` token pauses digests until resumed; `pause_week` token pauses 7 days. `303` to `/feedback/thanks?kind=unsubscribed\|paused`. |
 | POST | `/email/unsubscribe?token=` | *public*, RFC 8058 one-click (`List-Unsubscribe-Post`). No Origin check. `200 {status}`. |
 
+### Learning from feedback (S66)
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/learning` | `LearningOut { active, feedback_used, min_feedback, weights, defaults, deltas, explanations[] }`. Weights are the defaults until `active`. |
+| DELETE | `/learning` | Reset to default weights (feedback is kept). `204`. |
+| GET | `/suggestions?status=pending` | `SuggestionOut[] { id, kind: "exclude_company"\|"exclude_industry", value, evidence, message, status }`, newest first. `status` = `pending` (default) / `accepted` / `dismissed`. |
+| POST | `/suggestions/{id}/accept` | Adds the value to `preferences.excluded_companies` / `excluded_industries` (a hard filter from the next run). |
+| POST | `/suggestions/{id}/dismiss` | Never suggested again. |
+
+Every `POST /feedback` (and email feedback link) refreshes the user's learned weights and suggestions.
+
 ### Digests
 | Method | Path | Notes |
 |---|---|---|

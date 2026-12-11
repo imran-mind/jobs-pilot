@@ -2,6 +2,18 @@ import { http, HttpResponse } from "msw";
 
 /** Happy-path handlers for the "Ravi Menon" persona. Tests override per case. */
 export const handlers = [
+  http.get("*/api/v1/suggestions", () => HttpResponse.json([])),
+  http.get("*/api/v1/learning", () =>
+    HttpResponse.json({
+      active: false,
+      feedback_used: 0,
+      min_feedback: 6,
+      weights: { skills: 0.45, seniority: 0.2, domain: 0.15, semantic: 0.2 },
+      defaults: { skills: 0.45, seniority: 0.2, domain: 0.15, semantic: 0.2 },
+      deltas: { skills: 0, seniority: 0, domain: 0, semantic: 0 },
+      explanations: [],
+    }),
+  ),
   http.get("*/api/v1/health", () =>
     HttpResponse.json({ status: "ok", db: "ok", version: "0.1.0" }),
   ),

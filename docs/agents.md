@@ -81,7 +81,7 @@ load_context ─▶ retrieve_candidates ─▶ apply_hard_filters ─▶ score_d
   - `seniority` 0–100: distance between profile seniority/years and JD seniority/min_years.
   - `domain` 0–100: overlap of domains.
   - `semantic` 0–100: cosine similarity rescaled.
-  - `base = 0.45*skills + 0.2*seniority + 0.15*domain + 0.2*semantic` (weights in config).
+  - `base = 0.45*skills + 0.2*seniority + 0.15*domain + 0.2*semantic` (default weights in config). Once a user has enough feedback (≥6 usable ratings, ≥2 each way), `load_context` puts their learned weights in state instead (`app/services/learning.py`): a ridge fit of liked/passed on the four components gives target weights; each weight moves toward them by at most ±0.10, scaled by confidence (full at 30 ratings), and every change is explained in Settings. Location, salary and company reasons don't train weights; 'company' reasons produce exclusion suggestions the user confirms. `make eval-feedback` checks precision@75 before/after on `tests/evals/feedback/labelled.jsonl` (synthetic).
 - `shortlist`: keep top M (default 25) by `base` that are within 15 points of the threshold or above.
 - `llm_assess`: `reasoning` model with scrubbed profile summary + JD analysis → `Assessment {requirements: [{text, kind, status, evidence_ids}], why_fits: [≤3], gaps: [≤2], adjustment: int (-15..+10)}`. The LLM may only adjust, never set, the score. Evidence IDs must exist in the profile; invalid IDs are dropped.
 - `finalize_scores`: `score = clamp(base + adjustment)`; stale jobs −10.

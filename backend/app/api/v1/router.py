@@ -12,6 +12,7 @@ from app.api.v1 import (
     feedback,
     health,
     jobs,
+    learning,
     matches,
     me,
     preferences,
@@ -39,6 +40,7 @@ def build_router(settings: Settings) -> APIRouter:
     router.include_router(feedback.router)
     router.include_router(email_links.router)
     router.include_router(usage.router)
+    router.include_router(learning.router)
     if settings.env == "test":
         from app.api.v1 import test_support
 

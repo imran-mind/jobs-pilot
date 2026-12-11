@@ -345,6 +345,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/learning": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Learning
+         * @description Learned scoring weights (bounded ±10 pts per component) and why they changed.
+         */
+        get: operations["learning_get_learning"];
+        put?: never;
+        post?: never;
+        /**
+         * Reset Learning
+         * @description Go back to the default weights. Feedback is kept; new feedback starts learning again.
+         */
+        delete: operations["learning_reset_learning"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/matches": {
         parameters: {
             query?: never;
@@ -693,6 +717,63 @@ export interface paths {
         get: operations["profile_list_versions"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Suggestions */
+        get: operations["learning_list_suggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/suggestions/{suggestion_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept Suggestion
+         * @description Adds the company or industry to the user's exclusions (a hard filter from now on).
+         */
+        post: operations["learning_accept_suggestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/suggestions/{suggestion_id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Dismiss Suggestion
+         * @description Never suggest this one again.
+         */
+        post: operations["learning_dismiss_suggestion"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1092,6 +1173,29 @@ export interface components {
             status: "ok";
             /** Version */
             version: string;
+        };
+        /** LearningOut */
+        LearningOut: {
+            /** Active */
+            active: boolean;
+            /** Defaults */
+            defaults: {
+                [key: string]: number;
+            };
+            /** Deltas */
+            deltas: {
+                [key: string]: number;
+            };
+            /** Explanations */
+            explanations: string[];
+            /** Feedback Used */
+            feedback_used: number;
+            /** Min Feedback */
+            min_feedback: number;
+            /** Weights */
+            weights: {
+                [key: string]: number;
+            };
         };
         /** LinkedinUrlIn */
         LinkedinUrlIn: {
@@ -1721,6 +1825,29 @@ export interface components {
             job_id: string;
             /** Run Id */
             run_id: string;
+        };
+        /** SuggestionOut */
+        SuggestionOut: {
+            /** Created At */
+            created_at?: string | null;
+            /** Evidence */
+            evidence: number;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "exclude_company" | "exclude_industry";
+            /** Message */
+            message: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "accepted" | "dismissed";
+            /** Value */
+            value: string;
         };
         /** TailoredCertification */
         TailoredCertification: {
@@ -2529,6 +2656,44 @@ export interface operations {
             };
         };
     };
+    learning_get_learning: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningOut"];
+                };
+            };
+        };
+    };
+    learning_reset_learning: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     matches_list_matches: {
         parameters: {
             query?: {
@@ -3296,6 +3461,99 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProfileVersionOut"][];
+                };
+            };
+        };
+    };
+    learning_list_suggestions: {
+        parameters: {
+            query?: {
+                status?: ("pending" | "accepted" | "dismissed") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    learning_accept_suggestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                suggestion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    learning_dismiss_suggestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                suggestion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -30,3 +30,5 @@ export type DigestPage = Schemas["DigestPageOut"];
 export type DigestDetail = Schemas["DigestDetailOut"];
 export type Usage = Schemas["UsageOut"];
 export type UsageGraph = Schemas["UsageGraphRow"];
+export type Learning = Schemas["LearningOut"];
+export type Suggestion = Schemas["SuggestionOut"];

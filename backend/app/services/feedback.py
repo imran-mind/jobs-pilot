@@ -6,12 +6,19 @@ from app.core.errors import NotFoundError
 from app.db.repositories.feedback import FeedbackRepository
 from app.db.repositories.matches import MatchRepository
 from app.models.feedback import Feedback, FeedbackChannel, FeedbackKind, FeedbackReason
+from app.services.learning_store import LearningService
 
 
 class FeedbackService:
-    def __init__(self, feedback: FeedbackRepository, matches: MatchRepository) -> None:
+    def __init__(
+        self,
+        feedback: FeedbackRepository,
+        matches: MatchRepository,
+        learning: LearningService | None = None,
+    ) -> None:
         self.feedback = feedback
         self.matches = matches
+        self.learning = learning
 
     async def record(
         self,
@@ -40,4 +47,7 @@ class FeedbackService:
         )
         if kind == "applied" and match.status != "applied":
             await self.matches.set_status(user_id, match_id, "applied")
+        if self.learning is not None:
+            # Learn from every verdict (S66). Cheap: one user's feedback, matches and jobs.
+            await self.learning.refresh(user_id)
         return row, created

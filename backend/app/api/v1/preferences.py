@@ -10,6 +10,7 @@ from app.db.repositories.profiles import ProfileRepository
 from app.models.preferences import PreferencesContent
 from app.schemas.preferences import PreferencesOut, ThresholdPoint, ThresholdPreview
 from app.services import threshold_preview
+from app.services.learning_store import weights_for
 from app.services.preferences import PreferencesService
 
 router = APIRouter(prefix="/preferences", tags=["preferences"])
@@ -52,8 +53,9 @@ async def get_threshold_preview(
     if profile is None:
         raise AppError("profile_required", "Build your profile first", 409)
     prefs, _ = await _service(db, clock).get(user.oid)
+    weights = await weights_for(db, clock, settings, user.oid)
     scores, _ = await threshold_preview.cached_scores(
-        JobRepository(db, clock), user.oid, profile, prefs, settings, clock
+        JobRepository(db, clock), user.oid, profile, prefs, settings, clock, weights
     )
     points = sorted({*threshold_preview.PRESETS, threshold})
     return ThresholdPreview(

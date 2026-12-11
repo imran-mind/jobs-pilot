@@ -177,6 +177,10 @@ Indexes: `(user_id, job_id)` unique; `(user_id, status, score desc)`; `(user_id,
 ### `feedback`
 `{ user_id, match_id, job_id, kind: "good_fit"|"not_for_me"|"applied", reason?: "too_junior"|"too_senior"|"wrong_stack"|"wrong_location"|"company"|"salary"|"other", note?: str, channel: "email"|"web", created_at }`. One row per `(user_id, match_id, kind)` (unique index): a repeated click or reused email link updates the row instead of adding one; "applied" also sets the match's status. Indexes: `(user_id, match_id)`, `(user_id, match_id, kind)` unique.
 
+### `scoring_profiles` (one per user) and `suggestions` (S66)
+`scoring_profiles`: `{ user_id, weights: {skills, seniority, domain, semantic}, deltas, explanations[], feedback_used, active }`, rebuilt after each piece of feedback. Unique index on `user_id`.
+`suggestions`: `{ user_id, kind: "exclude_company"|"exclude_industry", value, key (normalised), evidence, message, status: "pending"|"accepted"|"dismissed", decided_at }`. Unique `(user_id, kind, key)` so a dismissed suggestion never comes back. Both are user data (export + delete).
+
 ### `digests`
 `{ user_id, digest_date (local date string), scheduled_for, sent_at, status: "pending"|"sent"|"skipped_empty"|"failed", match_ids: [..], jobs_checked: int, threshold, provider_message_id, run_id, error }`. The digest graph claims the row first; a row that is no longer `pending` stops any later run for that date. Index: `(user_id, digest_date)` unique (idempotency).
 

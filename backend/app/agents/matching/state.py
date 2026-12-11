@@ -7,6 +7,7 @@ class MatchingState(TypedDict, total=False):
     profile: dict[str, Any]
     prefs: dict[str, Any]
     exclude_ids: list[str]
+    weights: dict[str, float]  # learned per user (S66) or the defaults
     # Each entry: compact job + similarity, then filters, breakdown, requirements, score...
     candidates: list[dict[str, Any]]
     shortlist: list[dict[str, Any]]

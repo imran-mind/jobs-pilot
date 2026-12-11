@@ -28,6 +28,8 @@ USER_COLLECTIONS: tuple[UserCollection, ...] = (
     UserCollection("matches", export_as="matches"),
     UserCollection("tailored_resumes", export_as="tailored_resumes", omit=("files",)),
     UserCollection("feedback", export_as="feedback"),
+    UserCollection("scoring_profiles", export_as="learned_weights"),
+    UserCollection("suggestions", export_as="suggestions"),
     UserCollection("digests", export_as="digests"),
     UserCollection("agent_runs", export_as="agent_runs"),
     UserCollection("llm_usage"),
