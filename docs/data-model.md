@@ -1,0 +1,180 @@
+# Data model (MongoDB)
+
+Database: `jobpilot` (configurable). All models are Pydantic v2 classes in `backend/app/models/`. Repositories in `backend/app/db/repositories/` are the only code that talks to collections.
+
+## Conventions
+
+- `_id`: `ObjectId`, exposed in the API as `id: str`.
+- Every user-owned document has `user_id: ObjectId`, and **every** query on it filters by `user_id`.
+- Timestamps: `created_at`, `updated_at` as timezone-aware UTC `datetime`. Convert to the user's timezone only at the edges (UI, email).
+- Enums are stored as lowercase strings.
+- Money: `{ "amount_min": int, "amount_max": int, "currency": "INR", "period": "year" }`. No currency conversion in MVP; filters compare in the posting's currency only when it matches the user's floor currency, otherwise the salary filter is "unknown" (not a fail).
+- Soft deletes are not used. Delete is real delete (privacy).
+- Indexes are declared in `backend/app/db/indexes.py` and applied at startup (idempotent). Vector indexes are created by `make db-init`.
+
+## Collections
+
+### `users`
+| Field | Type | Notes |
+|---|---|---|
+| email | str | unique, lowercase |
+| name | str? | |
+| auth_providers | list[{provider: "email"\|"google", subject: str}] | |
+| timezone | str | IANA, e.g. `Asia/Kolkata` |
+| agent | {status: "draft"\|"active"\|"paused", paused_until: datetime?, activated_at} | |
+| plan | "early_access" | placeholder for freemium later |
+| onboarding_step | "upload"\|"profile"\|"preferences"\|"done" | |
+
+Indexes: `email` unique.
+
+### `sessions`, `magic_links`
+`sessions`: `{user_id, token_hash, expires_at, user_agent}`; TTL index on `expires_at`.
+`magic_links`: `{email, token_hash, expires_at, used_at}`; TTL index on `expires_at`.
+
+### `documents`
+Uploaded source files. File bytes live in GridFS bucket `uploads` (encrypted).
+| Field | Type | Notes |
+|---|---|---|
+| user_id | ObjectId | |
+| kind | "resume"\|"linkedin_pdf" | one active per kind |
+| filename, mime_type, size_bytes | | |
+| gridfs_id | ObjectId | |
+| sha256 | str | detect re-uploads of the same file |
+| text | str? | extracted plain text (PII included; never sent raw to scoring prompts) |
+| parse_status | "pending"\|"parsed"\|"failed" | |
+| parse_summary | {roles: int, skills: int}? | shown on upload screen |
+
+Plus on `users`-adjacent: `linkedin_url` stored in `profiles.contact.linkedin_url`.
+
+Indexes: `(user_id, kind)`.
+
+### `profiles` (current Profile Context, one per user) and `profile_versions`
+`profiles` holds the latest version for fast reads; every save also appends an immutable copy to `profile_versions` with `version: int`.
+
+```jsonc
+{
+  "user_id": ObjectId,
+  "version": 3,
+  "contact": { "name": "Ravi Menon", "email": "...", "phone": "...", "location": "Bangalore, IN", "linkedin_url": "..." },
+  "headline": "Senior Backend Engineer",
+  "summary": "...",
+  "seniority": "senior",                 // intern|junior|mid|senior|staff|principal|manager|director
+  "years_experience": 7.0,
+  "domains": ["backend", "e-commerce", "payments"],
+  "experiences": [{
+    "id": "exp_1",                        // stable id, referenced by tailored resumes
+    "company": "Flipkart", "title": "Senior Software Engineer",
+    "start": "2022-03", "end": null, "location": "Bangalore",
+    "bullets": [{ "id": "exp_1_b1", "text": "Built idempotent payment-status consumers on Kafka, cutting duplicate refunds by 38%" }],
+    "skills": ["Java", "Kafka", "Kubernetes"],
+    "sources": ["resume", "linkedin_pdf"]
+  }],
+  "education": [{ "id": "edu_1", "institution": "...", "degree": "...", "start": "...", "end": "..." }],
+  "certifications": [{ "id": "cert_1", "name": "...", "issuer": "...", "date": "..." }],
+  "skills": [{
+    "id": "skill_java", "name": "Java", "canonical": "java",
+    "years_used": 6.5, "last_used": "2026-12", "evidence": ["exp_1", "exp_2"], "user_added": false
+  }],
+  "conflicts": [{                          // open questions for the user; empty when resolved
+    "id": "c_1", "field": "experiences.exp_1.title",
+    "options": [{ "value": "SDE III", "source": "resume" }, { "value": "Senior Software Engineer", "source": "linkedin_pdf" }],
+    "resolved_value": null
+  }],
+  "embedding": [/* float vector of the profile summary + skills */],
+  "created_at": "...", "updated_at": "..."
+}
+```
+
+Indexes: `profiles.user_id` unique; `profile_versions (user_id, version)` unique. Vector index `profile_embedding` is not needed (we query jobs by the profile vector).
+
+### `preferences` (one per user)
+| Field | Type | Notes |
+|---|---|---|
+| target_titles | list[str] | |
+| locations | list[{label, city?, country_code?, kind: "city"\|"country"\|"remote_global"\|"remote_region", region?}] | |
+| work_modes | list["onsite"\|"hybrid"\|"remote"] | |
+| salary_floor | {amount: int, currency: "INR"\|"USD"\|"EUR"\|…, period: "year"}? | |
+| company_sizes | list["1-50"\|"51-200"\|"201-1000"\|"1001-5000"\|"5000+"] | empty = any |
+| excluded_industries | list[str] | |
+| excluded_companies | list[str] | |
+| work_authorization | list[{country_code, status: "citizen"\|"permit"\|"needs_sponsorship"}] | |
+| notice_period_days | int? | informational |
+| match_threshold | int 0–100 | default 75 |
+| max_jobs_per_digest | int | 5 / 10 / 20, default 10 |
+| delivery_time | "HH:MM" | local time, default 08:00 |
+| frequency | "daily"\|"weekdays"\|"weekly" | weekly = Monday |
+| tailored_resumes_enabled | bool | default true |
+| tailor_top_k | int | default 3 pre-generated, rest on click |
+
+Index: `user_id` unique.
+
+### `jobs` (shared pool, not user-owned)
+| Field | Type | Notes |
+|---|---|---|
+| source | "adzuna"\|"greenhouse"\|"lever"\|"ashby"\|"user_submitted" | |
+| source_job_id | str | unique with source |
+| url, apply_url | str | |
+| title, title_normalized | str | |
+| company, company_normalized | str | |
+| company_info | {about?, size?, industry?, website?} | for "About company" panel |
+| locations | list[{city?, region?, country_code?, raw}] | |
+| work_mode | "onsite"\|"hybrid"\|"remote"\|"unknown" | |
+| salary | Money? | |
+| description_html, description_text | str | |
+| posted_at, first_seen_at, last_seen_at | datetime | |
+| content_hash | str | sha256 of normalized title+company+description |
+| fingerprint | str | dedupe key (company + normalized title + location) |
+| duplicate_of | ObjectId? | set when merged into a canonical job |
+| repost_count | int | |
+| quality | {is_stale: bool, is_suspected_scam: bool, reasons: list[str]} | |
+| analysis | JDAnalysis? | see below; null until analyzed |
+| embedding | list[float]? | |
+| status | "active"\|"closed" | closed when no longer returned by its source |
+| submitted_by | ObjectId? | user_id for user-submitted jobs |
+
+`JDAnalysis`: `{ schema_version, seniority, min_years, must_have_skills: [{name, canonical}], nice_to_have_skills: [...], domain: [...], responsibilities: [str], work_mode, visa_sponsorship: bool?, salary?: Money, model, analyzed_at }`.
+
+Indexes: `(source, source_job_id)` unique; `fingerprint`; `content_hash`; `posted_at`; `status`. Vector index `jobs_embedding` on `embedding` with filter fields `status`, `posted_at`, `work_mode`.
+
+### `company_boards`
+ATS boards to poll. `{ provider: "greenhouse"|"lever"|"ashby", board_token: str, company: str, enabled: bool, regions: [..], last_polled_at, last_error }`. Index: `(provider, board_token)` unique.
+
+### `matches`
+One per (user, job) that was scored and passed hard filters.
+| Field | Type | Notes |
+|---|---|---|
+| user_id, job_id | ObjectId | unique together |
+| profile_version | int | explain score changes after profile edits |
+| score | int 0–100 | final |
+| breakdown | {skills: int, seniority: int, domain: int, semantic: int, llm_adjustment: int} | |
+| filters | {location: "pass"\|"unknown", salary: "pass"\|"unknown", work_auth: …} | hard fails are never stored as matches |
+| why_fits | list[str] (≤3) | plain language |
+| gaps | list[str] (≤2) | |
+| requirements | list[{text, kind: "must"\|"nice", status: "met"\|"partial"\|"missing", evidence_ids: [str]}] | for job detail |
+| status | "new"\|"sent"\|"saved"\|"applied"\|"dismissed" | |
+| sent_in_digest_id | ObjectId? | "never send twice" |
+| run_id | ObjectId | |
+
+Indexes: `(user_id, job_id)` unique; `(user_id, status, score desc)`; `(user_id, created_at desc)`.
+
+### `tailored_resumes`
+`{ user_id, match_id, job_id, profile_version, status: "pending"|"ready"|"failed"|"fallback", content: TailoredResume, changes: [{what, source_ids}], grounding: {passed: bool, issues: [str], attempts: int}, files: {pdf_gridfs_id, docx_gridfs_id}, model }`.
+`TailoredResume` mirrors the profile shape but each bullet carries `source_ids: [str]` that must exist in the profile version. Index: `(user_id, match_id)` unique.
+
+### `feedback`
+`{ user_id, match_id, job_id, kind: "good_fit"|"not_for_me"|"applied", reason?: "too_junior"|"too_senior"|"wrong_stack"|"wrong_location"|"company"|"salary"|"other", note?: str, channel: "email"|"web", created_at }`. Index: `(user_id, match_id)`.
+
+### `digests`
+`{ user_id, digest_date (local date string), scheduled_for, sent_at, status: "pending"|"sent"|"skipped_empty"|"failed", match_ids: [..], jobs_checked: int, provider_message_id, error }`. Index: `(user_id, digest_date)` unique (idempotency).
+
+### `agent_runs`
+Every graph execution. `{ user_id?, graph: "profile_ingestion"|"job_ingestion"|"matching"|"tailoring"|"digest", thread_id, status: "running"|"needs_input"|"succeeded"|"failed", input_ref, output_ref, error, started_at, finished_at, stats: {...} }`. Index: `(user_id, graph, started_at desc)`.
+
+LangGraph checkpoints use the official MongoDB checkpointer in its own collections (`checkpoints`, `checkpoint_writes`); `thread_id = str(agent_run._id)`.
+
+### `llm_usage`
+`{ user_id?, run_id?, graph, node, model, input_tokens, output_tokens, cache_read_tokens, cost_usd, latency_ms, created_at }`. Index: `(user_id, created_at)`. TTL: none (needed for pricing decisions).
+
+## Data deletion
+
+`DELETE /api/v1/me` removes, for that `user_id`: `users`, `sessions`, `documents` + GridFS files, `profiles`, `profile_versions`, `preferences`, `matches`, `tailored_resumes` + files, `feedback`, `digests`, `agent_runs` + their checkpoints, `llm_usage` (or anonymise `user_id` to null), and `jobs` with `submitted_by = user_id`. A test asserts no collection still holds the `user_id`.
