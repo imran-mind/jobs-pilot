@@ -12,6 +12,7 @@ Read `docs/product-vision.md` for the why. This file is the how.
 ├── docs/              # design docs: read the ones your task touches
 ├── frontend/          # Next.js + TypeScript web app      → see frontend/CLAUDE.md
 ├── backend/           # FastAPI + LangGraph agents + workers → see backend/CLAUDE.md
+├── infra/gcp/         # Terraform + bootstrap for the GCP deployment → see docs/deployment.md
 ├── docker-compose.yml # local MongoDB (Atlas Local, with vector search) + Mailpit
 ├── Makefile           # one entry point for common commands
 └── .claude/commands/  # project slash commands, e.g. /implement-story
@@ -58,6 +59,7 @@ Package-level commands are in `backend/CLAUDE.md` and `frontend/CLAUDE.md`. If a
 | `docs/conventions.md` | Always, before writing code |
 | `docs/ui-guidelines.md` | Any frontend or email UI work |
 | `docs/decisions.md` | Before changing a decision already made |
+| `docs/deployment.md` | You touch Dockerfiles, CI deploys, env vars/secrets, or `infra/` |
 | `docs/backlog.md` | Picking the next story: story ID → issue number, in build order |
 
 ## Non-negotiable product rules

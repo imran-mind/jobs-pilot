@@ -1,0 +1,145 @@
+# Deployment (Google Cloud)
+
+Status: v1 (11 Dec 2026). Owner: Imran. Host chosen for `docs/architecture.md` §8.
+
+JobsPilot runs in its **own GCP project** (nothing shared with other work), region `asia-south1` (Mumbai), with two environments in that project: **staging** (every push to `main`) and **prod** (a published GitHub release).
+
+S64 (#75) owns the Dockerfiles, `docker-compose.prod.yml`, Atlas `db-init` details and worker graceful shutdown. This page covers the GCP side, and the image contract those Dockerfiles must meet.
+
+## What runs where
+
+| Piece | GCP resource | Notes |
+|---|---|---|
+| Web (Next.js) | Cloud Run service `jobspilot-web[-staging]` | Public. Rewrites `/api/*` to the API, so the browser sees one origin and the session cookie is first-party. Scales to 0. |
+| API (FastAPI) | Cloud Run service `jobspilot-api[-staging]` | Public (auth is the app's email one-time code). Scales to 0. |
+| Worker (APScheduler) | Cloud Run service `jobspilot-worker` | Not public. Exactly 1 instance, CPU always on. Prod only by default (`deploy_worker`). |
+| db-init | Cloud Run job `jobspilot-db-init[-staging]` | Runs `app.cli db-init` (indexes + vector search index) before every deploy. |
+| Images | Artifact Registry `asia-south1-docker.pkg.dev/<project>/jobspilot` | `backend:<sha>` (one image, three commands), `frontend-<env>:<sha>`. Old versions cleaned after 30 days. |
+| Secrets | Secret Manager, one secret per key per env (`MONGODB-URI-staging`, `MONGODB-URI`, …) | Values are added by hand. Only the backend runtime service account can read them. |
+| Database | MongoDB Atlas (not GCP-managed) | Atlas cluster on GCP `asia-south1`. Vector search needs Atlas. |
+| Email | Resend | Verified sending domain. |
+| CI/CD | GitHub Actions `.github/workflows/deploy-gcp.yml` | Keyless: Workload Identity Federation, only `imran-mind/jobs-pilot` can assume the deployer. |
+| Infra | Terraform in `infra/gcp/terraform`, state in a GCS bucket | Applied by hand by the owner; CI never runs Terraform. |
+
+Identities, least privilege:
+
+- `jobspilot-backend[-staging]`: reads its env's secrets, writes logs/metrics. Nothing else.
+- `jobspilot-web[-staging]`: logs/metrics only. No secrets.
+- `gh-deployer`: `run.developer`, `artifactregistry.writer`, and may act as the two runtime SAs. Cannot read secrets or change IAM.
+
+## Image contract (for S64)
+
+- **backend image**: entrypoint takes a first argument: `api` (FastAPI on `$PORT`, health at `/api/v1/health`), `worker` (APScheduler loop **and** a tiny HTTP server on `$PORT` answering `GET /healthz`, because Cloud Run probes it), `cli …` (passes the rest to `python -m app.cli`). Non-root. Handle `SIGTERM`: Cloud Run gives 10 s before killing.
+- **frontend image**: Next.js `output: "standalone"`, listens on `$PORT`. Build arg `API_ORIGIN` is the API URL used in the `/api/:path*` rewrite (rewrites are fixed at build time, so the frontend image is built per environment). Same value is also set as a runtime env var.
+- Both read config only from env vars (`docs/architecture.md` §6). Non-secret backend vars come from `infra/gcp/terraform/envs/<env>.tfvars` (`backend_env`); `APP_BASE_URL`, `ENV`, `EMAIL_PROVIDER=resend`, `FAKE_LLM=0`, `LOG_FORMAT=json` are set by Terraform.
+
+## One-time setup
+
+You need: `gcloud` (logged in as the owner), Terraform ≥ 1.9, a GCP billing account, a MongoDB Atlas account, a Resend account with a domain you control.
+
+### 1. Create the project and state bucket
+
+```bash
+gcloud auth login && gcloud auth application-default login
+gcloud billing accounts list           # pick the billing account
+PROJECT_ID=jobspilot-<something-unique> BILLING_ACCOUNT=XXXXXX-XXXXXX-XXXXXX ./infra/gcp/bootstrap.sh
+```
+
+This creates the project, links billing, enables the bootstrap APIs, creates `gs://<project>-tfstate` (versioned, private) and writes `infra/gcp/terraform/envs/{prod,staging}.backend.hcl` (git-ignored). It also prints a budget-alert command: run it.
+
+### 2. Apply Terraform, first pass (no services yet)
+
+```bash
+cd infra/gcp/terraform
+export TF_VAR_project_id=$PROJECT_ID
+
+# prod first: it creates the shared registry, WIF pool and deployer SA
+terraform init -reconfigure -backend-config=envs/prod.backend.hcl
+terraform apply -var-file=envs/prod.tfvars
+
+terraform init -reconfigure -backend-config=envs/staging.backend.hcl
+terraform apply -var-file=envs/staging.tfvars
+```
+
+Commit `infra/gcp/terraform/.terraform.lock.hcl` after the first `init`.
+
+### 3. MongoDB Atlas
+
+1. Create a project `jobspilot` and a cluster on **Google Cloud, Mumbai (asia-south1)**. M0 (free) is fine for Phase 0/1; move to M10 for backups.
+2. Create a database user per environment (`jobspilot-prod`, `jobspilot-staging`) with `readWrite` on its own database only (`jobspilot`, `jobspilot_staging`).
+3. Network access: Cloud Run has no fixed egress IP, so allow `0.0.0.0/0` and rely on TLS + strong generated passwords. Follow-up when it matters: Direct VPC egress + Cloud NAT with a static IP, then allowlist only that IP.
+4. The vector search index is created by `db-init` on deploy.
+5. Backups: M10+ continuous backups; on M0, a weekly `mongodump` (S64 adds the command).
+
+### 4. Resend
+
+Add and verify your sending domain (SPF, DKIM, DMARC records in your DNS). Create an API key with "sending access" only. `EMAIL_FROM` goes in `backend_env`, e.g. `"JobsPilot <digest@yourdomain>"`.
+
+### 5. Add secret values
+
+For each env (secret IDs in `terraform output secret_ids`; prod has no suffix, staging ends in `-staging`):
+
+```bash
+add() { printf '%s' "$2" | gcloud secrets versions add "$1" --data-file=- --project $PROJECT_ID; }
+gen() { python3 -c 'import secrets;print(secrets.token_urlsafe(48))'; }
+
+add MONGODB-URI-staging      'mongodb+srv://jobspilot-staging:…@…/?retryWrites=true&w=majority'
+add ANTHROPIC-API-KEY-staging 'sk-ant-…'
+add VOYAGE-API-KEY-staging    '…'
+add ADZUNA-APP-ID-staging     '…'
+add ADZUNA-APP-KEY-staging    '…'
+add RESEND-API-KEY-staging    're_…'
+add ALLOWED-EMAILS-staging    'you@example.com'
+add SESSION-SECRET-staging    "$(gen)"
+add SIGNING-SECRET-staging    "$(gen)"
+add OTP-SECRET-staging        "$(gen)"
+add FILE-ENCRYPTION-KEY-staging "$(python3 -c 'from cryptography.fernet import Fernet;print(Fernet.generate_key().decode())')"
+```
+
+Use **different** generated secrets per env, and a separate Anthropic key per env so cost is visible. Never paste secrets into the repo, tfvars or chat. `LANGSMITH-API-KEY[-staging]` is optional: add a value, then list it in `mount_optional_secrets`.
+
+Rotating a secret: add a new version, then redeploy (or `gcloud run services update … --update-secrets`), then disable the old version.
+
+### 6. Apply Terraform, second pass (services)
+
+```bash
+terraform init -reconfigure -backend-config=envs/staging.backend.hcl
+terraform apply -var-file=envs/staging.tfvars -var deploy_services=true
+# same for prod with envs/prod.*
+```
+
+Services start on a placeholder image until CI deploys. Put `deploy_services = true` into the tfvars once this works.
+
+### 7. Connect GitHub Actions
+
+From `terraform output` (prod state), set **repository variables** (Settings → Secrets and variables → Actions → Variables; these are not secrets):
+
+| Variable | Value |
+|---|---|
+| `GCP_PROJECT_ID` | the project ID |
+| `GCP_REGION` | `asia-south1` |
+| `GCP_WIF_PROVIDER` | `workload_identity_provider` output |
+| `GCP_DEPLOYER_SA` | `deployer_service_account` output |
+
+Create GitHub environments `staging` and `prod`; on `prod` add yourself as a required reviewer.
+
+Until `GCP_PROJECT_ID` is set, and until both Dockerfiles exist, the workflow skips itself, so it is safe to merge early.
+
+## Deploying
+
+- **Staging**: merge to `main`. The workflow builds `backend:<sha>` and `frontend-staging:<sha>`, runs `db-init`, deploys api/worker/web, then smoke-tests `/` and `/api/v1/health` through the web URL.
+- **Prod**: publish a GitHub release (or run the workflow by hand with `prod`), approve the `prod` environment.
+- **Rollback**: `gcloud run services update-traffic jobspilot-api --to-revisions=<previous-revision>=100 --region asia-south1` (same for web/worker), or re-run the workflow on an older release.
+- **Run a job by hand** (e.g. staging without a worker): `gcloud run jobs execute jobspilot-db-init-staging --region asia-south1 --args=cli,run-digest,…`.
+- **Logs**: `gcloud run services logs read jobspilot-api --region asia-south1`, or Logs Explorer filtered by `resource.labels.service_name`.
+
+## Cost (rough, check the GCP pricing page)
+
+- api, web, db-init scale to zero: near zero for one user.
+- The always-on worker (1 vCPU, 1 GiB, 24/7) is the main fixed cost, on the order of **$50 a month**. That is why staging has no worker. A cheaper later option: replace the always-on worker with Cloud Scheduler triggering Cloud Run jobs (`run-ingest` every 2 h, `run-due-digests` every 15 min); that changes the scheduler design in `docs/architecture.md`, so it needs a decision first.
+- Artifact Registry, Secret Manager, logging: cents.
+- Atlas M0: free. LLM and Voyage usage: tracked in `llm_usage`.
+
+## Custom domain (later)
+
+Cloud Run domain mapping is not offered in every region. For a custom domain, put a global external Application Load Balancer with a serverless NEG in front of `jobspilot-web`, or use Firebase Hosting rewrites to the service. Then set `APP_BASE_URL` through `backend_env`.
