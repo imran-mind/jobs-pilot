@@ -137,17 +137,22 @@ All config is env-driven (`backend/.env`, `frontend/.env.local`; examples in `*.
 | `SESSION_SECRET`, `SIGNING_SECRET`, `OTP_SECRET`, `ALLOWED_EMAILS` | Auth (sessions, OTP hashing) and signed email links |
 | `OTP_TTL_MINUTES` (10), `OTP_MAX_ATTEMPTS` (5), `OTP_RESEND_COOLDOWN_SECONDS` (60) | One-time code policy |
 | `FILE_ENCRYPTION_KEY` | Encrypts uploaded documents before writing to GridFS |
-| `APP_BASE_URL` | Links in emails |
+| `APP_BASE_URL` | Links in emails. An `https://` value also turns on the Secure session cookie and HSTS |
+| `TRUSTED_PROXY_HOPS` (0) | How many proxies in front of the API append to `X-Forwarded-For`. 0 = use the peer address. Set to 1 behind Cloud Run's front end so per-IP limits can't be spoofed |
+| `RATE_LIMITS` | Per-route fixed-window limits as `per_user/per_ip/minutes` (defaults in `app/config.py`) |
+| `PARSE_TIMEOUT_SECONDS` (30), `MAX_PDF_PAGES` (30), `MAX_DOCX_UNCOMPRESSED_BYTES` (50 MB) | Upload parsing limits |
 | `LANGSMITH_TRACING`, `LANGSMITH_API_KEY` | Optional tracing |
 
 ## 7. Security and privacy
 
 - Uploaded files are encrypted (Fernet) before GridFS; decrypted only in-process.
 - Sign-in codes: 6 random digits (`secrets`), stored only as HMAC-SHA256 with `OTP_SECRET`, expire after 10 min, single use, max 5 wrong attempts per code, a new request invalidates the previous code, 60 s resend cooldown, rate limited per email and IP. The request endpoint always answers the same way so it never reveals whether an email is allowed.
-- Session cookie: httpOnly, Secure, SameSite=Lax. CSRF: same-site cookie + `Origin` check on mutating requests.
+- Session cookie: httpOnly, SameSite=Lax, Secure whenever `APP_BASE_URL` is https. CSRF: same-site cookie + `Origin` check on mutating requests.
 - Signed email links (itsdangerous) carry `user_id`, `match_id`, action, expiry (14 days).
 - PII scrubbing before any analysis/scoring prompt (see CLAUDE.md rule 6).
-- Upload limits: 5 MB, MIME sniffing (not just extension), PDF/DOCX only.
+- Upload limits: 5 MB, MIME sniffing (not just extension), PDF/DOCX only; parsing capped at 30 pages, 30 s, and DOCX zip-bomb checks (entry count, total size, compression ratio).
+- Rate limits (fixed window in the `rate_limits` collection, TTL-expired): OTP verify per IP; upload, paste-a-job, tailor, run-now and export per user. Over the limit = 429 `rate_limited` with `Retry-After`.
+- Security headers: the API sends nosniff, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store` and a deny-all CSP; the web app sends a per-request nonce CSP (`proxy.ts`) plus static headers (`next.config.ts`). HSTS only over https.
 - Export and delete endpoints are part of MVP (DPDP / GDPR).
 
 ## 8. Deployment (Phase 1)

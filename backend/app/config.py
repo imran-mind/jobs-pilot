@@ -97,6 +97,9 @@ class Settings(BaseSettings):
             "export": "10/30/60",
         }
     )
+    # Proxies in front of the API that append to X-Forwarded-For (Cloud Run: the web app's
+    # rewrite + Google's front end). 0 = ignore the header and use the peer address.
+    trusted_proxy_hops: int = 0
     # Upload parsing limits (zip bombs, huge or slow PDFs).
     parse_timeout_seconds: float = 30
     max_pdf_pages: int = 30
@@ -159,6 +162,11 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.env == "production"
+
+    @property
+    def uses_https(self) -> bool:
+        """Secure cookies and HSTS whenever the app is served over HTTPS (staging too)."""
+        return self.app_base_url.startswith("https://")
 
     @property
     def use_json_logs(self) -> bool:

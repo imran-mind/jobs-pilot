@@ -14,15 +14,17 @@ def set_session_cookie(response: Response, token: str, settings: Settings) -> No
         token,
         max_age=settings.session_ttl_days * 86400,
         httponly=True,
-        secure=settings.is_production,
+        secure=settings.uses_https,
         samesite="lax",
         path="/",
     )
 
 
 @router.post("/otp/request", status_code=status.HTTP_204_NO_CONTENT)
-async def request_otp(body: OtpRequestIn, request: Request, auth: AuthServiceDep) -> Response:
-    await auth.request_code(body.email, client_ip(request))
+async def request_otp(
+    body: OtpRequestIn, request: Request, auth: AuthServiceDep, settings: SettingsDep
+) -> Response:
+    await auth.request_code(body.email, client_ip(request, settings.trusted_proxy_hops))
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

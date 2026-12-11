@@ -132,7 +132,7 @@ def rate_limit(name: str, *, per_user: bool = True) -> Any:
             name,
             settings.rate_limits[name],
             user_id=user.oid,
-            ip=client_ip(request),
+            ip=client_ip(request, settings.trusted_proxy_hops),
         )
 
     async def anonymous(
@@ -143,7 +143,7 @@ def rate_limit(name: str, *, per_user: bool = True) -> Any:
             name,
             settings.rate_limits[name],
             user_id=None,
-            ip=client_ip(request),
+            ip=client_ip(request, settings.trusted_proxy_hops),
         )
 
     return Depends(signed_in if per_user else anonymous)

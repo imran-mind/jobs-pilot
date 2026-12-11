@@ -97,7 +97,7 @@ def create_app(
     app.state.scheduler = scheduler or NoopScheduler()
     app.add_middleware(OriginCheckMiddleware, allowed_origin=settings.app_base_url)
     app.add_middleware(RequestIdMiddleware)
-    app.add_middleware(SecurityHeadersMiddleware, hsts=settings.is_production)
+    app.add_middleware(SecurityHeadersMiddleware, hsts=settings.uses_https)
     install_error_handlers(app)
     app.include_router(build_router(settings))
     return app
