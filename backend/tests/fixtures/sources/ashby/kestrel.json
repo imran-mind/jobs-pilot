@@ -1,0 +1,48 @@
+{
+  "apiVersion": "1",
+  "jobs": [
+    {
+      "id": "9f8e7d",
+      "title": "Senior Product Engineer",
+      "location": "Remote (Europe)",
+      "secondaryLocations": [
+        {
+          "location": "Berlin",
+          "address": {
+            "postalAddress": {
+              "addressLocality": "Berlin",
+              "addressCountry": "Germany"
+            }
+          }
+        }
+      ],
+      "department": "Engineering",
+      "team": "Product",
+      "isListed": true,
+      "isRemote": true,
+      "workplaceType": "Remote",
+      "descriptionHtml": "<p>Ship features end to end.</p>",
+      "descriptionPlain": "Ship features end to end.",
+      "publishedAt": "2026-12-07T10:00:00.000+00:00",
+      "employmentType": "FullTime",
+      "address": {
+        "postalAddress": {
+          "addressCountry": "Germany"
+        }
+      },
+      "jobUrl": "https://jobs.ashbyhq.com/kestrel/9f8e7d",
+      "applyUrl": "https://jobs.ashbyhq.com/kestrel/9f8e7d/application",
+      "compensation": {
+        "compensationTierSummary": "€80K – €95K",
+        "scrapeableCompensationSalarySummary": "€80K - €95K"
+      }
+    },
+    {
+      "id": "hidden1",
+      "title": "Unlisted role",
+      "location": "Berlin",
+      "isListed": false,
+      "jobUrl": "https://jobs.ashbyhq.com/kestrel/hidden1"
+    }
+  ]
+}

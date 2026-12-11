@@ -1,0 +1,26 @@
+{
+  "_match": "Lumen Commerce platform team.",
+  "seniority": "senior",
+  "min_years": 5,
+  "must_have_skills": [
+    "Go",
+    "Kubernetes",
+    "gRPC"
+  ],
+  "nice_to_have_skills": [
+    "AWS",
+    "Docker",
+    "Terraform"
+  ],
+  "domain": [
+    "e-commerce",
+    "developer platform"
+  ],
+  "responsibilities": [
+    "Build the internal developer platform",
+    "Write Kubernetes operators"
+  ],
+  "work_mode": "remote",
+  "visa_sponsorship": null,
+  "salary": null
+}

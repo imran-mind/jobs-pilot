@@ -1,0 +1,20 @@
+{
+  "_match": "Tessera Bank core banking.",
+  "seniority": "senior",
+  "min_years": 6,
+  "must_have_skills": [
+    "Java",
+    "Oracle",
+    "Spring Boot"
+  ],
+  "nice_to_have_skills": [],
+  "domain": [
+    "banking"
+  ],
+  "responsibilities": [
+    "Maintain core banking services"
+  ],
+  "work_mode": "onsite",
+  "visa_sponsorship": null,
+  "salary": null
+}

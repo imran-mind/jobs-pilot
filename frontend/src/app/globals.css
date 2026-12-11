@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+/* Monochrome theme. Colour is reserved for meaning: green = fits/met, amber = gaps/partial. */
+:root {
+  --background: #ffffff;
+  --foreground: #111111;
+  --muted: #f5f5f5;
+  --muted-foreground: #595959; /* 7:1 on white */
+  --border: #e5e5e5;
+  --input: #d4d4d4;
+  --ring: #111111;
+  --primary: #111111;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #111111;
+  --accent: #f5f5f5;
+  --accent-foreground: #111111;
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --fit: #15803d; /* green-700, 5:1 on white */
+  --fit-muted: #f0fdf4;
+  --gap: #b45309; /* amber-700, 5:1 on white */
+  --gap-muted: #fffbeb;
+  --radius: 0.5rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-fit: var(--fit);
+  --color-fit-muted: var(--fit-muted);
+  --color-gap: var(--gap);
+  --color-gap-muted: var(--gap-muted);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --text-body: 15px;
+  --text-meta: 13px;
+}
+
+* {
+  border-color: var(--border);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 15px;
+}

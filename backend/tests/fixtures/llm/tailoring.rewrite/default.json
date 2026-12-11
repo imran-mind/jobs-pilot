@@ -1,0 +1,49 @@
+{
+  "summary": [
+    {
+      "text": "Backend engineer with 7 years building high-throughput payment and order systems in Java, Python and Go.",
+      "source_ids": ["summary"]
+    },
+    {
+      "text": "Builds payment services on Kafka and Spring Boot and owns them through on-call.",
+      "source_ids": ["exp_1_b1", "exp_1_b2", "exp_1_b4"]
+    }
+  ],
+  "experiences": [
+    {
+      "experience_id": "exp_1",
+      "bullets": [
+        {
+          "text": "Built idempotent Kafka consumers for payment status, cutting duplicate refunds by 38%",
+          "source_ids": ["exp_1_b1"]
+        },
+        {
+          "text": "Led the move of the order service from a monolith to 6 Spring Boot microservices on Kubernetes",
+          "source_ids": ["exp_1_b2"]
+        },
+        {
+          "text": "Reduced p99 checkout latency from 420 ms to 180 ms with Redis caching and query tuning",
+          "source_ids": ["exp_1_b3"]
+        }
+      ]
+    },
+    {
+      "experience_id": "exp_2",
+      "bullets": [
+        {
+          "text": "Built REST and gRPC APIs in Go for merchant payouts",
+          "source_ids": ["exp_2_b2"]
+        },
+        {
+          "text": "Designed the settlement reconciliation pipeline in Python, processing 2M transactions a day",
+          "source_ids": ["exp_2_b1"]
+        },
+        {
+          "text": "Introduced contract tests that cut integration bugs in releases by 30%",
+          "source_ids": ["exp_2_b3"]
+        }
+      ]
+    }
+  ],
+  "skills": ["Java", "Kafka", "Spring Boot", "PostgreSQL", "Kubernetes", "Redis", "Go", "Python", "AWS"]
+}

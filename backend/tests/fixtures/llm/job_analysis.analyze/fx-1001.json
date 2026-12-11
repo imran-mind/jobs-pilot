@@ -1,0 +1,27 @@
+{
+  "_match": "Northwind Pay is hiring.",
+  "seniority": "senior",
+  "min_years": 6,
+  "must_have_skills": [
+    "Java",
+    "Spring Boot",
+    "Kafka",
+    "PostgreSQL"
+  ],
+  "nice_to_have_skills": [
+    "Redis",
+    "AWS",
+    "Kubernetes"
+  ],
+  "domain": [
+    "payments",
+    "fintech"
+  ],
+  "responsibilities": [
+    "Design and run payment ledger services",
+    "Own reliability of the ledger"
+  ],
+  "work_mode": "hybrid",
+  "visa_sponsorship": null,
+  "salary": null
+}

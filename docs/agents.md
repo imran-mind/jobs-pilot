@@ -88,7 +88,9 @@ load_context ─▶ retrieve_candidates ─▶ apply_hard_filters ─▶ score_d
 - `rank_and_cap`: keep `score >= threshold`, sort by score then `posted_at` desc, take `max_jobs_per_digest`. **Never pad.**
 - `persist_matches`: upsert into `matches` with `profile_version` and breakdown.
 
-Calibration: `tests/evals/matching/` holds a labelled set (job, profile, human label good/bad). `make eval-matching` reports precision at the user's threshold. Run it whenever weights or prompts change.
+**Paste-a-job (`score_job` graph, S36):** `analyze` (job analysis graph) → `embed` → `score` (the matching graph with `job_ids=[job]`). With `job_ids`, failing hard filters are kept and stored as `"fail"`, and the shortlist/threshold/cap steps are skipped, because the user asked about this exact job. Its `output_ref` is `{job_id, match_id}`. Retrieval for the daily run excludes `user_submitted` jobs, and the digest also drops any match with a `"fail"` filter.
+
+Calibration: `tests/evals/matching/` holds a labelled set (job, profile, human label good/bad). `make eval-matching` reports precision/recall at the 60/75/90 bars and a confusion table (deterministic by default; `FULL=1` or `pytest -m llm_eval` adds the live LLM adjustment). Run it whenever weights or prompts change. See `backend/tests/evals/README.md`.
 
 ## 6. Tailoring graph (`tailoring`)
 
@@ -114,6 +116,13 @@ load_inputs ─▶ select_evidence ─▶ rewrite ─▶ verify_grounding ──
 - `render_files`: one HTML template → PDF (WeasyPrint) and DOCX (python-docx), single column, standard headings, no tables/images (ATS-friendly).
 - `compute_diff`: list of human-readable changes with sources ("Moved Kafka experience to top — source: Flipkart role").
 
+Implementation notes:
+- Prompts: `tailoring/rewrite` (v1, `rewrite` role → reasoning model) and `tailoring/judge` (v1, `extraction` model). Both get PII-scrubbed text only.
+- The LLM returns `RewriteOutput` (text + `source_ids` only); `app/services/tailoring.assemble` builds the stored resume and copies titles, companies, dates, education and certifications from the profile. Roles the draft skips keep their original bullets; roles it invents are never rendered and are reported as issues.
+- Code checks live in `app/services/grounding.py`. Besides the four checks above, a skill named in a line must appear in the items it cites (or the cited role's skill list), which catches claims borrowed from a different bullet. The judge runs only when the code checks pass.
+- `select_evidence` = 0.7 × keyword score (must-have skills, nice-to-haves, responsibility words) + 0.3 × embedding similarity. `tailor_max_attempts` (2) and `tailor_evidence_items` (12) are settings.
+- The adversarial table in `tests/unit/services/test_grounding.py` must never shrink.
+
 ## 7. Digest graph (`digest`)
 
 Per user per scheduled slot. Checkpointed.
@@ -124,6 +133,21 @@ Per user per scheduled slot. Checkpointed.
 - Empty result: status `skipped_empty`, no email; if 3 empty in a row, send a short "nothing cleared your bar" nudge with links to lower the threshold.
 - `tailor_top_k`: only if `tailored_resumes_enabled`; others are generated lazily on click.
 - `compose_email`: renders the digest template (see `docs/ui-guidelines.md` §Email) with signed feedback links.
+
+Implementation notes:
+- Entry point `app.agents.digest.graph.start_digest(runner, user_id, digest_date)` is shared by `POST /agent/run-now`, `app.cli run-digest --user` and the worker's `digest_tick`.
+- `guard_idempotency` claims the `(user_id, digest_date)` row; anything but `pending` stops the run. `run_matching` keeps only `new`, unsent matches at or above the bar, capped at `max_jobs_per_digest` (rule 5 checked again).
+- `plan_tailoring` → `tailor_one` fans out with `Send` for the top `tailor_top_k` when tailoring is on. A failed tailoring run marks that resume `failed` and never blocks the email; the link falls back to on-demand generation.
+- Empty: digest `skipped_empty`, `users.empty_streak += 1`; at `empty_streak_nudge` (3) a nudge email goes out, at most once per 7 days. A sent digest resets the streak.
+- Emails: `app/services/digest_email.py` + `app/templates/email/` (600 px tables, inline CSS, no images, text version with every link, `List-Unsubscribe` + `List-Unsubscribe-Post` headers). Preview: `uv run python -m app.cli email-preview digest --fixture ravi`.
+
+Scheduling (`app/worker/scheduling.py`): each active user's next slot is stored on the user (`agent.next_run_at` = delivery − 45 min, computed with zoneinfo for daily / weekdays / weekly-Monday). Activate, resume, preferences and timezone changes reschedule from the API; pause clears it. The worker's `digest_tick` (every minute) resumes expired pauses, then claims due users with a compare-and-set that moves them to their next slot, so two workers never run the same digest. A run more than 6 h late (worker down) is skipped, not sent late. On start the worker reschedules everyone.
+
+## 7a. Observability (S63)
+
+- **Tracing (optional, off by default).** Set `LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY` (project: `LANGSMITH_PROJECT`, default `jobpilot`). `app/core/tracing.py` adds an explicit `LangChainTracer` to the graph callbacks; LangChain's env-driven tracer is always forced off, and the tracer's client replaces `user_id` in run metadata with `user_hash` (HMAC-SHA256 with `SIGNING_SECRET`, 16 hex chars). `run_id` and `graph` are sent as is. Prompts are already PII-stripped (rule 6).
+- **`python -m app.cli runs show <run_id>`** prints the run's graph, status, last step, error, stats and every LLM call for that run in order (node, model, tokens, latency, cost) with the total.
+- **Log redaction.** A structlog processor (`app/core/redact.py`) replaces email addresses with `[email]` and phone numbers (10–15 digits) with `[phone]` in every log event, nested values and exceptions included. IDs, hashes and ISO dates are left alone.
 
 ## 8. Testing agents
 

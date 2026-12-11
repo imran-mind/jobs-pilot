@@ -1,0 +1,7 @@
+{% extends "_layout.html" %}
+{% block content %}
+<tr><td class="font body" style="padding-bottom: 16px;">Your JobPilot sign-in code is:</td></tr>
+<tr><td class="font" style="padding-bottom: 16px; font-size: 32px; letter-spacing: 6px; font-weight: 700;">{{ code }}</td></tr>
+<tr><td class="font meta" style="padding-bottom: 8px;">It expires in {{ ttl_minutes }} minutes. If you didn't ask for it, you can ignore this email.</td></tr>
+{% endblock %}
+{% block footer %}We never log in to your LinkedIn or apply on your behalf.{% endblock %}

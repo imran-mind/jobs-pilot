@@ -1,0 +1,23 @@
+{
+  "_match": "Quill Health builds clinic software.",
+  "seniority": "mid",
+  "min_years": 4,
+  "must_have_skills": [
+    "Python",
+    "PostgreSQL",
+    "AWS"
+  ],
+  "nice_to_have_skills": [
+    "FastAPI",
+    "Docker"
+  ],
+  "domain": [
+    "healthcare"
+  ],
+  "responsibilities": [
+    "Build and maintain Python APIs"
+  ],
+  "work_mode": "remote",
+  "visa_sponsorship": null,
+  "salary": null
+}

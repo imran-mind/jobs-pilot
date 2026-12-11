@@ -17,3 +17,7 @@ Append new decisions at the bottom. Don't change a decision without the owner's 
 | 11 | 2026-12-11 | Unit + integration tests, Playwright e2e | Imran | See docs/testing.md |
 | 12 | 2026-12-11 | Next.js + TypeScript frontend, FastAPI backend, Claude models, Voyage embeddings, APScheduler worker, backend-owned auth | Claude (stack defaults) | Change freely before the related story starts; see docs/architecture.md §5 |
 | 13 | 2026-12-11 | Sign-in is **email + one-time code (OTP) only**. No Google login, no magic links, no passwords. Supersedes the auth method in #12 | Imran | 6-digit code by email, 10 min expiry, 5 attempts; see docs/architecture.md §7 |
+
+## Digest scheduling lives in MongoDB, not in per-user APScheduler jobs (11 Dec 2026)
+
+S48 asked for one APScheduler job per user. The API process (activate, pause, preferences) and the worker are separate processes, and on Cloud Run either can restart at any time, so an in-memory or job-store schedule owned by the worker would need cross-process sync. Instead each user's next slot is a field on the user (`agent.next_run_at`), computed with zoneinfo, and the worker runs one APScheduler job (`digest_tick`, every minute) that claims due users atomically. Same behaviour (time, timezone, frequency, pause, DST), fewer moving parts. Revisit if there are thousands of users.

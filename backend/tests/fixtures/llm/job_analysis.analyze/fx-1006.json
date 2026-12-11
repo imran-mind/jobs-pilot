@@ -1,0 +1,22 @@
+{
+  "_match": "Pixelcraft design tools.",
+  "seniority": "senior",
+  "min_years": 5,
+  "must_have_skills": [
+    "React",
+    "TypeScript",
+    "CSS"
+  ],
+  "nice_to_have_skills": [
+    "Next.js"
+  ],
+  "domain": [
+    "design tools"
+  ],
+  "responsibilities": [
+    "Build the editor UI"
+  ],
+  "work_mode": "hybrid",
+  "visa_sponsorship": null,
+  "salary": null
+}
