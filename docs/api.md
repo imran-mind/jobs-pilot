@@ -26,8 +26,8 @@ Base path: `/api/v1`. JSON only (except uploads and file downloads). The FastAPI
 | POST | `/auth/sign-out` | Clears session. |
 | GET | `/me` | `{id, email, name, timezone, onboarding_step, agent: {status, paused_until, next_digest_at}}`. `next_digest_at` = next delivery (UTC), null when paused or draft. |
 | PATCH | `/me` | `{name?, timezone?}`. A timezone change reschedules the digest. |
-| GET | `/me/export` | JSON download of all user data. |
-| DELETE | `/me` | Deletes everything (see data-model §Data deletion). `204`. |
+| GET | `/me/export` | Streamed JSON download (`Content-Disposition: attachment; filename="jobpilot-export-YYYY-MM-DD.json"`): `exported_at`, `user`, `documents` (metadata), `profile`, `profile_versions`, `preferences`, `matches` (each with its `job`), `tailored_resumes` (contents), `feedback`, `digests`, `agent_runs`, `submitted_jobs`. Embeddings, token hashes and file ids are left out. |
+| DELETE | `/me` | Deletes everything (see data-model §Data deletion), unschedules digests, deletes every session and clears the cookie. `204`. |
 
 ### Documents
 | Method | Path | Notes |

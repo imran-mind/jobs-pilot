@@ -469,11 +469,37 @@ export interface paths {
         get: operations["me_get_me"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Me
+         * @description Delete the account and everything in it (docs/data-model.md → Data deletion).
+         *     Signs out: the session is deleted and the cookie cleared.
+         */
+        delete: operations["me_delete_me"];
         options?: never;
         head?: never;
         /** Patch Me */
         patch: operations["me_patch_me"];
+        trace?: never;
+    };
+    "/api/v1/me/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Me
+         * @description All your data as one JSON file: user, preferences, profile + versions, document
+         *     metadata, matches with their jobs, tailored resumes, feedback, digests, runs.
+         */
+        get: operations["me_export_me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/preferences": {
@@ -2649,6 +2675,24 @@ export interface operations {
             };
         };
     };
+    me_delete_me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     me_patch_me: {
         parameters: {
             query?: never;
@@ -2678,6 +2722,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    me_export_me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
         };
