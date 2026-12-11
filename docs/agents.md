@@ -123,6 +123,13 @@ Implementation notes:
 - `select_evidence` = 0.7 × keyword score (must-have skills, nice-to-haves, responsibility words) + 0.3 × embedding similarity. `tailor_max_attempts` (2) and `tailor_evidence_items` (12) are settings.
 - The adversarial table in `tests/unit/services/test_grounding.py` must never shrink.
 
+### 6a. Outreach drafts graph (`outreach`, S68)
+`load_inputs → select_evidence (shared with tailoring) → draft → verify ─pass→ save`; on failure it retries up to `tailor_max_attempts`, then `give_up`.
+- Prompt `outreach/draft` (v1, `rewrite` role) returns a cover letter (paragraphs of `SourcedLine`) and a LinkedIn note. Every sentence cites profile ids or `"job"`.
+- `verify` reuses `grounding.check_line` for every sentence, adds length checks (note ≤ 300 characters, letter ≤ 250 words and ≥ 3 sentences), then runs the `tailoring/judge` prompt.
+- There is no untailored fallback for a letter: `give_up` stores `failed` with no text, and the UI says so.
+- Runs only when the user turned on `outreach_drafts_enabled`. We never send anything; the UI only copies to the clipboard (rule 3).
+
 ## 7. Digest graph (`digest`)
 
 Per user per scheduled slot. Checkpointed.

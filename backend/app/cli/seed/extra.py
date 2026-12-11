@@ -33,6 +33,7 @@ DIGEST_USERS = (
     "privacy.ravi@example.com",
     "learn.ravi@example.com",
     "tracker.ravi@example.com",
+    "outreach.ravi@example.com",
 )
 
 

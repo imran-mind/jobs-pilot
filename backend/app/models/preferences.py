@@ -47,6 +47,8 @@ class PreferencesContent(BaseModel):
     frequency: Frequency = "daily"
     tailored_resumes_enabled: bool = True
     tailor_top_k: int = Field(default=3, ge=0, le=20)
+    # S68: cover letter + LinkedIn note drafts on the job page (off by default: extra LLM cost)
+    outreach_drafts_enabled: bool = False
 
 
 class Preferences(MongoModel, PreferencesContent):

@@ -76,6 +76,12 @@ Base path: `/api/v1`. JSON only (except uploads and file downloads). The FastAPI
 | GET | `/matches/{id}/tailored-resume` | `{status: "pending"\|"ready"\|"fallback"\|"failed", run_id, profile_version, content: TailoredResume, changes: [{what, source, source_ids}], grounding: {passed, attempts}, formats: ["pdf","docx"], error}`. `fallback` = no grounded rewrite passed, so this is the original resume reordered only. 404 before the first POST. |
 | GET | `/matches/{id}/tailored-resume/file?format=pdf\|docx` | File download (`Content-Disposition: attachment`). `409 resume_not_ready` while pending or failed. |
 
+### Outreach drafts (S68)
+| Method | Path | Notes |
+|---|---|---|
+| POST | `/matches/{id}/outreach` | Draft a cover letter and a LinkedIn note. `409 outreach_disabled` unless `preferences.outreach_drafts_enabled`; `409 profile_required` without a profile. `202` with `{status: "pending", run_id, …}` when a run starts; `200` when a draft for the current profile is ready or in progress. A failed draft or an older profile version starts a new run. Rate limit `outreach`. |
+| GET | `/matches/{id}/outreach` | `{status: "pending"\|"ready"\|"failed", run_id, profile_version, cover_letter, linkedin_message, message_chars, sources: [SourcedLine], error}`. `failed` has no text: nothing that failed grounding is ever shown. 404 before the first POST. Nothing is ever sent from here; the web app offers Copy only. |
+
 ### Feedback
 | Method | Path | Notes |
 |---|---|---|

@@ -83,6 +83,7 @@ export const preferencesSchema = z.object({
   delivery_time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Pick a time."),
   frequency: z.enum(["daily", "weekdays", "weekly"]),
   tailored_resumes_enabled: z.boolean(),
+  outreach_drafts_enabled: z.boolean(),
   timezone: z.string().min(1),
 });
 
@@ -106,6 +107,7 @@ export function toFormValues(p: Preferences, timezone: string): PreferencesFormV
     delivery_time: p.delivery_time,
     frequency: p.frequency,
     tailored_resumes_enabled: p.tailored_resumes_enabled,
+    outreach_drafts_enabled: p.outreach_drafts_enabled,
     timezone,
   };
 }
@@ -133,6 +135,7 @@ export function toPayload(v: PreferencesFormValues, initial: Preferences): Prefe
     delivery_time: v.delivery_time,
     frequency: v.frequency,
     tailored_resumes_enabled: v.tailored_resumes_enabled,
+    outreach_drafts_enabled: v.outreach_drafts_enabled,
     tailor_top_k: initial.tailor_top_k,
   };
 }
@@ -565,6 +568,32 @@ export function PreferencesForm({
           render={({ field }) => (
             <Switch
               aria-label="Tailored resume for each job"
+              checked={field.value}
+              onCheckedChange={field.onChange}
+            />
+          )}
+        />
+      </section>
+
+      <section
+        aria-labelledby="outreach-heading"
+        className="flex items-start justify-between gap-6 rounded-lg border px-5 py-4"
+      >
+        <div className="space-y-1">
+          <h2 id="outreach-heading" className="text-[17px] font-semibold">
+            Cover letter and LinkedIn note drafts
+          </h2>
+          <p className="text-muted-foreground text-[13px]">
+            Drafts you can copy from a job&apos;s page, built only from your real experience. We
+            never send anything for you.
+          </p>
+        </div>
+        <Controller
+          control={control}
+          name="outreach_drafts_enabled"
+          render={({ field }) => (
+            <Switch
+              aria-label="Cover letter and LinkedIn note drafts"
               checked={field.value}
               onCheckedChange={field.onChange}
             />

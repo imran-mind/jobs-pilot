@@ -109,6 +109,7 @@ Indexes: `profiles.user_id` unique; `profile_versions (user_id, version)` unique
 | frequency | "daily"\|"weekdays"\|"weekly" | weekly = Monday |
 | tailored_resumes_enabled | bool | default true |
 | tailor_top_k | int | default 3 pre-generated, rest on click |
+| outreach_drafts_enabled | bool | default false; turns on cover letter + LinkedIn note drafts (S68) |
 
 Index: `user_id` unique.
 
@@ -176,6 +177,9 @@ Tracker (S67): `status` also takes `interviewing`, `offer`, `rejected` (all "loc
 `{ user_id, match_id, job_id, profile_version, status: "pending"|"ready"|"failed"|"fallback", content: TailoredResume, changes: [{what, source, source_ids}], grounding: {passed: bool, issues: [str], attempts: int}, files: {pdf_gridfs_id, docx_gridfs_id}, model, run_id, error }`.
 `TailoredResume` = `{headline, summary: [SourcedLine], experiences: [{experience_id, title, company, start, end, location, bullets: [SourcedLine]}], skills: [str], education: [{source_id, institution, degree, start, end}], certifications: [{source_id, name, issuer, date}]}`, where `SourcedLine = {text, source_ids: [str] (≥1)}` and every id must exist in the profile version. Titles, companies, dates, education and certifications are copied from the profile by code; contact details are not stored here (added only when rendering). `grounding.issues` keeps the last verifier issues when the status is `fallback`. Files live in the encrypted GridFS bucket `resumes`; a re-generation deletes the old files. Index: `(user_id, match_id)` unique (makes on-demand generation idempotent).
 
+### `outreach_drafts` (S68)
+`{ user_id, match_id, job_id, profile_version, status: "pending"|"ready"|"failed", content: {cover_letter: [{sentences: [SourcedLine]}], linkedin_message: [SourcedLine]}, cover_letter: str, linkedin_message: str (≤300 chars), attempts, run_id, error }`. Source ids are profile item ids or `"job"` (a fact about the posting). `cover_letter` is rendered with the greeting and the user's name; a `failed` draft keeps no text. Index: `(user_id, match_id)` unique. User data (export + delete).
+
 ### `feedback`
 `{ user_id, match_id, job_id, kind: "good_fit"|"not_for_me"|"applied", reason?: "too_junior"|"too_senior"|"wrong_stack"|"wrong_location"|"company"|"salary"|"other", note?: str, channel: "email"|"web", created_at }`. One row per `(user_id, match_id, kind)` (unique index): a repeated click or reused email link updates the row instead of adding one; "applied" also sets the match's status. Indexes: `(user_id, match_id)`, `(user_id, match_id, kind)` unique.
 
@@ -199,4 +203,4 @@ Fixed-window counters. `{ _id: "<rule>:<key>:<window_start>", count, user_id?, e
 
 ## Data deletion
 
-`DELETE /api/v1/me` removes, for that `user_id`: `users`, `sessions`, `documents` + GridFS files, `profiles`, `profile_versions`, `preferences`, `matches`, `tailored_resumes` + files (GridFS bucket `resumes`), `feedback`, `digests`, `agent_runs` + their checkpoints, `llm_usage` (or anonymise `user_id` to null), and `jobs` with `submitted_by = user_id`. It also removes GridFS chunks for the deleted files, LangGraph `checkpoints`/`checkpoint_writes` for the user's runs (`thread_id`), and `login_codes`/`login_requests` for the user's email. Both export and delete read the registry in `app/db/user_data.py`; a new user-owned collection must be added there. `tests/integration/digest/test_account_data.py` scans every collection after a delete and fails if anything still mentions the user, and a static test fails if a repository model or index with `user_id` is not registered.
+`DELETE /api/v1/me` removes, for that `user_id`: `users`, `sessions`, `documents` + GridFS files, `profiles`, `profile_versions`, `preferences`, `matches`, `tailored_resumes` + files (GridFS bucket `resumes`), `outreach_drafts`, `feedback`, `digests`, `agent_runs` + their checkpoints, `llm_usage` (or anonymise `user_id` to null), and `jobs` with `submitted_by = user_id`. It also removes GridFS chunks for the deleted files, LangGraph `checkpoints`/`checkpoint_writes` for the user's runs (`thread_id`), and `login_codes`/`login_requests` for the user's email. Both export and delete read the registry in `app/db/user_data.py`; a new user-owned collection must be added there. `tests/integration/digest/test_account_data.py` scans every collection after a delete and fails if anything still mentions the user, and a static test fails if a repository model or index with `user_id` is not registered.

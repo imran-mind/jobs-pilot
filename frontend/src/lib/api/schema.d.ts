@@ -467,6 +467,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/matches/{match_id}/outreach": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Outreach
+         * @description `pending` / `ready` / `failed`. A failed draft has no text: it never passed grounding.
+         */
+        get: operations["outreach_get_outreach"];
+        put?: never;
+        /**
+         * Request Outreach
+         * @description Draft a cover letter and a LinkedIn note. 202 with `run_id` when a run starts; 200 when
+         *     a draft for the current profile is ready or in progress. 409 `outreach_disabled` when the
+         *     preference is off.
+         */
+        post: operations["outreach_request_outreach"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/matches/{match_id}/status": {
         parameters: {
             query?: never;
@@ -1555,6 +1581,31 @@ export interface components {
              */
             email: string;
         };
+        /** OutreachOut */
+        OutreachOut: {
+            /** Cover Letter */
+            cover_letter?: string | null;
+            /** Error */
+            error?: string | null;
+            /** Linkedin Message */
+            linkedin_message?: string | null;
+            /** Message Chars */
+            message_chars?: number | null;
+            /** Profile Version */
+            profile_version: number;
+            /** Run Id */
+            run_id?: string | null;
+            /**
+             * Sources
+             * @default []
+             */
+            sources: components["schemas"]["SourcedLine"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "ready" | "failed";
+        };
         /** ParseSummary */
         ParseSummary: {
             /**
@@ -1607,6 +1658,11 @@ export interface components {
             max_jobs_per_digest: 5 | 10 | 20;
             /** Notice Period Days */
             notice_period_days?: number | null;
+            /**
+             * Outreach Drafts Enabled
+             * @default false
+             */
+            outreach_drafts_enabled: boolean;
             salary_floor?: components["schemas"]["SalaryFloor"] | null;
             /**
              * Tailor Top K
@@ -1659,6 +1715,11 @@ export interface components {
             max_jobs_per_digest: 5 | 10 | 20;
             /** Notice Period Days */
             notice_period_days?: number | null;
+            /**
+             * Outreach Drafts Enabled
+             * @default false
+             */
+            outreach_drafts_enabled: boolean;
             salary_floor?: components["schemas"]["SalaryFloor"] | null;
             /**
              * Saved
@@ -2926,6 +2987,77 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    outreach_get_outreach: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutreachOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    outreach_request_outreach: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Already ready or in progress */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutreachOut"];
+                };
+            };
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutreachOut"];
+                };
             };
             /** @description Validation Error */
             422: {

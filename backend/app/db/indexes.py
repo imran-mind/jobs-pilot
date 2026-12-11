@@ -72,6 +72,11 @@ INDEXES: list[IndexSpec] = [
         [("user_id", A), ("match_id", A)],
         {"unique": True, "name": "user_match"},
     ),
+    IndexSpec(
+        "outreach_drafts",
+        [("user_id", A), ("match_id", A)],
+        {"unique": True, "name": "user_match"},
+    ),
     IndexSpec("feedback", [("user_id", A), ("match_id", A)], {"name": "user_match"}),
     IndexSpec("scoring_profiles", [("user_id", A)], {"name": "user_unique", "unique": True}),
     IndexSpec(

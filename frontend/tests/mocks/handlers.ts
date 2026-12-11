@@ -1,5 +1,7 @@
 import { http, HttpResponse } from "msw";
 
+import { preferences } from "./fixtures";
+
 /** Happy-path handlers for the "Ravi Menon" persona. Tests override per case. */
 export const handlers = [
   http.get("*/api/v1/suggestions", () => HttpResponse.json([])),
@@ -13,6 +15,10 @@ export const handlers = [
       deltas: { skills: 0, seniority: 0, domain: 0, semantic: 0 },
       explanations: [],
     }),
+  ),
+  http.get("*/api/v1/preferences", () => HttpResponse.json(preferences)),
+  http.get("*/api/v1/matches/:id/outreach", () =>
+    HttpResponse.json({ error: { code: "not_found", message: "Not found" } }, { status: 404 }),
   ),
   http.get("*/api/v1/health", () =>
     HttpResponse.json({ status: "ok", db: "ok", version: "0.1.0" }),

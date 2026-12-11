@@ -18,6 +18,7 @@ GRAPHS: dict[str, str] = {
     "job_ingestion": "app.agents.job_ingestion.graph",
     "matching": "app.agents.matching.graph",
     "tailoring": "app.agents.tailoring.graph",
+    "outreach": "app.agents.outreach.graph",
     "digest": "app.agents.digest.graph",
     "score_job": "app.agents.score_job.graph",
 }

@@ -116,6 +116,7 @@ export const preferences: Preferences = {
   frequency: "daily",
   tailored_resumes_enabled: true,
   tailor_top_k: 3,
+  outreach_drafts_enabled: false,
 };
 
 export function run(status: AgentRun["status"], extra: Partial<AgentRun> = {}): AgentRun {
