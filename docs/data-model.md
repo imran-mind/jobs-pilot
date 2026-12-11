@@ -170,6 +170,8 @@ Re-scoring a job updates its match only while `status` is "new"; once sent, save
 
 Indexes: `(user_id, job_id)` unique; `(user_id, status, score desc)`; `(user_id, created_at desc)`.
 
+Tracker (S67): `status` also takes `interviewing`, `offer`, `rejected` (all "locked": never re-matched). `applied_at` is set the first time a match reaches `applied` (board, app or email link) and drives the 7-day follow-up nudge; `nudge_dismissed_at` hides it.
+
 ### `tailored_resumes`
 `{ user_id, match_id, job_id, profile_version, status: "pending"|"ready"|"failed"|"fallback", content: TailoredResume, changes: [{what, source, source_ids}], grounding: {passed: bool, issues: [str], attempts: int}, files: {pdf_gridfs_id, docx_gridfs_id}, model, run_id, error }`.
 `TailoredResume` = `{headline, summary: [SourcedLine], experiences: [{experience_id, title, company, start, end, location, bullets: [SourcedLine]}], skills: [str], education: [{source_id, institution, degree, start, end}], certifications: [{source_id, name, issuer, date}]}`, where `SourcedLine = {text, source_ids: [str] (≥1)}` and every id must exist in the profile version. Titles, companies, dates, education and certifications are copied from the profile by code; contact details are not stored here (added only when rendering). `grounding.issues` keeps the last verifier issues when the status is `fallback`. Files live in the encrypted GridFS bucket `resumes`; a re-generation deletes the old files. Index: `(user_id, match_id)` unique (makes on-demand generation idempotent).

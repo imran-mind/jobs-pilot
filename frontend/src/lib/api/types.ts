@@ -32,3 +32,6 @@ export type Usage = Schemas["UsageOut"];
 export type UsageGraph = Schemas["UsageGraphRow"];
 export type Learning = Schemas["LearningOut"];
 export type Suggestion = Schemas["SuggestionOut"];
+export type Tracker = Schemas["TrackerOut"];
+export type TrackerColumn = Schemas["TrackerColumnOut"];
+export type TrackerCard = Schemas["TrackerCardOut"];

@@ -409,6 +409,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/matches/tracker": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Tracker
+         * @description Application tracker board (S67): Recommended → Saved → Applied → Interviewing →
+         *     Offer / Rejected, with follow-up nudges 7 days after applying.
+         */
+        get: operations["matches_get_tracker"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/matches/{match_id}": {
         parameters: {
             query?: never;
@@ -420,6 +441,26 @@ export interface paths {
         get: operations["matches_get_match"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/matches/{match_id}/nudge/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Dismiss Nudge
+         * @description Done following up (or not going to): hide the nudge for this application.
+         */
+        post: operations["matches_dismiss_nudge"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1268,7 +1309,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "new" | "sent" | "saved" | "applied" | "dismissed";
+            status: "new" | "sent" | "saved" | "applied" | "interviewing" | "offer" | "rejected" | "dismissed";
             /**
              * Why Fits
              * @default []
@@ -1325,7 +1366,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "new" | "sent" | "saved" | "applied" | "dismissed";
+            status: "new" | "sent" | "saved" | "applied" | "interviewing" | "offer" | "rejected" | "dismissed";
             tailored_resume?: components["schemas"]["TailoredSummaryOut"] | null;
             /**
              * Why Fits
@@ -1448,7 +1489,7 @@ export interface components {
              * @description 'new' undoes a status (back to 'sent' if the match was in a digest)
              * @enum {string}
              */
-            status: "saved" | "applied" | "dismissed" | "new";
+            status: "saved" | "applied" | "interviewing" | "offer" | "rejected" | "dismissed" | "new";
         };
         /** MeOut */
         MeOut: {
@@ -1971,6 +2012,61 @@ export interface components {
             est_jobs_per_day: number;
             /** Threshold */
             threshold: number;
+        };
+        /** TrackerCardOut */
+        TrackerCardOut: {
+            /** Applied At */
+            applied_at?: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /**
+             * Gaps
+             * @default []
+             */
+            gaps: string[];
+            /**
+             * Has Tailored Resume
+             * @default false
+             */
+            has_tailored_resume: boolean;
+            /** Id */
+            id: string;
+            job: components["schemas"]["MatchJobOut"];
+            /**
+             * Nudge
+             * @description Follow-up nudge text when one is due
+             */
+            nudge?: string | null;
+            /** Score */
+            score: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "sent" | "saved" | "applied" | "interviewing" | "offer" | "rejected" | "dismissed";
+            /**
+             * Why Fits
+             * @default []
+             */
+            why_fits: string[];
+        };
+        /** TrackerColumnOut */
+        TrackerColumnOut: {
+            /** Id */
+            id: string;
+            /** Items */
+            items: components["schemas"]["TrackerCardOut"][];
+            /** Label */
+            label: string;
+            /** Move To */
+            move_to: string;
+        };
+        /** TrackerOut */
+        TrackerOut: {
+            /** Columns */
+            columns: components["schemas"]["TrackerColumnOut"][];
+            /** Nudges */
+            nudges: number;
         };
         /** UsageGraphRow */
         UsageGraphRow: {
@@ -2700,7 +2796,7 @@ export interface operations {
                 /** @description local date */
                 date?: string | null;
                 /** @description Repeat to match any of several statuses */
-                status?: ("new" | "sent" | "saved" | "applied" | "dismissed")[] | null;
+                status?: ("new" | "sent" | "saved" | "applied" | "interviewing" | "offer" | "rejected" | "dismissed")[] | null;
                 min_score?: number | null;
                 cursor?: string | null;
                 limit?: number;
@@ -2762,6 +2858,26 @@ export interface operations {
             };
         };
     };
+    matches_get_tracker: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackerOut"];
+                };
+            };
+        };
+    };
     matches_get_match: {
         parameters: {
             query?: never;
@@ -2781,6 +2897,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MatchDetailOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    matches_dismiss_nudge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
