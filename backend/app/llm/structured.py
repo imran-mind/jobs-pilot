@@ -45,8 +45,9 @@ async def call_structured[S: BaseModel](
             "prompt_id": prompt.prompt_id,
             "prompt_version": prompt.version,
         },
-        "callbacks": callbacks or [],
     }
+    if callbacks:
+        config["callbacks"] = callbacks
     messages = to_messages(prompt)
     for attempt in (1, 2):
         try:

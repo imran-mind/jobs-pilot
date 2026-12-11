@@ -81,6 +81,8 @@ class Settings(BaseSettings):
     otp_ttl_minutes: int = 10
     otp_max_attempts: int = 5
     otp_resend_cooldown_seconds: int = 60
+    otp_max_requests_per_email_hour: int = 6
+    otp_max_requests_per_ip_hour: int = 30
     session_ttl_days: int = 30
     session_cookie_name: str = "jp_session"
     signed_link_ttl_days: int = 14

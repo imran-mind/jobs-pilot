@@ -10,8 +10,10 @@ import pytest
 from pymongo import AsyncMongoClient
 
 from app.config import Settings
+from app.core.clock import FixedClock
 from app.db.client import Db, create_client, database
 from app.db.indexes import apply_indexes
+from app.email.base import FakeEmailSender
 from app.main import create_app
 from tests.conftest import make_settings
 
@@ -92,8 +94,15 @@ async def db(mongo_client: AsyncMongoClient[dict[str, object]], test_settings: S
 
 
 @pytest.fixture
-async def app_client(test_settings: Settings, db: Db) -> AsyncIterator[httpx.AsyncClient]:
-    app = create_app(test_settings)
+def fake_email() -> FakeEmailSender:
+    return FakeEmailSender()
+
+
+@pytest.fixture
+async def app_client(
+    test_settings: Settings, db: Db, clock: FixedClock, fake_email: FakeEmailSender
+) -> AsyncIterator[httpx.AsyncClient]:
+    app = create_app(test_settings, clock=clock, email=fake_email)
     async with app.router.lifespan_context(app):
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(
@@ -113,3 +122,34 @@ async def wait_for_search_index(db: Db, collection: str, name: str, max_wait: fl
             if indexes and indexes[0].get("queryable"):
                 return
             await asyncio.sleep(1)
+
+
+RAVI = "ravi.menon@example.com"
+OTHER = "other.user@example.com"
+
+
+async def login(client: httpx.AsyncClient, email: str = RAVI) -> str:
+    """Signs in via the test-only endpoint and returns the user id."""
+    r = await client.post("/api/v1/test/login", json={"email": email})
+    assert r.status_code == 200, r.text
+    me = await client.get("/api/v1/me")
+    user_id: str = me.json()["id"]
+    return user_id
+
+
+@pytest.fixture
+async def ravi(app_client: httpx.AsyncClient) -> str:
+    return await login(app_client)
+
+
+@pytest.fixture
+async def other_client(app_client: httpx.AsyncClient) -> AsyncIterator[httpx.AsyncClient]:
+    """A second signed-in user sharing the same app instance."""
+    app = app_client.app  # type: ignore[attr-defined]
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app),
+        base_url="http://testserver",
+        headers={"Origin": app.state.settings.app_base_url},
+    ) as client:
+        await login(client, OTHER)
+        yield client

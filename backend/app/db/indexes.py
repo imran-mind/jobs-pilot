@@ -33,6 +33,9 @@ INDEXES: list[IndexSpec] = [
     IndexSpec("sessions", [("expires_at", A)], {"expireAfterSeconds": 0, "name": "ttl"}),
     IndexSpec("login_codes", [("email", A)], {"name": "email"}),
     IndexSpec("login_codes", [("expires_at", A)], {"expireAfterSeconds": 0, "name": "ttl"}),
+    IndexSpec("login_requests", [("email", A), ("created_at", A)], {"name": "email_created"}),
+    IndexSpec("login_requests", [("ip", A), ("created_at", A)], {"name": "ip_created"}),
+    IndexSpec("login_requests", [("created_at", A)], {"expireAfterSeconds": 86400, "name": "ttl"}),
     IndexSpec("documents", [("user_id", A), ("kind", A)], {"name": "user_kind"}),
     IndexSpec("profiles", [("user_id", A)], {"unique": True, "name": "user_unique"}),
     IndexSpec(
