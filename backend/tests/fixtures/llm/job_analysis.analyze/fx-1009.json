@@ -1,0 +1,19 @@
+{
+  "_match": "Northwind Pay engineering leadership.",
+  "seniority": "manager",
+  "min_years": 10,
+  "must_have_skills": [
+    "People Management",
+    "Java"
+  ],
+  "nice_to_have_skills": [],
+  "domain": [
+    "payments"
+  ],
+  "responsibilities": [
+    "Lead two backend teams"
+  ],
+  "work_mode": "onsite",
+  "visa_sponsorship": null,
+  "salary": null
+}

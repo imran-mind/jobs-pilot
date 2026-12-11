@@ -18,3 +18,10 @@ class PreferencesRepository(BaseRepository[Preferences]):
 
     async def delete_for_user(self, user_id: ObjectId) -> None:
         await self.coll.delete_many({"user_id": user_id})
+
+    async def for_users(self, user_ids: list[ObjectId]) -> list[Preferences]:
+        """Worker-only: preferences of several users (e.g. to plan job source queries)."""
+        if not user_ids:
+            return []
+        docs = await self.coll.find({"user_id": {"$in": user_ids}}).to_list()
+        return [Preferences.model_validate(d) for d in docs]

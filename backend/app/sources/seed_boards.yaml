@@ -1,0 +1,78 @@
+# ATS boards polled by job ingestion (S30). Public endpoints only, no keys.
+# Tokens follow each company's public board URL. They change: run
+# `uv run python -m app.cli boards check` (needs network to the ATS hosts); broken boards
+# get `last_error` and are skipped without failing the run.
+boards:
+  - {provider: greenhouse, token: stripe, company: "Stripe", regions: [US, EU, IN]}
+  - {provider: greenhouse, token: airbnb, company: "Airbnb", regions: [US, EU, IN]}
+  - {provider: greenhouse, token: databricks, company: "Databricks", regions: [US, EU, IN]}
+  - {provider: greenhouse, token: gitlab, company: "GitLab", regions: [remote]}
+  - {provider: greenhouse, token: figma, company: "Figma", regions: [US, EU]}
+  - {provider: greenhouse, token: cloudflare, company: "Cloudflare", regions: [US, EU, IN]}
+  - {provider: greenhouse, token: datadog, company: "Datadog", regions: [US, EU]}
+  - {provider: greenhouse, token: robinhood, company: "Robinhood", regions: [US]}
+  - {provider: greenhouse, token: coinbase, company: "Coinbase", regions: [remote]}
+  - {provider: greenhouse, token: dropbox, company: "Dropbox", regions: [US, EU]}
+  - {provider: greenhouse, token: discord, company: "Discord", regions: [US]}
+  - {provider: greenhouse, token: reddit, company: "Reddit", regions: [US, EU]}
+  - {provider: greenhouse, token: pinterest, company: "Pinterest", regions: [US, EU]}
+  - {provider: greenhouse, token: asana, company: "Asana", regions: [US, EU]}
+  - {provider: greenhouse, token: elastic, company: "Elastic", regions: [remote]}
+  - {provider: greenhouse, token: mongodb, company: "MongoDB", regions: [US, EU, IN]}
+  - {provider: greenhouse, token: twilio, company: "Twilio", regions: [remote, IN]}
+  - {provider: greenhouse, token: okta, company: "Okta", regions: [US, EU, IN]}
+  - {provider: greenhouse, token: instacart, company: "Instacart", regions: [US]}
+  - {provider: greenhouse, token: lyft, company: "Lyft", regions: [US]}
+  - {provider: greenhouse, token: brex, company: "Brex", regions: [US]}
+  - {provider: greenhouse, token: gusto, company: "Gusto", regions: [US]}
+  - {provider: greenhouse, token: airtable, company: "Airtable", regions: [US]}
+  - {provider: greenhouse, token: postman, company: "Postman", regions: [IN, US]}
+  - {provider: greenhouse, token: browserstack, company: "BrowserStack", regions: [IN, EU]}
+  - {provider: greenhouse, token: vercel, company: "Vercel", regions: [remote]}
+  - {provider: greenhouse, token: grafanalabs, company: "Grafana Labs", regions: [remote]}
+  - {provider: greenhouse, token: hashicorp, company: "HashiCorp", regions: [remote]}
+  - {provider: greenhouse, token: samsara, company: "Samsara", regions: [US, EU]}
+  - {provider: greenhouse, token: affirm, company: "Affirm", regions: [US]}
+  - {provider: greenhouse, token: chime, company: "Chime", regions: [US]}
+  - {provider: greenhouse, token: doordash, company: "DoorDash", regions: [US]}
+  - {provider: greenhouse, token: toast, company: "Toast", regions: [US, IN]}
+  - {provider: greenhouse, token: checkr, company: "Checkr", regions: [US]}
+  - {provider: greenhouse, token: contentful, company: "Contentful", regions: [EU]}
+  - {provider: greenhouse, token: n26, company: "N26", regions: [EU]}
+  - {provider: greenhouse, token: gorgias, company: "Gorgias", regions: [EU, remote]}
+  - {provider: greenhouse, token: hellofresh, company: "HelloFresh", regions: [EU]}
+  - {provider: greenhouse, token: phonepe, company: "PhonePe", regions: [IN]}
+  - {provider: greenhouse, token: groww, company: "Groww", regions: [IN]}
+  - {provider: greenhouse, token: intercom, company: "Intercom", regions: [EU]}
+  - {provider: lever, token: plaid, company: "Plaid", regions: [US]}
+  - {provider: lever, token: palantir, company: "Palantir", regions: [US, EU]}
+  - {provider: lever, token: spotify, company: "Spotify", regions: [EU, US]}
+  - {provider: lever, token: cred, company: "CRED", regions: [IN]}
+  - {provider: lever, token: zeta, company: "Zeta", regions: [IN]}
+  - {provider: lever, token: atlan, company: "Atlan", regions: [IN, remote]}
+  - {provider: lever, token: highlevel, company: "HighLevel", regions: [remote, IN]}
+  - {provider: lever, token: whatfix, company: "Whatfix", regions: [IN]}
+  - {provider: lever, token: mindtickle, company: "Mindtickle", regions: [IN]}
+  - {provider: lever, token: upstox, company: "Upstox", regions: [IN]}
+  - {provider: lever, token: jupiter, company: "Jupiter", regions: [IN]}
+  - {provider: lever, token: netlify, company: "Netlify", regions: [remote]}
+  - {provider: lever, token: canonical, company: "Canonical", regions: [remote]}
+  - {provider: lever, token: outreach, company: "Outreach", regions: [US]}
+  - {provider: lever, token: kong, company: "Kong", regions: [US, remote]}
+  - {provider: ashby, token: ramp, company: "Ramp", regions: [US]}
+  - {provider: ashby, token: linear, company: "Linear", regions: [remote]}
+  - {provider: ashby, token: openai, company: "OpenAI", regions: [US]}
+  - {provider: ashby, token: notion, company: "Notion", regions: [US, EU]}
+  - {provider: ashby, token: supabase, company: "Supabase", regions: [remote]}
+  - {provider: ashby, token: posthog, company: "PostHog", regions: [remote]}
+  - {provider: ashby, token: replit, company: "Replit", regions: [US]}
+  - {provider: ashby, token: deel, company: "Deel", regions: [remote]}
+  - {provider: ashby, token: vanta, company: "Vanta", regions: [US]}
+  - {provider: ashby, token: cursor, company: "Cursor", regions: [US]}
+  - {provider: ashby, token: sentry, company: "Sentry", regions: [US, EU]}
+  - {provider: ashby, token: modal, company: "Modal", regions: [US]}
+  - {provider: ashby, token: clickhouse, company: "ClickHouse", regions: [remote]}
+  - {provider: ashby, token: hightouch, company: "Hightouch", regions: [US]}
+  - {provider: ashby, token: mercury, company: "Mercury", regions: [US]}
+  - {provider: ashby, token: zepto, company: "Zepto", regions: [IN]}
+  - {provider: ashby, token: dub, company: "Dub", regions: [remote]}

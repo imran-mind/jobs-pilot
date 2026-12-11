@@ -1,0 +1,43 @@
+{
+  "jobs": [
+    {
+      "id": 7001,
+      "title": "Senior Backend Engineer, Payments",
+      "absolute_url": "https://boards.greenhouse.io/northwindpay/jobs/7001",
+      "location": {
+        "name": "Bengaluru, Karnataka, India"
+      },
+      "updated_at": "2026-12-10T09:00:00-05:00",
+      "first_published": "2026-12-09T09:00:00-05:00",
+      "company_name": "Northwind Pay",
+      "content": "&lt;p&gt;Build the ledger.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Java&lt;/li&gt;&lt;li&gt;Kafka&lt;/li&gt;&lt;/ul&gt;",
+      "departments": [
+        {
+          "id": 1,
+          "name": "Engineering"
+        }
+      ],
+      "offices": [
+        {
+          "id": 1,
+          "name": "Bengaluru"
+        }
+      ]
+    },
+    {
+      "id": 7002,
+      "title": "Platform Engineer (Hybrid)",
+      "absolute_url": "https://boards.greenhouse.io/northwindpay/jobs/7002",
+      "location": {
+        "name": "Remote - India; Bengaluru, India"
+      },
+      "updated_at": "2026-12-08T09:00:00Z",
+      "company_name": "Northwind Pay",
+      "content": "&lt;p&gt;Kubernetes and Go.&lt;/p&gt;",
+      "departments": []
+    }
+  ],
+  "meta": {
+    "total": 2
+  }
+}

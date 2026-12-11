@@ -65,6 +65,9 @@ class Settings(BaseSettings):
     job_close_after_days: int = 7
     job_stale_after_days: int = 30
     analysis_concurrency: int = 5
+    adzuna_daily_budget: int = 200
+    worker_lock_ttl_seconds: int = 1800
+    ingest_on_start: bool = False
 
     # Email
     email_provider: Literal["mailpit", "resend", "fake"] = "mailpit"

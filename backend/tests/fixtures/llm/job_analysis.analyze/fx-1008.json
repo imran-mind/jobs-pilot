@@ -1,0 +1,22 @@
+{
+  "_match": "Kestrel Cloud storage team.",
+  "seniority": "senior",
+  "min_years": 6,
+  "must_have_skills": [
+    "Go",
+    "Java",
+    "Distributed Systems"
+  ],
+  "nice_to_have_skills": [
+    "Kubernetes"
+  ],
+  "domain": [
+    "cloud infrastructure"
+  ],
+  "responsibilities": [
+    "Build object storage services"
+  ],
+  "work_mode": "onsite",
+  "visa_sponsorship": true,
+  "salary": null
+}

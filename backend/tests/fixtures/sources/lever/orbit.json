@@ -1,0 +1,35 @@
+[
+  {
+    "id": "a1b2c3",
+    "text": "Senior Software Engineer - Backend",
+    "hostedUrl": "https://jobs.lever.co/orbit/a1b2c3",
+    "applyUrl": "https://jobs.lever.co/orbit/a1b2c3/apply",
+    "categories": {
+      "commitment": "Full-time",
+      "location": "Bangalore",
+      "team": "Engineering",
+      "allLocations": [
+        "Bangalore",
+        "Hyderabad"
+      ]
+    },
+    "workplaceType": "hybrid",
+    "createdAt": 1765353600000,
+    "description": "<div>Route 2M parcels a day.</div>",
+    "descriptionPlain": "Route 2M parcels a day.",
+    "lists": [
+      {
+        "text": "Requirements",
+        "content": "<li>Java</li><li>Kafka</li>"
+      }
+    ],
+    "additional": "<div>We offer ESOPs.</div>",
+    "salaryRange": {
+      "currency": "INR",
+      "interval": "per-year-salary",
+      "min": 3000000,
+      "max": 4500000
+    },
+    "country": "IN"
+  }
+]

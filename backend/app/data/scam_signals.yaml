@@ -1,0 +1,25 @@
+# Heuristic signals for obvious scam postings (S32). Lowercase substrings or regexes.
+payment_requests:
+  - registration fee
+  - registration charges
+  - security deposit
+  - pay a fee
+  - pay a small fee
+  - training fee
+  - processing fee
+  - refundable deposit
+  - buy a starter kit
+personal_contact:
+  - whatsapp
+  - telegram
+  - "@gmail.com"
+  - "@yahoo.com"
+  - "@hotmail.com"
+  - "@outlook.com"
+too_good:
+  - earn per week
+  - earn ₹
+  - earn $
+  - no experience needed, high pay
+  - guaranteed income
+  - work from home data entry

@@ -1,0 +1,20 @@
+{
+  "_match": "Granite Systems platform.",
+  "seniority": "senior",
+  "min_years": 6,
+  "must_have_skills": [
+    "Kubernetes",
+    "Go",
+    "AWS"
+  ],
+  "nice_to_have_skills": [],
+  "domain": [
+    "infrastructure"
+  ],
+  "responsibilities": [
+    "Run the platform"
+  ],
+  "work_mode": "hybrid",
+  "visa_sponsorship": null,
+  "salary": null
+}
