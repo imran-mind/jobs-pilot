@@ -15,11 +15,13 @@ locals {
 
   backend_env = merge(
     {
-      ENV            = var.env
-      APP_BASE_URL   = local.run_url.web
+      # The app only knows development/test/production; staging runs as production
+      # (real secrets, Secure cookies, FAKE_LLM refused) against its own DB and keys.
+      ENV            = "production"
+      APP_BASE_URL   = local.run_url.web # https: turns on Secure cookie + HSTS
       EMAIL_PROVIDER = "resend"
-      FAKE_LLM       = "0"
-      LOG_FORMAT     = "json"
+      EMAIL_FROM     = var.email_from
+      FAKE_LLM       = "false"
     },
     var.backend_env,
   )

@@ -4,7 +4,7 @@ Status: v1 (11 Dec 2026). Owner: Imran. Host chosen for `docs/architecture.md` �
 
 JobsPilot runs in its **own GCP project** (nothing shared with other work), region `asia-south1` (Mumbai), with two environments in that project: **staging** (every push to `main`) and **prod** (a published GitHub release).
 
-S64 (#75) owns the Dockerfiles, `docker-compose.prod.yml`, Atlas `db-init` details and worker graceful shutdown. This page covers the GCP side, and the image contract those Dockerfiles must meet.
+The Dockerfiles, `docker-compose.prod.yml`, Atlas, secrets and backups are in `docs/hosting.md` (S64, #75). This page covers the GCP side and the image contract those Dockerfiles meet.
 
 ## What runs where
 
@@ -27,11 +27,12 @@ Identities, least privilege:
 - `jobspilot-web[-staging]`: logs/metrics only. No secrets.
 - `gh-deployer`: `run.developer`, `artifactregistry.writer`, and may act as the two runtime SAs. Cannot read secrets or change IAM.
 
-## Image contract (for S64)
+## Image contract
 
 - **backend image**: entrypoint takes a first argument: `api` (FastAPI on `$PORT`, health at `/api/v1/health`), `worker` (APScheduler loop **and** a tiny HTTP server on `$PORT` answering `GET /healthz`, because Cloud Run probes it), `cli …` (passes the rest to `python -m app.cli`). Non-root. Handle `SIGTERM`: Cloud Run gives 10 s before killing.
 - **frontend image**: Next.js `output: "standalone"`, listens on `$PORT`. Build arg `API_ORIGIN` is the API URL used in the `/api/:path*` rewrite (rewrites are fixed at build time, so the frontend image is built per environment). Same value is also set as a runtime env var.
-- Both read config only from env vars (`docs/architecture.md` §6). Non-secret backend vars come from `infra/gcp/terraform/envs/<env>.tfvars` (`backend_env`); `APP_BASE_URL`, `ENV`, `EMAIL_PROVIDER=resend`, `FAKE_LLM=0`, `LOG_FORMAT=json` are set by Terraform.
+- Both read config only from env vars (`docs/architecture.md` §6). Non-secret backend vars come from `infra/gcp/terraform/envs/<env>.tfvars` (`backend_env`). Terraform sets `ENV=production` (staging too: the app only knows development/test/production, and production refuses dev secrets and `FAKE_LLM`), `APP_BASE_URL` (the https web URL, which turns on the Secure cookie and HSTS), `EMAIL_PROVIDER=resend`, `EMAIL_FROM` (from `email_from`) and `FAKE_LLM=false`. Logs are JSON outside development by default. `PORT` is set by Cloud Run and the worker's health server reads it.
+- `TRUSTED_PROXY_HOPS` stays 0 (unset) until a real `X-Forwarded-For` has been inspected on Cloud Run (requests reach the API through the web service's rewrite as well as Google's front end); then set it in `backend_env` so per-IP rate limits see the client IP.
 
 ## One-time setup
 
@@ -52,6 +53,7 @@ This creates the project, links billing, enables the bootstrap APIs, creates `gs
 ```bash
 cd infra/gcp/terraform
 export TF_VAR_project_id=$PROJECT_ID
+export TF_VAR_email_from='JobPilot <digest@your-domain>'   # Resend-verified domain
 
 # prod first: it creates the shared registry, WIF pool and deployer SA
 terraform init -reconfigure -backend-config=envs/prod.backend.hcl
@@ -66,14 +68,14 @@ Commit `infra/gcp/terraform/.terraform.lock.hcl` after the first `init`.
 ### 3. MongoDB Atlas
 
 1. Create a project `jobspilot` and a cluster on **Google Cloud, Mumbai (asia-south1)**. M0 (free) is fine for Phase 0/1; move to M10 for backups.
-2. Create a database user per environment (`jobspilot-prod`, `jobspilot-staging`) with `readWrite` on its own database only (`jobspilot`, `jobspilot_staging`).
+2. Create a database user per environment (`jobspilot-prod`, `jobspilot-staging`) with `readWrite` on its own database only (`jobpilot`, `jobpilot_staging`).
 3. Network access: Cloud Run has no fixed egress IP, so allow `0.0.0.0/0` and rely on TLS + strong generated passwords. Follow-up when it matters: Direct VPC egress + Cloud NAT with a static IP, then allowlist only that IP.
 4. The vector search index is created by `db-init` on deploy.
 5. Backups: M10+ continuous backups; on M0, a weekly `mongodump` (S64 adds the command).
 
 ### 4. Resend
 
-Add and verify your sending domain (SPF, DKIM, DMARC records in your DNS). Create an API key with "sending access" only. `EMAIL_FROM` goes in `backend_env`, e.g. `"JobsPilot <digest@yourdomain>"`.
+Add and verify your sending domain (SPF, DKIM, DMARC records in your DNS). Create an API key with "sending access" only. Its address is `TF_VAR_email_from` (step 2).
 
 ### 5. Add secret values
 
@@ -131,6 +133,7 @@ Until `GCP_PROJECT_ID` is set, and until both Dockerfiles exist, the workflow sk
 - **Prod**: publish a GitHub release (or run the workflow by hand with `prod`), approve the `prod` environment.
 - **Rollback**: `gcloud run services update-traffic jobspilot-api --to-revisions=<previous-revision>=100 --region asia-south1` (same for web/worker), or re-run the workflow on an older release.
 - **Run a job by hand** (e.g. staging without a worker): `gcloud run jobs execute jobspilot-db-init-staging --region asia-south1 --args=cli,run-digest,…`.
+- **Post-deploy check**: `gcloud run jobs execute jobspilot-db-init-staging --region asia-south1 --args=cli,doctor --wait`, then read its logs.
 - **Logs**: `gcloud run services logs read jobspilot-api --region asia-south1`, or Logs Explorer filtered by `resource.labels.service_name`.
 
 ## Cost (rough, check the GCP pricing page)

@@ -37,8 +37,13 @@ variable "deploy_services" {
   default     = false
 }
 
+variable "email_from" {
+  description = "Sender for OTP and digest emails, on your Resend-verified domain, e.g. \"JobPilot <digest@example.com>\". Pass with -var or TF_VAR_email_from."
+  type        = string
+}
+
 variable "backend_env" {
-  description = "Non-secret backend environment variables (MONGODB_DB, EMAIL_FROM, model IDs, ...). APP_BASE_URL is set automatically to the web service URL."
+  description = "Non-secret backend environment variables (MONGODB_DB, model IDs, TRUSTED_PROXY_HOPS, ...). ENV, APP_BASE_URL, EMAIL_PROVIDER, EMAIL_FROM and FAKE_LLM are set by Terraform."
   type        = map(string)
   default     = {}
 }
