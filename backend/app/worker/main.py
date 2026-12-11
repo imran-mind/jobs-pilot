@@ -20,6 +20,7 @@ from app.agents.runner import AgentRunner
 from app.config import Settings, get_settings
 from app.core.clock import SystemClock
 from app.core.logging import configure_logging
+from app.core.tracing import observability_callbacks
 from app.db.client import create_client, database
 from app.db.indexes import apply_indexes
 from app.db.repositories.llm_usage import LlmUsageRepository
@@ -91,6 +92,7 @@ async def run() -> None:
     await apply_indexes(db)
     _DEPS = Deps(db=db, settings=settings, clock=SystemClock(), email=get_email_sender(settings))
     _DEPS.callbacks.append(UsageCallbackHandler(LlmUsageRepository(db, _DEPS.clock), settings))
+    _DEPS.callbacks.extend(observability_callbacks(settings))
     checkpointer, checkpoint_client = create_checkpointer(settings)
     _RUNNER = AgentRunner(_DEPS, checkpointer)
     _SCHEDULER = DbDigestScheduler(db, _DEPS.clock, settings)

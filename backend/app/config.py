@@ -139,6 +139,7 @@ class Settings(BaseSettings):
     # Observability
     langsmith_tracing: bool = False
     langsmith_api_key: SecretStr | None = None
+    langsmith_project: str = "jobpilot"
 
     @field_validator("allowed_emails", "job_sources", "adzuna_countries", mode="before")
     @classmethod

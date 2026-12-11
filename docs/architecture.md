@@ -141,7 +141,7 @@ All config is env-driven (`backend/.env`, `frontend/.env.local`; examples in `*.
 | `TRUSTED_PROXY_HOPS` (0) | How many proxies in front of the API append to `X-Forwarded-For`. 0 = use the peer address. Set to 1 behind Cloud Run's front end so per-IP limits can't be spoofed |
 | `RATE_LIMITS` | Per-route fixed-window limits as `per_user/per_ip/minutes` (defaults in `app/config.py`) |
 | `PARSE_TIMEOUT_SECONDS` (30), `MAX_PDF_PAGES` (30), `MAX_DOCX_UNCOMPRESSED_BYTES` (50 MB) | Upload parsing limits |
-| `LANGSMITH_TRACING`, `LANGSMITH_API_KEY` | Optional tracing |
+| `LANGSMITH_TRACING`, `LANGSMITH_API_KEY`, `LANGSMITH_PROJECT` | Optional tracing; user ids are hashed (see `docs/agents.md` 7a) |
 
 ## 7. Security and privacy
 
