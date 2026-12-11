@@ -93,6 +93,7 @@ async def run_matching(state: DigestState, config: RunnableConfig, deps: Deps) -
         if m.status == "new"
         and m.sent_in_digest_id is None
         and m.score >= prefs.match_threshold  # rule 5, checked again here
+        and "fail" not in m.filters.values()  # rule 4: only pasted jobs can carry "fail"
     ][: prefs.max_jobs_per_digest]
     stats = result.get("stats") or {}
     return {

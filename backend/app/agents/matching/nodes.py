@@ -139,9 +139,10 @@ def apply_hard_filters(state: MatchingState) -> MatchingState:
     prefs = _prefs(state)
     kept: list[dict[str, Any]] = []
     filtered: dict[str, int] = {}
+    asked = bool(state.get("job_ids"))  # paste-a-job: report failing filters, don't drop
     for c in state.get("candidates", []):
         result = filters.apply_all(_job(c), prefs)
-        if not result.passed:
+        if not result.passed and not asked:
             for name, check in result.checks.items():
                 if check.outcome == "fail":
                     filtered[name] = filtered.get(name, 0) + 1
@@ -153,7 +154,7 @@ def apply_hard_filters(state: MatchingState) -> MatchingState:
                 "filter_notes": {
                     k: v.reason
                     for k, v in result.checks.items()
-                    if v.outcome == "unknown" and v.reason
+                    if v.outcome in {"unknown", "fail"} and v.reason
                 },
             }
         )
@@ -400,7 +401,11 @@ async def persist_matches(
                 profile_version=profile.version,
                 score=c["score"],
                 breakdown=MatchBreakdown.model_validate(c["breakdown"]),
-                filters={k: v for k, v in c["filters"].items() if v in {"pass", "unknown"}},
+                filters={
+                    k: v
+                    for k, v in c["filters"].items()
+                    if v in {"pass", "unknown"} or (v == "fail" and state.get("job_ids"))
+                },
                 filter_notes=c.get("filter_notes", {}),
                 why_fits=c.get("why_fits", []),
                 gaps=c.get("gaps", []),

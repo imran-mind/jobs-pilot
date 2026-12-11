@@ -6,10 +6,12 @@ from app.api.v1 import (
     agent,
     agent_runs,
     auth,
+    digests,
     documents,
     email_links,
     feedback,
     health,
+    jobs,
     matches,
     me,
     preferences,
@@ -30,6 +32,8 @@ def build_router(settings: Settings) -> APIRouter:
     router.include_router(preferences.router)
     router.include_router(agent.router)
     router.include_router(matches.router)
+    router.include_router(jobs.router)
+    router.include_router(digests.router)
     router.include_router(tailored_resumes.router)
     router.include_router(feedback.router)
     router.include_router(email_links.router)

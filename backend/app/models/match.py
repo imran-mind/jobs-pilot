@@ -8,7 +8,8 @@ from pydantic import BaseModel
 from app.models.base import MongoModel, PyObjectId
 
 MatchStatus = Literal["new", "sent", "saved", "applied", "dismissed"]
-FilterOutcome = Literal["pass", "unknown"]
+# "fail" only on a job the user pasted (S36): those matches never go into a digest.
+FilterOutcome = Literal["pass", "unknown", "fail"]
 
 
 class MatchRequirement(BaseModel):

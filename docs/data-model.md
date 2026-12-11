@@ -147,14 +147,14 @@ ATS boards to poll. `{ provider: "greenhouse"|"lever"|"ashby", board_token: str,
 `worker_locks`: `{_id: job name, owner, expires_at, acquired_at}`, a lease so only one worker runs a job (e.g. `ingest`) at a time; an expired lease can be taken over. `scheduler_jobs`: APScheduler's MongoDB job store (owned by APScheduler).
 
 ### `matches`
-One per (user, job) that was scored and passed hard filters.
+One per (user, job) that was scored and passed hard filters, or that the user pasted in to score (S36).
 | Field | Type | Notes |
 |---|---|---|
 | user_id, job_id | ObjectId | unique together |
 | profile_version | int | explain score changes after profile edits |
 | score | int 0–100 | final |
 | breakdown | {skills: int, seniority: int, domain: int, semantic: int, llm_adjustment: int, stale_penalty: int} | `score = clamp(base + llm_adjustment) - stale_penalty` |
-| filters | {location: "pass"\|"unknown", salary: "pass"\|"unknown", work_auth: …} | hard fails are never stored as matches |
+| filters | {location: "pass"\|"unknown", salary: "pass"\|"unknown", work_auth: …} | hard fails are never stored as matches, except on a job the user pasted (`"fail"`, reported in the UI); those never go in a digest |
 | filter_notes | {check: str} | why a filter passed as "unknown" (e.g. "salary not listed") |
 | job_posted_at | datetime? | copied from the job so ranking ties sort newest first without a join |
 | why_fits | list[str] (≤3) | plain language |
@@ -190,4 +190,4 @@ LangGraph checkpoints use the official MongoDB checkpointer in its own collectio
 
 ## Data deletion
 
-`DELETE /api/v1/me` removes, for that `user_id`: `users`, `sessions`, `documents` + GridFS files, `profiles`, `profile_versions`, `preferences`, `matches`, `tailored_resumes` + files (GridFS bucket `resumes`), `feedback`, `digests`, `agent_runs` + their checkpoints, `llm_usage` (or anonymise `user_id` to null), and `jobs` with `submitted_by = user_id`. A test asserts no collection still holds the `user_id`.
+`DELETE /api/v1/me` removes, for that `user_id`: `users`, `sessions`, `documents` + GridFS files, `profiles`, `profile_versions`, `preferences`, `matches`, `tailored_resumes` + files (GridFS bucket `resumes`), `feedback`, `digests`, `agent_runs` + their checkpoints, `llm_usage` (or anonymise `user_id` to null), and `jobs` with `submitted_by = user_id`. It also removes GridFS chunks for the deleted files, LangGraph `checkpoints`/`checkpoint_writes` for the user's runs (`thread_id`), and `login_codes`/`login_requests` for the user's email. Both export and delete read the registry in `app/db/user_data.py`; a new user-owned collection must be added there. `tests/integration/digest/test_account_data.py` scans every collection after a delete and fails if anything still mentions the user, and a static test fails if a repository model or index with `user_id` is not registered.

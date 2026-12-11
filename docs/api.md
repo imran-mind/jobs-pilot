@@ -26,8 +26,8 @@ Base path: `/api/v1`. JSON only (except uploads and file downloads). The FastAPI
 | POST | `/auth/sign-out` | Clears session. |
 | GET | `/me` | `{id, email, name, timezone, onboarding_step, agent: {status, paused_until, next_digest_at}}`. `next_digest_at` = next delivery (UTC), null when paused or draft. |
 | PATCH | `/me` | `{name?, timezone?}`. A timezone change reschedules the digest. |
-| GET | `/me/export` | JSON download of all user data. |
-| DELETE | `/me` | Deletes everything (see data-model §Data deletion). `204`. |
+| GET | `/me/export` | Streamed JSON download (`Content-Disposition: attachment; filename="jobpilot-export-YYYY-MM-DD.json"`): `exported_at`, `user`, `documents` (metadata), `profile`, `profile_versions`, `preferences`, `matches` (each with its `job`), `tailored_resumes` (contents), `feedback`, `digests`, `agent_runs`, `submitted_jobs`. Embeddings, token hashes and file ids are left out. |
+| DELETE | `/me` | Deletes everything (see data-model §Data deletion), unschedules digests, deletes every session and clears the cookie. `204`. |
 
 ### Documents
 | Method | Path | Notes |
@@ -61,11 +61,11 @@ Base path: `/api/v1`. JSON only (except uploads and file downloads). The FastAPI
 ### Matches and jobs
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/matches?date=today\|YYYY-MM-DD&status=&min_score=&cursor=&limit=` | Best first (score desc). `{items: [{id, score, job: {id, title, company, location, work_mode, salary, posted_at, apply_url, source}, why_fits, gaps, status, has_tailored_resume, created_at}], next_cursor, jobs_checked}`. `date` is the user's local day the match was created. `jobs_checked` (for "Out of N new jobs checked overnight") comes from the latest digest, else the latest matching run. |
+| GET | `/matches?date=today\|YYYY-MM-DD&status=…&min_score=&cursor=&limit=` | Best first (score desc). `{items: [{id, score, job: {id, title, company, location, work_mode, salary, posted_at, apply_url, source}, why_fits, gaps, status, has_tailored_resume, created_at}], next_cursor, jobs_checked}`. `date` is the user's local day the match was created. Repeat `status` to match any of several. `jobs_checked` (for "Out of N new jobs checked overnight") comes from the latest digest, else the latest matching run. |
 | GET | `/matches/{id}` | Card fields plus `job.{url, description_text, company_info}`, `breakdown`, `requirements`, `filters`, `filter_notes`, `profile_version`, `tailored_resume: {status, changes}?`, `feedback: [kind]`. |
 | POST | `/matches/{id}/status` | `{status: "saved"\|"applied"\|"dismissed"\|"new"}` → the card. `"new"` undoes a status (back to `sent` if the match went out in a digest). |
 | GET | `/matches/stats?range=week` | Last 7 days: `{range, sent, applied, good_fit, tailored, est_hours_saved}`; `est_hours_saved = (sent × 8 + tailored × 25) / 60` minutes (settings `minutes_saved_per_*`). |
-| POST | `/jobs/submit` | `{url?, description_text?, title?, company?}` → creates user-submitted job, scores it. `202 {run_id}`; result is a match. |
+| POST | `/jobs/submit` | `{url?, description_text?, title?, company?}` (URL or text required). Creates a `user_submitted` job (`submitted_by`) and starts the `score_job` run. `202 {run_id, job_id}`; the run's `output_ref.match_id` is the match to open. Scored whatever the match bar; failing hard filters are kept and reported (`filters.<name> = "fail"`), and such matches never go in a digest. A URL is fetched once (10 s, 2 MB, public addresses only; schema.org `JobPosting` JSON-LD first, else page text). LinkedIn URLs are never fetched: `422 paste_description_required` (also when the page has no usable description or can't load). `409 profile_required` without a profile. |
 
 ### Tailored resumes
 | Method | Path | Notes |
@@ -86,8 +86,8 @@ Base path: `/api/v1`. JSON only (except uploads and file downloads). The FastAPI
 ### Digests
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/digests` | Paginated history: `{id, digest_date, status, sent_at, match_count, jobs_checked}` |
-| GET | `/digests/{id}` | With match cards. |
+| GET | `/digests?cursor=&limit=` | Newest first: `{items: [{id, digest_date, status: "pending"\|"sent"\|"skipped_empty"\|"failed", sent_at, match_count, jobs_checked, threshold}], next_cursor}`. `match_count` is 0 unless sent. |
+| GET | `/digests/{id}` | The same fields plus `matches`: the match cards that were in the email, in email order. 404 for another user's digest. |
 
 ### Agent runs
 | Method | Path | Notes |

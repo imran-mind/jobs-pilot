@@ -55,7 +55,8 @@ async def list_matches(
         str | None, Query(pattern=r"^(today|\d{4}-\d{2}-\d{2})$", description="local date")
     ] = None,
     status: Annotated[
-        Literal["new", "sent", "saved", "applied", "dismissed"] | None, Query()
+        list[Literal["new", "sent", "saved", "applied", "dismissed"]] | None,
+        Query(description="Repeat to match any of several statuses"),
     ] = None,
     min_score: Annotated[int | None, Query(ge=0, le=100)] = None,
     cursor: str | None = None,

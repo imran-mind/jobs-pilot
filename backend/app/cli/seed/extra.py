@@ -21,8 +21,17 @@ async def seed_extra(db: Db, settings: Settings, target: str) -> None:
             await repo.add(b["provider"], b["token"], b["company"], b.get("regions", []))
 
 
-# One per Playwright project: a digest runs once per user per day, so projects cannot share.
-DIGEST_USERS = ("digest.ravi@example.com", "digest.mobile.ravi@example.com")
+# Active, onboarded users; one per spec and Playwright project, because a digest (and the
+# matching it runs) happens once per user per day, so specs and projects cannot share.
+DIGEST_USERS = (
+    "digest.ravi@example.com",
+    "digest.mobile.ravi@example.com",
+    "matches.ravi@example.com",
+    "matches.mobile.ravi@example.com",
+    "tailor.ravi@example.com",
+    "paste.ravi@example.com",
+    "privacy.ravi@example.com",
+)
 
 
 async def seed_digest_user(db: Db, settings: Settings, email: str) -> None:

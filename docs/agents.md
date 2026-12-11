@@ -88,6 +88,8 @@ load_context ─▶ retrieve_candidates ─▶ apply_hard_filters ─▶ score_d
 - `rank_and_cap`: keep `score >= threshold`, sort by score then `posted_at` desc, take `max_jobs_per_digest`. **Never pad.**
 - `persist_matches`: upsert into `matches` with `profile_version` and breakdown.
 
+**Paste-a-job (`score_job` graph, S36):** `analyze` (job analysis graph) → `embed` → `score` (the matching graph with `job_ids=[job]`). With `job_ids`, failing hard filters are kept and stored as `"fail"`, and the shortlist/threshold/cap steps are skipped, because the user asked about this exact job. Its `output_ref` is `{job_id, match_id}`. Retrieval for the daily run excludes `user_submitted` jobs, and the digest also drops any match with a `"fail"` filter.
+
 Calibration: `tests/evals/matching/` holds a labelled set (job, profile, human label good/bad). `make eval-matching` reports precision/recall at the 60/75/90 bars and a confusion table (deterministic by default; `FULL=1` or `pytest -m llm_eval` adds the live LLM adjustment). Run it whenever weights or prompts change. See `backend/tests/evals/README.md`.
 
 ## 6. Tailoring graph (`tailoring`)

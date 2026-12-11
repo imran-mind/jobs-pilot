@@ -79,6 +79,8 @@ async def test_list_filter_paginate_and_jobs_checked(
     await app_client.post(f"/api/v1/matches/{ids[0]}/status", json={"status": "saved"})
     saved = (await app_client.get("/api/v1/matches?status=saved")).json()["items"]
     assert [c["id"] for c in saved] == [str(ids[0])]
+    either = await app_client.get("/api/v1/matches?status=saved&status=new")
+    assert len(either.json()["items"]) == 5
 
     await DigestRepository(db, clock).claim(
         Digest(user_id=ObjectId(ravi), digest_date="2026-12-11", status="sent", jobs_checked=412)

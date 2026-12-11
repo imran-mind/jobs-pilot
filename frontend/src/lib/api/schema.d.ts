@@ -149,6 +149,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/digests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Digests
+         * @description Newest first.
+         */
+        get: operations["digests_list_digests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/digests/{digest_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Digest */
+        get: operations["digests_get_digest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/documents": {
         parameters: {
             query?: never;
@@ -286,6 +323,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/jobs/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit Job
+         * @description Paste a URL or the description. LinkedIn URLs are never fetched: 422
+         *     `paste_description_required` asks for the text. The run's `output_ref.match_id` is the
+         *     match to open (scored whatever the match bar; failing hard filters are reported).
+         */
+        post: operations["jobs_submit_job"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/matches": {
         parameters: {
             query?: never;
@@ -410,11 +469,37 @@ export interface paths {
         get: operations["me_get_me"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Me
+         * @description Delete the account and everything in it (docs/data-model.md → Data deletion).
+         *     Signs out: the session is deleted and the cookie cleared.
+         */
+        delete: operations["me_delete_me"];
         options?: never;
         head?: never;
         /** Patch Me */
         patch: operations["me_patch_me"];
+        trace?: never;
+    };
+    "/api/v1/me/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Me
+         * @description All your data as one JSON file: user, preferences, profile + versions, document
+         *     metadata, matches with their jobs, tailored resumes, feedback, digests, runs.
+         */
+        get: operations["me_export_me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/preferences": {
@@ -765,6 +850,58 @@ export interface components {
             name?: string | null;
             /** Phone */
             phone?: string | null;
+        };
+        /** DigestDetailOut */
+        DigestDetailOut: {
+            /** Digest Date */
+            digest_date: string;
+            /** Id */
+            id: string;
+            /** Jobs Checked */
+            jobs_checked: number;
+            /** Match Count */
+            match_count: number;
+            /**
+             * Matches
+             * @default []
+             */
+            matches: components["schemas"]["MatchCardOut"][];
+            /** Sent At */
+            sent_at?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "sent" | "skipped_empty" | "failed";
+            /** Threshold */
+            threshold?: number | null;
+        };
+        /** DigestOut */
+        DigestOut: {
+            /** Digest Date */
+            digest_date: string;
+            /** Id */
+            id: string;
+            /** Jobs Checked */
+            jobs_checked: number;
+            /** Match Count */
+            match_count: number;
+            /** Sent At */
+            sent_at?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "sent" | "skipped_empty" | "failed";
+            /** Threshold */
+            threshold?: number | null;
+        };
+        /** DigestPageOut */
+        DigestPageOut: {
+            /** Items */
+            items: components["schemas"]["DigestOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
         };
         /** DocumentOut */
         DocumentOut: {
@@ -1547,6 +1684,24 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** SubmitJobIn */
+        SubmitJobIn: {
+            /** Company */
+            company?: string | null;
+            /** Description Text */
+            description_text?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Url */
+            url?: string | null;
+        };
+        /** SubmitJobOut */
+        SubmitJobOut: {
+            /** Job Id */
+            job_id: string;
+            /** Run Id */
+            run_id: string;
+        };
         /** TailoredCertification */
         TailoredCertification: {
             /** Date */
@@ -1908,6 +2063,69 @@ export interface operations {
             };
         };
     };
+    digests_list_digests: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DigestPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    digests_get_digest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                digest_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DigestDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     documents_list_documents: {
         parameters: {
             query?: never;
@@ -2165,12 +2383,46 @@ export interface operations {
             };
         };
     };
+    jobs_submit_job: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitJobIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmitJobOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     matches_list_matches: {
         parameters: {
             query?: {
                 /** @description local date */
                 date?: string | null;
-                status?: ("new" | "sent" | "saved" | "applied" | "dismissed") | null;
+                /** @description Repeat to match any of several statuses */
+                status?: ("new" | "sent" | "saved" | "applied" | "dismissed")[] | null;
                 min_score?: number | null;
                 cursor?: string | null;
                 limit?: number;
@@ -2423,6 +2675,24 @@ export interface operations {
             };
         };
     };
+    me_delete_me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     me_patch_me: {
         parameters: {
             query?: never;
@@ -2452,6 +2722,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    me_export_me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
         };
