@@ -1,3 +1,7 @@
-export default function Page() {
-  return <h1 className="text-[32px] font-semibold tracking-tight">Profile</h1>;
+"use client";
+
+import { ProfileReview } from "@/components/profile/profile-review";
+
+export default function ProfilePage() {
+  return <ProfileReview mode="page" />;
 }

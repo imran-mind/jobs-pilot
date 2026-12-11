@@ -41,11 +41,11 @@ Base path: `/api/v1`. JSON only (except uploads and file downloads). The FastAPI
 | Method | Path | Notes |
 |---|---|---|
 | POST | `/profile/build` | Starts profile ingestion graph. `202 {run_id}` |
-| GET | `/profile` | Current Profile Context (with `conflicts`). `404` if not built. |
-| PATCH | `/profile` | Partial update of summary, headline, seniority, domains. Creates a new version. |
+| GET | `/profile` | Current Profile Context (with `conflicts`). While the ingestion run waits for answers, returns the draft with `status: "draft"` and `pending_run_id`; otherwise `status: "current"`. `404` if not built. |
+| PATCH | `/profile` | Partial update of summary, headline, seniority, domains, name, location. Creates a new version. |
 | POST/PATCH/DELETE | `/profile/experiences[/{exp_id}]` | Add / edit / remove a role. New version. |
 | POST/PATCH/DELETE | `/profile/skills[/{skill_id}]` | Add / edit / remove a skill (`user_added: true`). New version. |
-| POST | `/profile/conflicts/resolve` | `{resolutions: [{conflict_id, value}]}`. Resumes the run if waiting. |
+| POST | `/profile/conflicts/resolve` | `{resolutions: [{conflict_id, value}]}`. Resumes the run if waiting and returns `{run_id}` (poll it); otherwise saves a new version and returns `{version}`. |
 | GET | `/profile/versions` | `[{version, created_at, change_summary}]` |
 
 ### Preferences and agent
