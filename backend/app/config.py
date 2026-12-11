@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Annotated, Literal
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 Env = Literal["development", "test", "production"]
@@ -104,6 +104,7 @@ class Settings(BaseSettings):
     match_shortlist_size: int = 25
     match_shortlist_margin: int = 15
     match_stale_penalty: int = 10
+    match_assess_concurrency: int = 4
 
     # Digest
     digest_lead_minutes: int = 45
@@ -119,6 +120,18 @@ class Settings(BaseSettings):
         if isinstance(v, str):
             return [p.strip().lower() for p in v.split(",") if p.strip()]
         return v
+
+    @model_validator(mode="after")
+    def _weights_sum_to_one(self) -> "Settings":
+        total = (
+            self.match_weight_skills
+            + self.match_weight_seniority
+            + self.match_weight_domain
+            + self.match_weight_semantic
+        )
+        if abs(total - 1.0) > 1e-6:
+            raise ValueError(f"match weights must sum to 1 (got {total:.3f})")
+        return self
 
     @property
     def is_production(self) -> bool:

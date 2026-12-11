@@ -11,7 +11,7 @@ define need_frontend
 	@if [ -z "$(FRONTEND_READY)" ]; then echo "frontend not yet available (scaffolded in S04 #15)"; exit 0; fi
 endef
 
-.PHONY: help up down dev test test-backend test-frontend lint e2e gen-types db-init seed install
+.PHONY: help up down dev test test-backend test-frontend lint e2e eval-matching gen-types db-init seed install
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-16s %s\n", $$1, $$2}'
@@ -55,6 +55,10 @@ db-init: ## Create MongoDB indexes, including vector search indexes
 seed: ## Seed the local database with the fictional persona (Ravi Menon)
 	$(need_backend)
 	@if [ -n "$(BACKEND_READY)" ]; then cd backend && uv run python -m app.cli seed dev; fi
+
+eval-matching: ## Matching precision/recall on the labelled set (deterministic; FULL=1 adds live LLM)
+	$(need_backend)
+	@if [ -n "$(BACKEND_READY)" ]; then cd backend && uv run python -m tests.evals.matching.harness $(if $(FULL),--full,); fi
 
 e2e: ## Playwright end-to-end tests against the full stack (FAKE_LLM mode)
 	$(need_frontend)

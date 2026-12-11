@@ -13,3 +13,4 @@ export type ExperienceIn = Schemas["ExperienceIn"];
 export type Preferences = Schemas["PreferencesOut"];
 export type PreferencesIn = Schemas["PreferencesContent"];
 export type PreferenceLocation = Schemas["Location"];
+export type ThresholdPreview = Schemas["ThresholdPreview"];

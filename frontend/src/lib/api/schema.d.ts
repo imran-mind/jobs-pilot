@@ -216,6 +216,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/preferences/threshold-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Threshold Preview
+         * @description Estimated jobs per day at each preset, from the last 7 days of jobs (no LLM).
+         */
+        get: operations["preferences_get_threshold_preview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/profile": {
         parameters: {
             query?: never;
@@ -983,6 +1003,27 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** ThresholdPoint */
+        ThresholdPoint: {
+            /** Est Jobs Per Day */
+            est_jobs_per_day: number;
+            /** Threshold */
+            threshold: number;
+        };
+        /** ThresholdPreview */
+        ThresholdPreview: {
+            /**
+             * Basis
+             * @description 'matches' or 'estimate'
+             */
+            basis: string;
+            /** By Threshold */
+            by_threshold: components["schemas"]["ThresholdPoint"][];
+            /** Est Jobs Per Day */
+            est_jobs_per_day: number;
+            /** Threshold */
+            threshold: number;
+        };
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -1396,6 +1437,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PreferencesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preferences_get_threshold_preview: {
+        parameters: {
+            query?: {
+                threshold?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThresholdPreview"];
                 };
             };
             /** @description Validation Error */

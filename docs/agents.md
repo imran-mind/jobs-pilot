@@ -88,7 +88,7 @@ load_context ─▶ retrieve_candidates ─▶ apply_hard_filters ─▶ score_d
 - `rank_and_cap`: keep `score >= threshold`, sort by score then `posted_at` desc, take `max_jobs_per_digest`. **Never pad.**
 - `persist_matches`: upsert into `matches` with `profile_version` and breakdown.
 
-Calibration: `tests/evals/matching/` holds a labelled set (job, profile, human label good/bad). `make eval-matching` reports precision at the user's threshold. Run it whenever weights or prompts change.
+Calibration: `tests/evals/matching/` holds a labelled set (job, profile, human label good/bad). `make eval-matching` reports precision/recall at the 60/75/90 bars and a confusion table (deterministic by default; `FULL=1` or `pytest -m llm_eval` adds the live LLM adjustment). Run it whenever weights or prompts change. See `backend/tests/evals/README.md`.
 
 ## 6. Tailoring graph (`tailoring`)
 

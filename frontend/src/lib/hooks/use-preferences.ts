@@ -1,9 +1,9 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, unwrap } from "@/lib/api/client";
-import type { Me, Preferences, PreferencesIn } from "@/lib/api/types";
+import type { Me, Preferences, PreferencesIn, ThresholdPreview } from "@/lib/api/types";
 
 import { meKey } from "./use-me";
 
@@ -46,5 +46,19 @@ export function useAdvanceOnboarding() {
     mutationFn: (step: "profile" | "preferences") =>
       unwrap<Me>(api.PATCH("/api/v1/me", { body: { onboarding_step: step } })),
     onSuccess: (me) => qc.setQueryData(meKey, me),
+  });
+}
+
+/** "Last week you'd have got ~N jobs a day" for a match bar (deterministic estimate). */
+export function useThresholdPreview(threshold: number) {
+  return useQuery({
+    queryKey: [...preferencesKey, "threshold-preview", threshold],
+    queryFn: () =>
+      unwrap<ThresholdPreview>(
+        api.GET("/api/v1/preferences/threshold-preview", { params: { query: { threshold } } }),
+      ),
+    placeholderData: keepPreviousData,
+    staleTime: 60_000,
+    retry: false,
   });
 }

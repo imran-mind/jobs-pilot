@@ -1,5 +1,6 @@
 """Shared job pool. Not user-scoped (jobs are public postings), except `submitted_by`."""
 
+import re
 from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Any, Literal
@@ -194,6 +195,48 @@ class JobRepository(BaseRepository[Job]):
             score = float(raw_score) if isinstance(raw_score, int | float) else 0.0
             out.append((Job.model_validate(doc), score))
         return out
+
+    async def find_by_title_keys(
+        self, keys: Sequence[str], posted_since: datetime, limit: int = 300
+    ) -> list[Job]:
+        """Active canonical recent jobs whose normalized title contains any of `keys`
+        (already-normalized phrases). Includes embeddings for similarity."""
+        patterns = [re.escape(k) for k in keys if k.strip()]
+        if not patterns:
+            return []
+        docs = (
+            await self.coll.find(
+                {
+                    "status": "active",
+                    "duplicate_of": None,
+                    "posted_at": {"$gte": posted_since},
+                    "title_normalized": {"$regex": "|".join(patterns)},
+                }
+            )
+            .sort("posted_at", -1)
+            .limit(limit)
+            .to_list()
+        )
+        return [Job.model_validate(d) for d in docs]
+
+    async def get_many(self, job_ids: Sequence[ObjectId]) -> list[Job]:
+        docs = await self.coll.find({"_id": {"$in": list(job_ids)}}).to_list()
+        return [Job.model_validate(d) for d in docs]
+
+    async def recent_analyzed(self, posted_since: datetime, limit: int = 2000) -> list[Job]:
+        docs = (
+            await self.coll.find(
+                {
+                    "status": "active",
+                    "duplicate_of": None,
+                    "analysis": {"$ne": None},
+                    "posted_at": {"$gte": posted_since},
+                }
+            )
+            .limit(limit)
+            .to_list()
+        )
+        return [Job.model_validate(d) for d in docs]
 
     async def mark_aged_stale(self, posted_before: datetime, reason: str) -> int:
         res = await self.coll.update_many(

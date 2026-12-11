@@ -1,0 +1,15 @@
+from typing import Any, TypedDict
+
+
+class MatchingState(TypedDict, total=False):
+    user_id: str
+    job_ids: list[str] | None  # paste-a-job: score exactly these, no threshold or cap
+    profile: dict[str, Any]
+    prefs: dict[str, Any]
+    exclude_ids: list[str]
+    # Each entry: compact job + similarity, then filters, breakdown, requirements, score...
+    candidates: list[dict[str, Any]]
+    shortlist: list[dict[str, Any]]
+    ranked: list[dict[str, Any]]
+    stats: dict[str, Any]
+    output_ref: dict[str, Any]
