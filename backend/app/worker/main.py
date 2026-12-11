@@ -20,11 +20,13 @@ from app.agents.runner import AgentRunner
 from app.config import Settings, get_settings
 from app.core.clock import SystemClock
 from app.core.logging import configure_logging
+from app.core.tracing import observability_callbacks
 from app.db.client import create_client, database
 from app.db.indexes import apply_indexes
 from app.db.repositories.llm_usage import LlmUsageRepository
 from app.email.base import get_email_sender
 from app.llm.usage import UsageCallbackHandler
+from app.worker.health import start_health_server
 from app.worker.jobs.digest import digest_tick
 from app.worker.jobs.ingest import ingest_once
 from app.worker.scheduling import DbDigestScheduler
@@ -91,6 +93,7 @@ async def run() -> None:
     await apply_indexes(db)
     _DEPS = Deps(db=db, settings=settings, clock=SystemClock(), email=get_email_sender(settings))
     _DEPS.callbacks.append(UsageCallbackHandler(LlmUsageRepository(db, _DEPS.clock), settings))
+    _DEPS.callbacks.extend(observability_callbacks(settings))
     checkpointer, checkpoint_client = create_checkpointer(settings)
     _RUNNER = AgentRunner(_DEPS, checkpointer)
     _SCHEDULER = DbDigestScheduler(db, _DEPS.clock, settings)
@@ -104,12 +107,26 @@ async def run() -> None:
     for sig in (signal.SIGINT, signal.SIGTERM):
         loop.add_signal_handler(sig, stop.set)
     scheduler.start()
+    health = None
+    if settings.worker_health_port:
+        health = await start_health_server(
+            settings.worker_health_port, lambda: scheduler.running and not stop.is_set()
+        )
     log.info("worker.started", env=settings.env, jobs=[j.id for j in scheduler.get_jobs()])
     try:
         await stop.wait()
     finally:
+        log.info("worker.stopping")
         scheduler.shutdown(wait=False)
-        await _RUNNER.shutdown()
+        # Cloud Run allows 10 s after SIGTERM; in-flight runs are marked failed by the runner
+        # and resume on the next tick (digests are idempotent per user per day).
+        try:
+            async with asyncio.timeout(settings.worker_shutdown_seconds):
+                await _RUNNER.shutdown()
+        except TimeoutError:
+            log.warning("worker.shutdown_timeout", seconds=settings.worker_shutdown_seconds)
+        if health is not None:
+            health.close()
         checkpoint_client.close()
         sync_client.close()
         await client.close()

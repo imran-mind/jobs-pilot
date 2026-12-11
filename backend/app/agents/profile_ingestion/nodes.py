@@ -59,7 +59,11 @@ async def extract_text(state: ProfileIngestionState, deps: Deps) -> ProfileInges
             )
         try:
             text = doc.text or await extract_document_text(
-                await files.get(doc.gridfs_id), doc.mime_type
+                await files.get(doc.gridfs_id),
+                doc.mime_type,
+                time_limit=deps.settings.parse_timeout_seconds,
+                max_pages=deps.settings.max_pdf_pages,
+                max_uncompressed=deps.settings.max_docx_uncompressed_bytes,
             )
         except AppError as exc:
             await repo.update(user_id, doc.oid, parse_status="failed", parse_error=exc.message)

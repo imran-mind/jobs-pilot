@@ -14,25 +14,37 @@ log = structlog.get_logger(__name__)
 MIN_CHARS = 40
 
 
-def _pdfplumber(data: bytes) -> str:
+class TooManyPages(UnreadableDocument):
+    pass
+
+
+def _pdfplumber(data: bytes, max_pages: int) -> str:
     with pdfplumber.open(io.BytesIO(data)) as pdf:
+        if len(pdf.pages) > max_pages:
+            raise TooManyPages()
         return "\n".join(page.extract_text(x_tolerance=1.5) or "" for page in pdf.pages)
 
 
-def _pypdf(data: bytes) -> str:
+def _pypdf(data: bytes, max_pages: int) -> str:
     reader = PdfReader(io.BytesIO(data))
+    if len(reader.pages) > max_pages:
+        raise TooManyPages()
     return "\n".join(page.extract_text() or "" for page in reader.pages)
 
 
-def extract_pdf_text_sync(data: bytes) -> str:
+def extract_pdf_text_sync(data: bytes, max_pages: int = 30) -> str:
     text = ""
     try:
-        text = _pdfplumber(data)
+        text = _pdfplumber(data, max_pages)
+    except TooManyPages:
+        raise
     except Exception as exc:
         log.warning("parsing.pdfplumber_failed", error=str(exc)[:200])
     if len(text.strip()) < MIN_CHARS:
         try:
-            text = _pypdf(data) or text
+            text = _pypdf(data, max_pages) or text
+        except TooManyPages:
+            raise
         except Exception as exc:
             log.warning("parsing.pypdf_failed", error=str(exc)[:200])
             if not text.strip():
@@ -43,5 +55,5 @@ def extract_pdf_text_sync(data: bytes) -> str:
     return normalized
 
 
-async def extract_pdf_text(data: bytes) -> str:
-    return await asyncio.to_thread(extract_pdf_text_sync, data)
+async def extract_pdf_text(data: bytes, max_pages: int = 30) -> str:
+    return await asyncio.to_thread(extract_pdf_text_sync, data, max_pages)

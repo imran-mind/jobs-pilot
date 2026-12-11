@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Request
 
 from app.agents.digest.graph import start_digest
-from app.api.deps import ClockDep, CurrentUser, DbDep, RunnerDep
+from app.api.deps import ClockDep, CurrentUser, DbDep, RunnerDep, rate_limit
 from app.api.v1.me import to_me
 from app.core.errors import AppError
 from app.db.repositories.preferences import PreferencesRepository
@@ -45,7 +45,12 @@ async def resume(request: Request, user: CurrentUser, db: DbDep, clock: ClockDep
     return to_me(await _service(request, db, clock).resume(user))
 
 
-@router.post("/run-now", status_code=202, response_model=RunStarted)
+@router.post(
+    "/run-now",
+    status_code=202,
+    response_model=RunStarted,
+    dependencies=[rate_limit("run_now")],
+)
 async def run_now(user: CurrentUser, runner: RunnerDep, clock: ClockDep) -> RunStarted:
     """Run today's digest now (personal/dev convenience). Same entrypoint as the schedule, so
     a second run on the same local day sends nothing."""

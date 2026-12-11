@@ -1,12 +1,13 @@
 """Request-scoped dependencies shared by routers."""
 
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import Depends, Request
 
 from app.agents.deps import Deps
 from app.agents.runner import AgentRunner
 from app.config import Settings
+from app.core.client_ip import client_ip
 from app.core.clock import Clock
 from app.core.errors import UnauthorizedError
 from app.db.client import Db, get_db
@@ -14,9 +15,11 @@ from app.db.files import FileStore, make_file_store
 from app.db.repositories.agent_runs import AgentRunRepository
 from app.db.repositories.documents import DocumentRepository
 from app.db.repositories.profiles import ProfileRepository
+from app.db.repositories.rate_limits import RateLimitRepository
 from app.db.repositories.users import LoginCodeRepository, SessionRepository, UserRepository
 from app.email.base import EmailSender
 from app.models.user import User
+from app.services import rate_limit as rate_limits
 from app.services.auth import AuthService
 from app.services.profile import ProfileService
 from app.services.scheduler import DigestScheduler
@@ -116,3 +119,31 @@ def get_profile_service(
 
 
 ProfileServiceDep = Annotated[ProfileService, Depends(get_profile_service)]
+
+
+def rate_limit(name: str, *, per_user: bool = True) -> Any:
+    """Dependency enforcing `settings.rate_limits[name]` per user (if signed in) and per IP."""
+
+    async def signed_in(
+        request: Request, user: CurrentUser, db: DbDep, clock: ClockDep, settings: SettingsDep
+    ) -> None:
+        await rate_limits.check(
+            RateLimitRepository(db, clock),
+            name,
+            settings.rate_limits[name],
+            user_id=user.oid,
+            ip=client_ip(request, settings.trusted_proxy_hops),
+        )
+
+    async def anonymous(
+        request: Request, db: DbDep, clock: ClockDep, settings: SettingsDep
+    ) -> None:
+        await rate_limits.check(
+            RateLimitRepository(db, clock),
+            name,
+            settings.rate_limits[name],
+            user_id=None,
+            ip=client_ip(request, settings.trusted_proxy_hops),
+        )
+
+    return Depends(signed_in if per_user else anonymous)

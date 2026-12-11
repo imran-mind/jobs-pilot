@@ -7,6 +7,7 @@ import type {
   Me,
   Preferences,
   Profile,
+  Usage,
 } from "@/lib/api/types";
 
 /** Fictional persona "Ravi Menon". */
@@ -203,4 +204,39 @@ export const matchStats: MatchStats = {
   good_fit: 3,
   tailored: 9,
   est_hours_saved: 7.9,
+};
+
+export const usage: Usage = {
+  range: "month",
+  since: "2026-12-01T00:00:00+05:30",
+  calls: 42,
+  input_tokens: 120000,
+  output_tokens: 9000,
+  cost_usd: 0.4312,
+  by_graph: [
+    {
+      graph: "tailoring",
+      calls: 4,
+      input_tokens: 40000,
+      output_tokens: 6000,
+      cost_usd: 0.3,
+      models: [],
+    },
+    {
+      graph: "matching",
+      calls: 37,
+      input_tokens: 79000,
+      output_tokens: 2900,
+      cost_usd: 0.13,
+      models: [],
+    },
+    {
+      graph: "profile_ingestion",
+      calls: 1,
+      input_tokens: 1000,
+      output_tokens: 100,
+      cost_usd: 0.0012,
+      models: [],
+    },
+  ],
 };

@@ -188,6 +188,9 @@ LangGraph checkpoints use the official MongoDB checkpointer in its own collectio
 ### `llm_usage`
 `{ user_id?, run_id?, graph, node, model, input_tokens, output_tokens, cache_read_tokens, cost_usd, latency_ms, created_at }`. Index: `(user_id, created_at)`. TTL: none (needed for pricing decisions).
 
+### `rate_limits`
+Fixed-window counters. `{ _id: "<rule>:<key>:<window_start>", count, user_id?, expires_at }`. Indexes: TTL on `expires_at`; sparse `user_id` (so delete-account removes per-user counters).
+
 ## Data deletion
 
 `DELETE /api/v1/me` removes, for that `user_id`: `users`, `sessions`, `documents` + GridFS files, `profiles`, `profile_versions`, `preferences`, `matches`, `tailored_resumes` + files (GridFS bucket `resumes`), `feedback`, `digests`, `agent_runs` + their checkpoints, `llm_usage` (or anonymise `user_id` to null), and `jobs` with `submitted_by = user_id`. It also removes GridFS chunks for the deleted files, LangGraph `checkpoints`/`checkpoint_writes` for the user's runs (`thread_id`), and `login_codes`/`login_requests` for the user's email. Both export and delete read the registry in `app/db/user_data.py`; a new user-owned collection must be added there. `tests/integration/digest/test_account_data.py` scans every collection after a delete and fails if anything still mentions the user, and a static test fails if a repository model or index with `user_id` is not registered.

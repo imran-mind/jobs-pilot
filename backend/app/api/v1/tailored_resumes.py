@@ -4,7 +4,7 @@ from bson import ObjectId
 from fastapi import APIRouter, Depends, Query, Response, status
 
 from app.agents.tailoring.nodes import RESUME_BUCKET
-from app.api.deps import ClockDep, CurrentUser, DbDep, RunnerDep, SettingsDep
+from app.api.deps import ClockDep, CurrentUser, DbDep, RunnerDep, SettingsDep, rate_limit
 from app.core.errors import NotFoundError
 from app.db.files import make_file_store
 from app.db.repositories.agent_runs import AgentRunRepository
@@ -47,6 +47,7 @@ def _match_id(match_id: str) -> ObjectId:
     response_model=TailoredResumeOut,
     status_code=status.HTTP_202_ACCEPTED,
     responses={200: {"model": TailoredResumeOut, "description": "Already ready or in progress"}},
+    dependencies=[rate_limit("tailor")],
 )
 async def request_tailored_resume(
     match_id: str, user: CurrentUser, service: ServiceDep, response: Response

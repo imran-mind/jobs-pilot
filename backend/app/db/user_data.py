@@ -31,6 +31,7 @@ USER_COLLECTIONS: tuple[UserCollection, ...] = (
     UserCollection("digests", export_as="digests"),
     UserCollection("agent_runs", export_as="agent_runs"),
     UserCollection("llm_usage"),
+    UserCollection("rate_limits"),  # per-user counters; also expire on their own
     UserCollection("jobs", key="submitted_by", export_as="submitted_jobs", omit=("embedding",)),
     # GridFS buckets: uploads (resume / LinkedIn PDF) and resumes (tailored PDF / DOCX).
     UserCollection("uploads.files", key="metadata.user_id", id_type="str"),

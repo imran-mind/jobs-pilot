@@ -11,6 +11,7 @@ from starlette.requests import Request
 from starlette.responses import Response
 
 from app.config import Settings
+from app.core.redact import redact_processor
 
 
 def configure_logging(settings: Settings) -> None:
@@ -27,6 +28,8 @@ def configure_logging(settings: Settings) -> None:
             structlog.processors.TimeStamper(fmt="iso", utc=True),
             structlog.processors.StackInfoRenderer(),
             structlog.processors.format_exc_info,
+            # Last before rendering so tracebacks and bound context are scrubbed too.
+            redact_processor,
             renderer,
         ],
         wrapper_class=structlog.make_filtering_bound_logger(level),

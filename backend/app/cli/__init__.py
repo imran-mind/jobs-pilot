@@ -13,10 +13,16 @@ cli = typer.Typer(no_args_is_help=True, help="JobPilot backend CLI")
 
 def _register_subcommands() -> None:
     from app.cli.boards import boards_cli
+    from app.cli.doctor import doctor
     from app.cli.email_preview import email_preview_cli
+    from app.cli.runs import runs_cli
+    from app.cli.usage import usage_cli
 
     cli.add_typer(boards_cli, name="boards")
     cli.add_typer(email_preview_cli, name="email-preview")
+    cli.add_typer(usage_cli, name="usage")
+    cli.add_typer(runs_cli, name="runs")
+    cli.command("doctor")(doctor)
 
 
 _register_subcommands()
@@ -103,6 +109,7 @@ def run_digest_cmd(
     from app.agents.digest.graph import start_digest
     from app.agents.runner import AgentRunner
     from app.core.clock import SystemClock
+    from app.core.tracing import observability_callbacks
     from app.db.client import create_client, database
     from app.db.repositories.llm_usage import LlmUsageRepository
     from app.db.repositories.users import UserRepository
@@ -117,6 +124,7 @@ def run_digest_cmd(
         clock = SystemClock()
         deps = Deps(db=db, settings=settings, clock=clock, email=get_email_sender(settings))
         deps.callbacks.append(UsageCallbackHandler(LlmUsageRepository(db, clock), settings))
+        deps.callbacks.extend(observability_callbacks(settings))
         checkpointer, checkpoint_client = create_checkpointer(settings)
         try:
             target = await UserRepository(db, clock).by_email(user)

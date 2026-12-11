@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Annotated, Literal
 
-from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 Env = Literal["development", "test", "production"]
@@ -67,6 +67,11 @@ class Settings(BaseSettings):
     analysis_concurrency: int = 5
     adzuna_daily_budget: int = 200
     worker_lock_ttl_seconds: int = 1800
+    # Cloud Run sets PORT; the worker then serves /healthz there. Unset locally = no server.
+    worker_health_port: int | None = Field(
+        default=None, validation_alias=AliasChoices("worker_health_port", "PORT")
+    )
+    worker_shutdown_seconds: float = 8.0
     ingest_on_start: bool = False
 
     # Email
@@ -86,6 +91,24 @@ class Settings(BaseSettings):
     otp_resend_cooldown_seconds: int = 60
     otp_max_requests_per_email_hour: int = 6
     otp_max_requests_per_ip_hour: int = 30
+    # "<per user>/<per IP>/<window minutes>"; 0 turns one side off (S61).
+    rate_limits: dict[str, str] = Field(
+        default_factory=lambda: {
+            "verify_code": "0/30/60",
+            "upload": "30/60/60",
+            "submit_job": "20/60/60",
+            "tailor": "30/60/60",
+            "run_now": "10/30/60",
+            "export": "10/30/60",
+        }
+    )
+    # Proxies in front of the API that append to X-Forwarded-For (Cloud Run: the web app's
+    # rewrite + Google's front end). 0 = ignore the header and use the peer address.
+    trusted_proxy_hops: int = 0
+    # Upload parsing limits (zip bombs, huge or slow PDFs).
+    parse_timeout_seconds: float = 30
+    max_pdf_pages: int = 30
+    max_docx_uncompressed_bytes: int = 50 * 1024 * 1024
     session_ttl_days: int = 30
     session_cookie_name: str = "jp_session"
     signed_link_ttl_days: int = 14
@@ -121,6 +144,7 @@ class Settings(BaseSettings):
     # Observability
     langsmith_tracing: bool = False
     langsmith_api_key: SecretStr | None = None
+    langsmith_project: str = "jobpilot"
 
     @field_validator("allowed_emails", "job_sources", "adzuna_countries", mode="before")
     @classmethod
@@ -128,6 +152,22 @@ class Settings(BaseSettings):
         if isinstance(v, str):
             return [p.strip().lower() for p in v.split(",") if p.strip()]
         return v
+
+    @model_validator(mode="after")
+    def _production_is_not_dev(self) -> "Settings":
+        """A production process must never start with the dev secrets or fake models."""
+        if self.env != "production":
+            return self
+        weak = [
+            name
+            for name in ("session_secret", "signing_secret", "otp_secret")
+            if getattr(self, name).get_secret_value().endswith("change-me")
+        ]
+        if weak:
+            raise ValueError(f"production needs real values for: {', '.join(weak)}")
+        if self.fake_llm:
+            raise ValueError("FAKE_LLM must be off in production")
+        return self
 
     @model_validator(mode="after")
     def _weights_sum_to_one(self) -> "Settings":
@@ -144,6 +184,11 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.env == "production"
+
+    @property
+    def uses_https(self) -> bool:
+        """Secure cookies and HSTS whenever the app is served over HTTPS (staging too)."""
+        return self.app_base_url.startswith("https://")
 
     @property
     def use_json_logs(self) -> bool:

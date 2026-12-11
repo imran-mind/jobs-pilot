@@ -36,5 +36,12 @@ def make_settings(**overrides: object) -> Settings:
         "log_level": "WARNING",
         "file_encryption_key": "kLkG5y8m4dX0O1hD7bN2Z6mY3QeR9tUvWxPzAaBcDeE=",
     }
+    if overrides.get("env") == "production":
+        base |= {
+            "fake_llm": False,
+            "session_secret": "s" * 32,
+            "signing_secret": "g" * 32,
+            "otp_secret": "o" * 32,
+        }
     base.update(overrides)
     return Settings(_env_file=None, **base)  # type: ignore[call-arg]

@@ -97,4 +97,4 @@ Base path: `/api/v1`. JSON only (except uploads and file downloads). The FastAPI
 ### Usage
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/usage?range=month` | LLM cost summary per graph for the user. |
+| GET | `/usage?range=month` | This user's LLM usage since the start of their current month (in their timezone). `UsageOut { range, since, calls, input_tokens, output_tokens, cost_usd, by_graph: [{ graph, calls, input_tokens, output_tokens, cost_usd, models: [{ model, ... }] }] }`, most expensive first; calls with no graph count as `other`. Only `month` for now (422 otherwise). Operators: `python -m app.cli usage report --days 30` covers all users. |

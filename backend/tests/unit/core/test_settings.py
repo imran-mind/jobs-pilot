@@ -27,3 +27,15 @@ def test_settings_reject_unknown_env_value(monkeypatch: pytest.MonkeyPatch) -> N
     monkeypatch.setenv("ENV", "staging")
     with pytest.raises(ValidationError):
         Settings(_env_file=None)  # type: ignore[call-arg]
+
+
+def test_production_refuses_dev_secrets_and_fake_llm() -> None:
+    from pydantic import SecretStr
+
+    with pytest.raises(ValidationError) as exc:
+        Settings(_env_file=None, env="production")  # type: ignore[call-arg]
+    assert "session_secret, signing_secret, otp_secret" in str(exc.value)
+    real = {k: SecretStr("x" * 32) for k in ("session_secret", "signing_secret", "otp_secret")}
+    assert Settings(_env_file=None, env="production", fake_llm=False, **real).env == "production"  # type: ignore[call-arg, arg-type]
+    with pytest.raises(ValidationError, match="FAKE_LLM"):
+        Settings(_env_file=None, env="production", fake_llm=True, **real)  # type: ignore[call-arg, arg-type]

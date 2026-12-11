@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  formatUsd,
+  usageGraphLabel,
+  usageLine,
   formatClock,
   formatLocalDate,
   formatLocalTime,
@@ -61,5 +64,17 @@ describe("initials", () => {
   it("uses name or email", () => {
     expect(initials("Ravi Menon")).toBe("RM");
     expect(initials(null, "ravi.menon@example.com")).toBe("RM");
+  });
+});
+
+describe("usage", () => {
+  it("formats dollars for the settings line", () => {
+    expect(formatUsd(0)).toBe("$0.00");
+    expect(formatUsd(0.004)).toBe("<$0.01");
+    expect(formatUsd(0.005)).toBe("$0.01");
+    expect(formatUsd(12.345)).toBe("$12.35");
+    expect(usageLine(0.4312)).toBe("This month: $0.43 in AI usage");
+    expect(usageGraphLabel("tailoring")).toBe("Tailored resumes");
+    expect(usageGraphLabel("something_new")).toBe("Other");
   });
 });

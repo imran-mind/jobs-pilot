@@ -18,6 +18,10 @@ test("settings: pause and resume, export my data, delete account signs out", asy
   await status.getByRole("button", { name: "Resume" }).click();
   await expect(status).toContainText("Your agent is active");
 
+  await expect(page.getByTestId("usage-line")).toHaveText(
+    /^This month: (\$\d+\.\d{2}|<\$0\.01) in AI usage$/,
+  );
+
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     page.getByRole("link", { name: "Export (JSON)" }).click(),

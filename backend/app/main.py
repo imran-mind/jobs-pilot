@@ -16,6 +16,8 @@ from app.core.clock import Clock, SystemClock
 from app.core.errors import install_error_handlers
 from app.core.logging import RequestIdMiddleware, configure_logging
 from app.core.origin import OriginCheckMiddleware
+from app.core.security_headers import SecurityHeadersMiddleware
+from app.core.tracing import observability_callbacks
 from app.db.client import create_client, database
 from app.db.indexes import apply_indexes
 from app.db.repositories.llm_usage import LlmUsageRepository
@@ -67,6 +69,7 @@ def create_app(
             deps.callbacks.append(
                 UsageCallbackHandler(LlmUsageRepository(app.state.db, app.state.clock), settings)
             )
+            deps.callbacks.extend(observability_callbacks(settings))
             app.state.deps = deps
             if scheduler is None:
                 app.state.scheduler = DbDigestScheduler(app.state.db, app.state.clock, settings)
@@ -96,6 +99,7 @@ def create_app(
     app.state.scheduler = scheduler or NoopScheduler()
     app.add_middleware(OriginCheckMiddleware, allowed_origin=settings.app_base_url)
     app.add_middleware(RequestIdMiddleware)
+    app.add_middleware(SecurityHeadersMiddleware, hsts=settings.uses_https)
     install_error_handlers(app)
     app.include_router(build_router(settings))
     return app

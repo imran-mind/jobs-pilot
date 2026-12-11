@@ -143,6 +143,12 @@ Implementation notes:
 
 Scheduling (`app/worker/scheduling.py`): each active user's next slot is stored on the user (`agent.next_run_at` = delivery − 45 min, computed with zoneinfo for daily / weekdays / weekly-Monday). Activate, resume, preferences and timezone changes reschedule from the API; pause clears it. The worker's `digest_tick` (every minute) resumes expired pauses, then claims due users with a compare-and-set that moves them to their next slot, so two workers never run the same digest. A run more than 6 h late (worker down) is skipped, not sent late. On start the worker reschedules everyone.
 
+## 7a. Observability (S63)
+
+- **Tracing (optional, off by default).** Set `LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY` (project: `LANGSMITH_PROJECT`, default `jobpilot`). `app/core/tracing.py` adds an explicit `LangChainTracer` to the graph callbacks; LangChain's env-driven tracer is always forced off, and the tracer's client replaces `user_id` in run metadata with `user_hash` (HMAC-SHA256 with `SIGNING_SECRET`, 16 hex chars). `run_id` and `graph` are sent as is. Prompts are already PII-stripped (rule 6).
+- **`python -m app.cli runs show <run_id>`** prints the run's graph, status, last step, error, stats and every LLM call for that run in order (node, model, tokens, latency, cost) with the total.
+- **Log redaction.** A structlog processor (`app/core/redact.py`) replaces email addresses with `[email]` and phone numbers (10–15 digits) with `[phone]` in every log event, nested values and exceptions included. IDs, hashes and ISO dates are left alone.
+
 ## 8. Testing agents
 
 See `docs/testing.md` §Agents. In short: unit-test each node with fake deps; integration-test each compiled graph with `FAKE_LLM=1` and a real MongoDB; opt-in live evals for prompt quality.
