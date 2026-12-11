@@ -179,7 +179,8 @@ def test_every_user_owned_collection_is_registered() -> None:
     owned = {
         cls.collection_name
         for cls in _subclasses(BaseRepository)
-        if getattr(cls, "model", None) is not None
+        if cls.__module__.startswith("app.")  # not test-only repositories
+        and getattr(cls, "model", None) is not None
         and ({"user_id", "submitted_by"} & set(cls.model.model_fields))
     }
     owned |= {
