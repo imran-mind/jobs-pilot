@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { ONBOARDED, loginAs } from "./helpers/auth";
+import { ONBOARDED, RAVI, loginAs } from "./helpers/auth";
 
 test("signed-in user sees the app shell", async ({ page }) => {
   await page.goto("/sign-in");
@@ -15,4 +15,22 @@ test("signed-in user sees the app shell", async ({ page }) => {
     "aria-current",
     "page",
   );
+});
+
+test("app pages send users who haven't finished onboarding to their step", async ({ page }) => {
+  await page.goto("/sign-in");
+  await loginAs(page, RAVI);
+  await page.goto("/matches");
+  await expect(page).toHaveURL(/\/onboarding\/upload$/);
+});
+
+test("account menu signs out", async ({ page }) => {
+  await page.goto("/sign-in");
+  await loginAs(page, ONBOARDED);
+  await page.goto("/matches");
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/sign-in$/);
+  await page.goto("/settings");
+  await expect(page).toHaveURL(/\/sign-in$/);
 });

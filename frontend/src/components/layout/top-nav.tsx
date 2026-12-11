@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { AccountMenu } from "@/components/layout/account-menu";
 import { cn } from "@/lib/utils";
 
 export const NAV_LINKS = [
@@ -12,7 +13,7 @@ export const NAV_LINKS = [
   { href: "/settings", label: "Settings" },
 ] as const;
 
-export function TopNav({ initials }: { initials: string }) {
+export function TopNav({ initials, email }: { initials: string; email?: string }) {
   const pathname = usePathname();
   return (
     <header className="border-b">
@@ -42,13 +43,7 @@ export function TopNav({ initials }: { initials: string }) {
             );
           })}
         </ul>
-        <span
-          aria-label="Your account"
-          role="img"
-          className="bg-muted flex size-9 shrink-0 items-center justify-center rounded-full text-[13px] font-medium"
-        >
-          {initials}
-        </span>
+        <AccountMenu initials={initials} email={email} />
       </nav>
     </header>
   );

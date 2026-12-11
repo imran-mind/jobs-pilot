@@ -45,6 +45,8 @@ type UnauthorizedHandler = () => void;
 
 let onUnauthorized: UnauthorizedHandler = () => {
   if (typeof window !== "undefined" && !window.location.pathname.startsWith("/sign-in")) {
+    // Outside React (no router here): a full navigation also clears client state.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/sign-in");
   }
 };
@@ -63,7 +65,12 @@ const unauthorizedMiddleware: Middleware = {
 
 /** Paths in schema.d.ts already include `/api/v1`, so the base is just the origin. */
 export function makeApiClient(baseUrl = "") {
-  const client = createClient<paths>({ baseUrl, credentials: "include" });
+  const client = createClient<paths>({
+    baseUrl,
+    credentials: "include",
+    // Resolve fetch at call time so test interceptors (MSW) and polyfills apply.
+    fetch: (request: Request) => globalThis.fetch(request),
+  });
   client.use(unauthorizedMiddleware);
   return client;
 }
