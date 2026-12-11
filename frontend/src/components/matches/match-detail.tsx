@@ -48,7 +48,13 @@ export function breakdownRows(m: MatchDetailData): { label: string; value: strin
   const where = ["location", "work_mode", "salary"]
     .filter((k) => k in m.filters)
     .map((k) => m.filters[k]);
-  if (where.length) {
+  const failed = Object.keys(m.filters).filter((k) => m.filters[k] === "fail");
+  if (failed.length) {
+    rows.push({
+      label: "Your filters",
+      value: `Outside: ${failed.map((k) => m.filter_notes[k] ?? k.replace("_", " ")).join("; ")}`,
+    });
+  } else if (where.length) {
     const unknown = where.includes("unknown");
     const note = m.filter_notes.salary ?? m.filter_notes.location;
     rows.push({
