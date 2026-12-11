@@ -13,6 +13,7 @@ cli = typer.Typer(no_args_is_help=True, help="JobPilot backend CLI")
 
 def _register_subcommands() -> None:
     from app.cli.boards import boards_cli
+    from app.cli.doctor import doctor
     from app.cli.email_preview import email_preview_cli
     from app.cli.runs import runs_cli
     from app.cli.usage import usage_cli
@@ -21,6 +22,7 @@ def _register_subcommands() -> None:
     cli.add_typer(email_preview_cli, name="email-preview")
     cli.add_typer(usage_cli, name="usage")
     cli.add_typer(runs_cli, name="runs")
+    cli.command("doctor")(doctor)
 
 
 _register_subcommands()
