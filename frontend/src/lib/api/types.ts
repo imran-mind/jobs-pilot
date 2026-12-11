@@ -22,3 +22,6 @@ export type MatchStatus = MatchCard["status"];
 export type MatchStatusIn = Schemas["MatchStatusIn"]["status"];
 export type FeedbackIn = Schemas["FeedbackIn"];
 export type Feedback = Schemas["FeedbackOut"];
+export type TailoredResume = Schemas["TailoredResumeOut"];
+export type FeedbackKind = FeedbackIn["kind"];
+export type FeedbackReason = NonNullable<FeedbackIn["reason"]>;

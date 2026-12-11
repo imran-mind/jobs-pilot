@@ -28,6 +28,7 @@ DIGEST_USERS = (
     "digest.mobile.ravi@example.com",
     "matches.ravi@example.com",
     "matches.mobile.ravi@example.com",
+    "tailor.ravi@example.com",
 )
 
 
