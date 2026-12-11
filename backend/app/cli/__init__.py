@@ -39,6 +39,15 @@ def openapi() -> None:
     sys.stdout.write(json.dumps(app.openapi(), indent=2, sort_keys=True) + "\n")
 
 
+@cli.command("seed")
+def seed(target: str = typer.Argument("dev", help="dev | e2e")) -> None:
+    """Seed the database with the fictional persona. `e2e` drops the database first."""
+    from app.cli.seed.runner import run_seed
+
+    asyncio.run(run_seed(get_settings(), target))
+    typer.echo(f"seeded {target}")
+
+
 def main() -> None:
     cli()
 
