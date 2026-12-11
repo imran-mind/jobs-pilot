@@ -1,0 +1,325 @@
+# Tech-first skills taxonomy: canonical name, aliases, category.
+# canonical id = lowercase name; aliases match case-insensitively.
+- {name: "Java", aliases: ["java8", "java 8", "java 11", "java 17", "core java"], category: language}
+- {name: "Python", aliases: ["python3", "py"], category: language}
+- {name: "Go", aliases: ["golang"], category: language}
+- {name: "JavaScript", aliases: ["js", "ecmascript", "es6"], category: language}
+- {name: "TypeScript", aliases: ["ts"], category: language}
+- {name: "C", aliases: [], category: language}
+- {name: "C++", aliases: ["cpp", "c plus plus"], category: language}
+- {name: "C#", aliases: ["csharp", "c sharp"], category: language}
+- {name: "Rust", aliases: [], category: language}
+- {name: "Kotlin", aliases: [], category: language}
+- {name: "Scala", aliases: [], category: language}
+- {name: "Ruby", aliases: [], category: language}
+- {name: "PHP", aliases: [], category: language}
+- {name: "Swift", aliases: [], category: language}
+- {name: "Objective-C", aliases: ["objc"], category: language}
+- {name: "Elixir", aliases: [], category: language}
+- {name: "Erlang", aliases: [], category: language}
+- {name: "Haskell", aliases: [], category: language}
+- {name: "Clojure", aliases: [], category: language}
+- {name: "R", aliases: ["r language"], category: language}
+- {name: "Julia", aliases: [], category: language}
+- {name: "Dart", aliases: [], category: language}
+- {name: "Perl", aliases: [], category: language}
+- {name: "Lua", aliases: [], category: language}
+- {name: "Bash", aliases: ["shell", "shell scripting", "bash scripting"], category: language}
+- {name: "PowerShell", aliases: [], category: language}
+- {name: "SQL", aliases: [], category: language}
+- {name: "PL/SQL", aliases: ["plsql"], category: language}
+- {name: "T-SQL", aliases: ["tsql"], category: language}
+- {name: "Groovy", aliases: [], category: language}
+- {name: "F#", aliases: ["fsharp"], category: language}
+- {name: "OCaml", aliases: [], category: language}
+- {name: "Zig", aliases: [], category: language}
+- {name: "Solidity", aliases: [], category: language}
+- {name: "MATLAB", aliases: [], category: language}
+- {name: "COBOL", aliases: [], category: language}
+- {name: "Fortran", aliases: [], category: language}
+- {name: "Assembly", aliases: ["asm"], category: language}
+- {name: "VHDL", aliases: [], category: language}
+- {name: "Verilog", aliases: [], category: language}
+- {name: "Spring Boot", aliases: ["springboot", "spring-boot"], category: backend_framework}
+- {name: "Spring", aliases: ["spring framework", "spring mvc"], category: backend_framework}
+- {name: "Hibernate", aliases: [], category: backend_framework}
+- {name: "Django", aliases: [], category: backend_framework}
+- {name: "Flask", aliases: [], category: backend_framework}
+- {name: "FastAPI", aliases: ["fast api"], category: backend_framework}
+- {name: "Express", aliases: ["express.js", "expressjs"], category: backend_framework}
+- {name: "NestJS", aliases: ["nest.js"], category: backend_framework}
+- {name: "Node.js", aliases: ["node", "nodejs", "node js"], category: backend_framework}
+- {name: "Ruby on Rails", aliases: ["rails", "ror"], category: backend_framework}
+- {name: "Laravel", aliases: [], category: backend_framework}
+- {name: "Symfony", aliases: [], category: backend_framework}
+- {name: "ASP.NET", aliases: ["asp.net core", ".net core", "dotnet core"], category: backend_framework}
+- {name: ".NET", aliases: ["dotnet", ".net framework"], category: backend_framework}
+- {name: "Gin", aliases: [], category: backend_framework}
+- {name: "Fiber", aliases: [], category: backend_framework}
+- {name: "Phoenix", aliases: [], category: backend_framework}
+- {name: "Ktor", aliases: [], category: backend_framework}
+- {name: "Micronaut", aliases: [], category: backend_framework}
+- {name: "Quarkus", aliases: [], category: backend_framework}
+- {name: "Vert.x", aliases: ["vertx"], category: backend_framework}
+- {name: "Akka", aliases: [], category: backend_framework}
+- {name: "Play Framework", aliases: [], category: backend_framework}
+- {name: "Celery", aliases: [], category: backend_framework}
+- {name: "Sidekiq", aliases: [], category: backend_framework}
+- {name: "GraphQL", aliases: ["graph ql"], category: backend_framework}
+- {name: "gRPC", aliases: ["grpc"], category: backend_framework}
+- {name: "REST", aliases: ["rest api", "restful", "restful apis", "rest apis"], category: backend_framework}
+- {name: "tRPC", aliases: [], category: backend_framework}
+- {name: "WebSockets", aliases: ["websocket"], category: backend_framework}
+- {name: "OpenAPI", aliases: ["swagger"], category: backend_framework}
+- {name: "Protobuf", aliases: ["protocol buffers"], category: backend_framework}
+- {name: "React", aliases: ["react.js", "reactjs"], category: frontend}
+- {name: "Next.js", aliases: ["nextjs"], category: frontend}
+- {name: "Vue.js", aliases: ["vue", "vuejs"], category: frontend}
+- {name: "Nuxt", aliases: ["nuxt.js"], category: frontend}
+- {name: "Angular", aliases: ["angularjs", "angular.js"], category: frontend}
+- {name: "Svelte", aliases: ["sveltekit"], category: frontend}
+- {name: "Redux", aliases: [], category: frontend}
+- {name: "MobX", aliases: [], category: frontend}
+- {name: "HTML", aliases: ["html5"], category: frontend}
+- {name: "CSS", aliases: ["css3"], category: frontend}
+- {name: "Sass", aliases: ["scss"], category: frontend}
+- {name: "Tailwind CSS", aliases: ["tailwind"], category: frontend}
+- {name: "Bootstrap", aliases: [], category: frontend}
+- {name: "jQuery", aliases: [], category: frontend}
+- {name: "Webpack", aliases: [], category: frontend}
+- {name: "Vite", aliases: [], category: frontend}
+- {name: "Babel", aliases: [], category: frontend}
+- {name: "Storybook", aliases: [], category: frontend}
+- {name: "React Native", aliases: [], category: frontend}
+- {name: "Flutter", aliases: [], category: frontend}
+- {name: "SwiftUI", aliases: [], category: frontend}
+- {name: "Jetpack Compose", aliases: [], category: frontend}
+- {name: "Electron", aliases: [], category: frontend}
+- {name: "Three.js", aliases: ["threejs"], category: frontend}
+- {name: "D3.js", aliases: ["d3"], category: frontend}
+- {name: "Material UI", aliases: ["mui"], category: frontend}
+- {name: "shadcn/ui", aliases: ["shadcn"], category: frontend}
+- {name: "TanStack Query", aliases: ["react query"], category: frontend}
+- {name: "Zustand", aliases: [], category: frontend}
+- {name: "Remix", aliases: [], category: frontend}
+- {name: "Astro", aliases: [], category: frontend}
+- {name: "Web Components", aliases: [], category: frontend}
+- {name: "PostgreSQL", aliases: ["postgres", "psql", "postgre"], category: database}
+- {name: "MySQL", aliases: [], category: database}
+- {name: "MariaDB", aliases: [], category: database}
+- {name: "SQLite", aliases: [], category: database}
+- {name: "Oracle", aliases: ["oracle db", "oracle database"], category: database}
+- {name: "SQL Server", aliases: ["mssql", "microsoft sql server"], category: database}
+- {name: "MongoDB", aliases: ["mongo"], category: database}
+- {name: "Redis", aliases: [], category: database}
+- {name: "Cassandra", aliases: ["apache cassandra"], category: database}
+- {name: "DynamoDB", aliases: [], category: database}
+- {name: "Elasticsearch", aliases: ["elastic search", "elastic"], category: database}
+- {name: "OpenSearch", aliases: [], category: database}
+- {name: "Neo4j", aliases: [], category: database}
+- {name: "CockroachDB", aliases: [], category: database}
+- {name: "ClickHouse", aliases: [], category: database}
+- {name: "Snowflake", aliases: [], category: database}
+- {name: "BigQuery", aliases: [], category: database}
+- {name: "Redshift", aliases: [], category: database}
+- {name: "Couchbase", aliases: [], category: database}
+- {name: "CouchDB", aliases: [], category: database}
+- {name: "Firebase", aliases: ["firestore"], category: database}
+- {name: "Supabase", aliases: [], category: database}
+- {name: "InfluxDB", aliases: [], category: database}
+- {name: "TimescaleDB", aliases: [], category: database}
+- {name: "ScyllaDB", aliases: [], category: database}
+- {name: "HBase", aliases: [], category: database}
+- {name: "Memcached", aliases: [], category: database}
+- {name: "Pinecone", aliases: [], category: database}
+- {name: "Weaviate", aliases: [], category: database}
+- {name: "Milvus", aliases: [], category: database}
+- {name: "pgvector", aliases: [], category: database}
+- {name: "Vitess", aliases: [], category: database}
+- {name: "TiDB", aliases: [], category: database}
+- {name: "Aurora", aliases: ["amazon aurora"], category: database}
+- {name: "Cosmos DB", aliases: ["cosmosdb"], category: database}
+- {name: "Spanner", aliases: ["cloud spanner"], category: database}
+- {name: "Kafka", aliases: ["apache kafka"], category: messaging}
+- {name: "RabbitMQ", aliases: ["rabbit mq"], category: messaging}
+- {name: "ActiveMQ", aliases: [], category: messaging}
+- {name: "Amazon SQS", aliases: ["sqs"], category: messaging}
+- {name: "Amazon SNS", aliases: ["sns"], category: messaging}
+- {name: "Google Pub/Sub", aliases: ["pubsub", "pub/sub"], category: messaging}
+- {name: "NATS", aliases: [], category: messaging}
+- {name: "Pulsar", aliases: ["apache pulsar"], category: messaging}
+- {name: "Kinesis", aliases: ["amazon kinesis"], category: messaging}
+- {name: "Event-driven architecture", aliases: ["event driven", "event-driven"], category: messaging}
+- {name: "ZeroMQ", aliases: ["zmq"], category: messaging}
+- {name: "Temporal", aliases: [], category: messaging}
+- {name: "Airflow", aliases: ["apache airflow"], category: messaging}
+- {name: "Spark", aliases: ["apache spark", "pyspark"], category: messaging}
+- {name: "Flink", aliases: ["apache flink"], category: messaging}
+- {name: "Hadoop", aliases: [], category: messaging}
+- {name: "Hive", aliases: [], category: messaging}
+- {name: "Beam", aliases: ["apache beam"], category: messaging}
+- {name: "dbt", aliases: [], category: messaging}
+- {name: "Kafka Streams", aliases: [], category: messaging}
+- {name: "Debezium", aliases: [], category: messaging}
+- {name: "Change Data Capture", aliases: ["cdc"], category: messaging}
+- {name: "AWS", aliases: ["amazon web services"], category: cloud}
+- {name: "GCP", aliases: ["google cloud", "google cloud platform"], category: cloud}
+- {name: "Azure", aliases: ["microsoft azure"], category: cloud}
+- {name: "EC2", aliases: [], category: cloud}
+- {name: "S3", aliases: ["amazon s3"], category: cloud}
+- {name: "Lambda", aliases: ["aws lambda"], category: cloud}
+- {name: "ECS", aliases: [], category: cloud}
+- {name: "EKS", aliases: [], category: cloud}
+- {name: "Fargate", aliases: [], category: cloud}
+- {name: "CloudFormation", aliases: [], category: cloud}
+- {name: "CloudFront", aliases: [], category: cloud}
+- {name: "IAM", aliases: [], category: cloud}
+- {name: "Cloud Run", aliases: [], category: cloud}
+- {name: "GKE", aliases: [], category: cloud}
+- {name: "App Engine", aliases: [], category: cloud}
+- {name: "Cloud Functions", aliases: [], category: cloud}
+- {name: "AKS", aliases: [], category: cloud}
+- {name: "Heroku", aliases: [], category: cloud}
+- {name: "Vercel", aliases: [], category: cloud}
+- {name: "Netlify", aliases: [], category: cloud}
+- {name: "DigitalOcean", aliases: [], category: cloud}
+- {name: "Cloudflare", aliases: [], category: cloud}
+- {name: "Serverless", aliases: [], category: cloud}
+- {name: "OpenStack", aliases: [], category: cloud}
+- {name: "Docker", aliases: [], category: devops}
+- {name: "Kubernetes", aliases: ["k8s", "kube"], category: devops}
+- {name: "Helm", aliases: [], category: devops}
+- {name: "Terraform", aliases: [], category: devops}
+- {name: "Pulumi", aliases: [], category: devops}
+- {name: "Ansible", aliases: [], category: devops}
+- {name: "Chef", aliases: [], category: devops}
+- {name: "Puppet", aliases: [], category: devops}
+- {name: "Jenkins", aliases: [], category: devops}
+- {name: "GitHub Actions", aliases: [], category: devops}
+- {name: "GitLab CI", aliases: ["gitlab-ci"], category: devops}
+- {name: "CircleCI", aliases: [], category: devops}
+- {name: "Argo CD", aliases: ["argocd"], category: devops}
+- {name: "Spinnaker", aliases: [], category: devops}
+- {name: "Prometheus", aliases: [], category: devops}
+- {name: "Grafana", aliases: [], category: devops}
+- {name: "Datadog", aliases: [], category: devops}
+- {name: "New Relic", aliases: [], category: devops}
+- {name: "Splunk", aliases: [], category: devops}
+- {name: "ELK", aliases: ["elk stack"], category: devops}
+- {name: "OpenTelemetry", aliases: ["otel"], category: devops}
+- {name: "Jaeger", aliases: [], category: devops}
+- {name: "Istio", aliases: [], category: devops}
+- {name: "Envoy", aliases: [], category: devops}
+- {name: "Linkerd", aliases: [], category: devops}
+- {name: "Nginx", aliases: [], category: devops}
+- {name: "HAProxy", aliases: [], category: devops}
+- {name: "Consul", aliases: [], category: devops}
+- {name: "Vault", aliases: ["hashicorp vault"], category: devops}
+- {name: "Linux", aliases: [], category: devops}
+- {name: "Git", aliases: [], category: devops}
+- {name: "CI/CD", aliases: ["ci cd", "continuous integration", "continuous delivery"], category: devops}
+- {name: "Infrastructure as Code", aliases: ["iac"], category: devops}
+- {name: "Site Reliability Engineering", aliases: ["sre"], category: devops}
+- {name: "Observability", aliases: [], category: devops}
+- {name: "Monitoring", aliases: [], category: devops}
+- {name: "Incident management", aliases: ["on-call", "oncall"], category: devops}
+- {name: "Machine Learning", aliases: ["ml"], category: data_ml}
+- {name: "Deep Learning", aliases: ["dl"], category: data_ml}
+- {name: "TensorFlow", aliases: [], category: data_ml}
+- {name: "PyTorch", aliases: ["torch"], category: data_ml}
+- {name: "scikit-learn", aliases: ["sklearn"], category: data_ml}
+- {name: "Pandas", aliases: [], category: data_ml}
+- {name: "NumPy", aliases: [], category: data_ml}
+- {name: "Keras", aliases: [], category: data_ml}
+- {name: "XGBoost", aliases: [], category: data_ml}
+- {name: "LightGBM", aliases: [], category: data_ml}
+- {name: "Hugging Face", aliases: ["huggingface", "transformers"], category: data_ml}
+- {name: "LangChain", aliases: [], category: data_ml}
+- {name: "LangGraph", aliases: [], category: data_ml}
+- {name: "LLMs", aliases: ["llm", "large language models"], category: data_ml}
+- {name: "NLP", aliases: ["natural language processing"], category: data_ml}
+- {name: "Computer Vision", aliases: ["cv"], category: data_ml}
+- {name: "MLOps", aliases: [], category: data_ml}
+- {name: "MLflow", aliases: [], category: data_ml}
+- {name: "Kubeflow", aliases: [], category: data_ml}
+- {name: "SageMaker", aliases: [], category: data_ml}
+- {name: "Vertex AI", aliases: [], category: data_ml}
+- {name: "Data Engineering", aliases: [], category: data_ml}
+- {name: "ETL", aliases: ["elt"], category: data_ml}
+- {name: "Data Modeling", aliases: ["data modelling"], category: data_ml}
+- {name: "Data Warehousing", aliases: [], category: data_ml}
+- {name: "Tableau", aliases: [], category: data_ml}
+- {name: "Power BI", aliases: ["powerbi"], category: data_ml}
+- {name: "Looker", aliases: [], category: data_ml}
+- {name: "Jupyter", aliases: [], category: data_ml}
+- {name: "Statistics", aliases: [], category: data_ml}
+- {name: "A/B Testing", aliases: ["ab testing", "experimentation"], category: data_ml}
+- {name: "RAG", aliases: ["retrieval augmented generation"], category: data_ml}
+- {name: "Vector Search", aliases: ["vector databases"], category: data_ml}
+- {name: "Prompt Engineering", aliases: [], category: data_ml}
+- {name: "Recommendation Systems", aliases: ["recommender systems"], category: data_ml}
+- {name: "Microservices", aliases: ["microservice", "micro-services"], category: practice}
+- {name: "System Design", aliases: ["systems design"], category: practice}
+- {name: "Distributed Systems", aliases: [], category: practice}
+- {name: "Domain-Driven Design", aliases: ["ddd"], category: practice}
+- {name: "Event Sourcing", aliases: [], category: practice}
+- {name: "CQRS", aliases: [], category: practice}
+- {name: "Test-Driven Development", aliases: ["tdd"], category: practice}
+- {name: "Unit Testing", aliases: [], category: practice}
+- {name: "Integration Testing", aliases: [], category: practice}
+- {name: "Contract Testing", aliases: ["contract tests"], category: practice}
+- {name: "Performance Tuning", aliases: ["performance optimization"], category: practice}
+- {name: "Caching", aliases: [], category: practice}
+- {name: "Concurrency", aliases: ["multithreading"], category: practice}
+- {name: "Algorithms", aliases: [], category: practice}
+- {name: "Data Structures", aliases: [], category: practice}
+- {name: "Object-Oriented Design", aliases: ["oop", "ood"], category: practice}
+- {name: "Design Patterns", aliases: [], category: practice}
+- {name: "API Design", aliases: [], category: practice}
+- {name: "Security", aliases: ["application security", "appsec"], category: practice}
+- {name: "OAuth", aliases: ["oauth2"], category: practice}
+- {name: "Authentication", aliases: [], category: practice}
+- {name: "Payments", aliases: ["payment systems"], category: practice}
+- {name: "Fintech", aliases: [], category: practice}
+- {name: "E-commerce", aliases: ["ecommerce"], category: practice}
+- {name: "Agile", aliases: ["scrum"], category: practice}
+- {name: "Code Review", aliases: [], category: practice}
+- {name: "Mentoring", aliases: ["mentorship"], category: practice}
+- {name: "Technical Leadership", aliases: ["tech lead"], category: practice}
+- {name: "Architecture", aliases: ["software architecture"], category: practice}
+- {name: "Scalability", aliases: [], category: practice}
+- {name: "High Availability", aliases: [], category: practice}
+- {name: "Low Latency", aliases: [], category: practice}
+- {name: "Reliability", aliases: [], category: practice}
+- {name: "Idempotency", aliases: [], category: practice}
+- {name: "JUnit", aliases: [], category: testing}
+- {name: "Mockito", aliases: [], category: testing}
+- {name: "pytest", aliases: [], category: testing}
+- {name: "Jest", aliases: [], category: testing}
+- {name: "Vitest", aliases: [], category: testing}
+- {name: "Cypress", aliases: [], category: testing}
+- {name: "Playwright", aliases: [], category: testing}
+- {name: "Selenium", aliases: [], category: testing}
+- {name: "Testcontainers", aliases: [], category: testing}
+- {name: "Postman", aliases: [], category: testing}
+- {name: "JMeter", aliases: [], category: testing}
+- {name: "Gatling", aliases: [], category: testing}
+- {name: "k6", aliases: [], category: testing}
+- {name: "Cucumber", aliases: [], category: testing}
+- {name: "Appium", aliases: [], category: testing}
+- {name: "Android", aliases: [], category: mobile}
+- {name: "iOS", aliases: [], category: mobile}
+- {name: "Xamarin", aliases: [], category: mobile}
+- {name: "Ionic", aliases: [], category: mobile}
+- {name: "Jira", aliases: [], category: tools}
+- {name: "Confluence", aliases: [], category: tools}
+- {name: "Figma", aliases: [], category: tools}
+- {name: "Linux Administration", aliases: [], category: tools}
+- {name: "Bazel", aliases: [], category: tools}
+- {name: "Gradle", aliases: [], category: tools}
+- {name: "Maven", aliases: [], category: tools}
+- {name: "npm", aliases: [], category: tools}
+- {name: "Yarn", aliases: [], category: tools}
+- {name: "pnpm", aliases: [], category: tools}
+- {name: "uv", aliases: [], category: tools}
+- {name: "Poetry", aliases: [], category: tools}

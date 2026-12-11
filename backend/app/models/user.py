@@ -25,6 +25,7 @@ class User(MongoModel):
     plan: Literal["early_access"] = "early_access"
     onboarding_step: OnboardingStep = "upload"
     empty_streak: int = 0
+    linkedin_url: str | None = None
 
 
 class Session(MongoModel):

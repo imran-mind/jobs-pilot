@@ -1,0 +1,102 @@
+{
+  "_match": "SDE III — Flipkart",
+  "contact": {
+    "name": "Ravi Menon",
+    "email": "ravi.menon@example.com",
+    "phone": "+91 98450 12345",
+    "location": "Bangalore, IN",
+    "linkedin_url": "linkedin.com/in/ravi-menon-example"
+  },
+  "headline": "Senior Backend Engineer",
+  "summary": "Backend engineer with 7 years building high-throughput payment and order systems in Java, Python and Go. I like owning services end to end, from design to on-call.",
+  "experiences": [
+    {
+      "company": "Flipkart",
+      "title": "SDE III",
+      "start": "2022-03",
+      "end": null,
+      "location": "Bangalore",
+      "bullets": [
+        "Built idempotent payment-status consumers on Kafka, cutting duplicate refunds by 38%",
+        "Led migration of the order service from a monolith to 6 Spring Boot microservices on Kubernetes",
+        "Reduced p99 checkout latency from 420 ms to 180 ms with Redis caching and query tuning",
+        "Mentored 4 engineers and ran the team's on-call rotation"
+      ],
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "Kafka",
+        "Kubernetes",
+        "Redis",
+        "PostgreSQL"
+      ]
+    },
+    {
+      "company": "Razorpay",
+      "title": "Software Engineer II",
+      "start": "2019-07",
+      "end": "2022-02",
+      "location": "Bangalore",
+      "bullets": [
+        "Designed the settlement reconciliation pipeline in Python processing 2M transactions a day",
+        "Built REST and gRPC APIs in Go for merchant payouts",
+        "Introduced contract tests that cut integration bugs in releases by 30%"
+      ],
+      "skills": [
+        "Python",
+        "Go",
+        "gRPC",
+        "PostgreSQL",
+        "AWS",
+        "Docker"
+      ]
+    },
+    {
+      "company": "Infosys",
+      "title": "Software Engineer",
+      "start": "2017-06",
+      "end": "2019-06",
+      "location": "Mysore",
+      "bullets": [
+        "Maintained Java services for a banking client's loan origination system",
+        "Automated deployments with Jenkins and Ansible, cutting release time from 2 days to 4 hours"
+      ],
+      "skills": [
+        "Java",
+        "Jenkins",
+        "Ansible",
+        "Oracle"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "National Institute of Technology Calicut",
+      "degree": "B.Tech, Computer Science",
+      "start": "2013-01",
+      "end": "2017-01"
+    }
+  ],
+  "certifications": [
+    {
+      "name": "AWS Certified Developer – Associate",
+      "issuer": "Amazon Web Services",
+      "date": "2021-05"
+    }
+  ],
+  "skills": [
+    "Java",
+    "Python",
+    "Go",
+    "Spring Boot",
+    "Kafka",
+    "Kubernetes",
+    "Docker",
+    "Redis",
+    "PostgreSQL",
+    "AWS",
+    "gRPC",
+    "Microservices",
+    "System Design"
+  ]
+}

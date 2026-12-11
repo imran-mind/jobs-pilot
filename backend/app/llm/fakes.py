@@ -3,8 +3,9 @@
 Chat: `FakeChatModel.with_structured_output(Schema)` returns, in order of preference:
   1. an object registered in-process with `register_fixture(prompt_id, obj)` (tests),
   2. `<fixtures>/<prompt_id>/<input_hash>.json`,
-  3. `<fixtures>/<prompt_id>/default.json`,
-  4. a schema-valid object generated from the Pydantic model.
+  3. a fixture whose `"_match"` text appears in the prompt,
+  4. `<fixtures>/<prompt_id>/default.json`,
+  5. a schema-valid object generated from the Pydantic model.
 The prompt id comes from the call's `config["metadata"]["prompt_id"]`.
 
 Embeddings: hashed bag-of-words, L2-normalised, so the same text gives the same vector and texts
@@ -90,6 +91,23 @@ def generate_example(schema: type[BaseModel]) -> dict[str, Any]:
     return schema.model_validate(out).model_dump(mode="json")
 
 
+def _match_fixture(folder: Path, messages: Sequence[BaseMessage]) -> dict[str, Any] | None:
+    """Fixtures may declare `"_match": "text"` (or a list, all required) to be chosen when the
+    prompt contains that text. Keeps fixtures readable and robust to prompt wording changes."""
+    if not folder.is_dir():
+        return None
+    haystack = "\n".join(str(m.content) for m in messages)
+    for path in sorted(folder.glob("*.json")):
+        data: dict[str, Any] = json.loads(path.read_text())
+        needles = data.get("_match")
+        if needles is None:
+            continue
+        needles = [needles] if isinstance(needles, str) else needles
+        if all(n in haystack for n in needles):
+            return {k: v for k, v in data.items() if k != "_match"}
+    return None
+
+
 class FakeChatModel(BaseChatModel):
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
@@ -112,10 +130,17 @@ class FakeChatModel(BaseChatModel):
                 return value(messages)
             return value.model_dump(mode="json") if isinstance(value, BaseModel) else value
         folder = Path(self.fixtures_dir) / prompt_id
-        for candidate in (folder / f"{input_hash(messages)}.json", folder / "default.json"):
-            if candidate.is_file():
-                loaded: dict[str, Any] = json.loads(candidate.read_text())
-                return loaded
+        exact = folder / f"{input_hash(messages)}.json"
+        if exact.is_file():
+            loaded: dict[str, Any] = json.loads(exact.read_text())
+            return loaded
+        matched = _match_fixture(folder, messages)
+        if matched is not None:
+            return matched
+        default = folder / "default.json"
+        if default.is_file():
+            loaded = json.loads(default.read_text())
+            return loaded
         if self.schema_ is None:
             return {"text": "ok"}
         return generate_example(self.schema_)

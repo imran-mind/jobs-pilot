@@ -10,10 +10,15 @@ from app.config import Settings
 from app.core.clock import Clock
 from app.core.errors import UnauthorizedError
 from app.db.client import Db, get_db
+from app.db.files import FileStore, make_file_store
+from app.db.repositories.agent_runs import AgentRunRepository
+from app.db.repositories.documents import DocumentRepository
+from app.db.repositories.profiles import ProfileRepository
 from app.db.repositories.users import LoginCodeRepository, SessionRepository, UserRepository
 from app.email.base import EmailSender
 from app.models.user import User
 from app.services.auth import AuthService
+from app.services.profile import ProfileService
 
 
 def get_app_settings(request: Request) -> Settings:
@@ -78,3 +83,27 @@ def get_deps(request: Request) -> Deps:
 
 RunnerDep = Annotated[AgentRunner, Depends(get_runner)]
 AgentDeps = Annotated[Deps, Depends(get_deps)]
+
+
+def get_file_store(db: DbDep, settings: SettingsDep) -> FileStore:
+    key = settings.file_encryption_key
+    return make_file_store(db, key.get_secret_value() if key else None)
+
+
+FileStoreDep = Annotated[FileStore, Depends(get_file_store)]
+
+
+def get_profile_service(
+    db: DbDep, clock: ClockDep, runner: RunnerDep, deps: AgentDeps
+) -> ProfileService:
+    return ProfileService(
+        profiles=ProfileRepository(db, clock),
+        documents=DocumentRepository(db, clock),
+        runs=AgentRunRepository(db, clock),
+        runner=runner,
+        embeddings=deps.embeddings,
+        clock=clock,
+    )
+
+
+ProfileServiceDep = Annotated[ProfileService, Depends(get_profile_service)]

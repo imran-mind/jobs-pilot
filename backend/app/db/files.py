@@ -56,3 +56,13 @@ class FileStore:
             await self.bucket.delete(file_id)
         except NoFile:
             return
+
+
+def make_file_store(db: Db, key: str | None, bucket: str = "uploads") -> FileStore:
+    """FileStore that encrypts with Fernet when a key is configured (required in production)."""
+    if not key:
+        return FileStore(db, bucket)
+    from cryptography.fernet import Fernet
+
+    fernet = Fernet(key.encode())
+    return FileStore(db, bucket, encrypt=fernet.encrypt, decrypt=fernet.decrypt)

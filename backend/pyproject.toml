@@ -7,6 +7,7 @@ dependencies = [
     "apscheduler>=3.11.3",
     "cryptography>=51.0.1",
     "fastapi[standard]>=0.167.0",
+    "filetype>=1.2.0",
     "httpx>=0.29.0",
     "itsdangerous>=2.2.0",
     "jinja2>=3.1.6",
@@ -51,6 +52,7 @@ ignore = ["RUF001", "RUF002", "RUF003", "RUF012", "B008"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["T20"]
+"tests/fixtures/**" = ["E501"]
 
 [tool.mypy]
 python_version = "3.13"
