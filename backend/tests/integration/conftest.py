@@ -35,7 +35,33 @@ def mongo_uri() -> Iterator[str]:
     with container:
         host = container.get_container_host_ip()
         port = container.get_exposed_port(27017)
-        yield f"mongodb://{host}:{port}/?directConnection=true"
+        uri = f"mongodb://{host}:{port}/?directConnection=true"
+        _wait_for_search_service(uri)
+        yield uri
+
+
+def _wait_for_search_service(uri: str, max_wait: float = 180) -> None:
+    """Atlas Local accepts connections before its search service (mongot) is up."""
+    import time
+
+    from pymongo import MongoClient
+    from pymongo.errors import PyMongoError
+
+    client: MongoClient[dict[str, object]] = MongoClient(uri, serverSelectionTimeoutMS=5000)
+    deadline = time.monotonic() + max_wait
+    try:
+        while True:
+            try:
+                coll = client["jp_probe"]["probe"]
+                coll.insert_one({"probe": 1})
+                list(coll.list_search_indexes())
+                return
+            except PyMongoError:
+                if time.monotonic() > deadline:
+                    raise
+                time.sleep(1)
+    finally:
+        client.close()
 
 
 @pytest.fixture
@@ -79,9 +105,7 @@ async def app_client(test_settings: Settings, db: Db) -> AsyncIterator[httpx.Asy
             yield client
 
 
-async def wait_for_search_index(
-    db: Db, collection: str, name: str, max_wait: float = 120
-) -> None:
+async def wait_for_search_index(db: Db, collection: str, name: str, max_wait: float = 120) -> None:
     """Block until an Atlas search/vector index reports queryable."""
     async with asyncio.timeout(max_wait):
         while True:
