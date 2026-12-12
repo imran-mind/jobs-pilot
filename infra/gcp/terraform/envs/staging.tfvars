@@ -1,7 +1,7 @@
 # project_id and email_from are passed with -var or TF_VAR_*; they are not committed.
 env           = "staging"
 region        = "asia-south1"
-deploy_worker = false
+schedule_mode = "none"
 create_shared = false
 
 backend_env = {

@@ -101,7 +101,7 @@ resource "google_cloud_run_v2_service" "api" {
 }
 
 resource "google_cloud_run_v2_service" "worker" {
-  count               = var.deploy_services && var.deploy_worker ? 1 : 0
+  count               = var.deploy_services && var.schedule_mode == "worker" ? 1 : 0
   name                = "jobspilot-worker${local.suffix}"
   location            = var.region
   ingress             = "INGRESS_TRAFFIC_INTERNAL_ONLY"

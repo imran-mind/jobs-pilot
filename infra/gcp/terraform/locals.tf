@@ -43,5 +43,6 @@ locals {
     "sts.googleapis.com",
     "logging.googleapis.com",
     "monitoring.googleapis.com",
+    "cloudscheduler.googleapis.com",
   ]
 }

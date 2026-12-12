@@ -76,8 +76,30 @@ variable "api_min_instances" {
   default     = 0
 }
 
-variable "deploy_worker" {
-  description = "Run the always-on worker (APScheduler). It is the main fixed cost (~1 vCPU 24/7), so staging leaves it off and triggers runs by hand."
-  type        = bool
-  default     = true
+variable "schedule_mode" {
+  description = <<-EOT
+    How scheduled work (ingestion, daily digests, weekly insights) runs:
+    "scheduler" (default, free-tier friendly): Cloud Scheduler starts short Cloud Run jobs (`cli tick`, `cli run-ingest`); nothing runs between ticks.
+    "worker": the always-on APScheduler worker service (1 vCPU 24/7, roughly $50/month).
+    "none": nothing scheduled; run jobs by hand (staging).
+  EOT
+  type        = string
+  default     = "scheduler"
+
+  validation {
+    condition     = contains(["scheduler", "worker", "none"], var.schedule_mode)
+    error_message = "schedule_mode must be scheduler, worker or none."
+  }
+}
+
+variable "tick_schedule" {
+  description = "Cron (UTC) for `cli tick` (due digests + insights). Digests are claimed 45 min before delivery, so every 15 min is enough."
+  type        = string
+  default     = "*/15 * * * *"
+}
+
+variable "ingest_schedule" {
+  description = "Cron (UTC) for `cli run-ingest`."
+  type        = string
+  default     = "0 */3 * * *"
 }

@@ -157,4 +157,4 @@ All config is env-driven (`backend/.env`, `frontend/.env.local`; examples in `*.
 
 ## 8. Deployment (Phase 1)
 
-Docker images for `backend` (one image, two commands: `api`, `worker`) and `frontend`. MongoDB Atlas (M0/M10) for prod since vector search needs Atlas. Host: Google Cloud Run in a dedicated GCP project (api, worker, web as services; `db-init` as a job), images in Artifact Registry, secrets in Secret Manager, deploys from GitHub Actions via Workload Identity Federation. Steps and the image contract: `docs/deployment.md`.
+Docker images for `backend` (one image, two commands: `api`, `worker`) and `frontend`. MongoDB Atlas (M0/M10) for prod since vector search needs Atlas. Host: Google Cloud Run in a dedicated GCP project (api and web as services; scheduled work as Cloud Run jobs started by Cloud Scheduler via `cli tick` / `cli run-ingest`, or optionally the always-on worker; `db-init` as a job), images in Artifact Registry, secrets in Secret Manager, deploys from GitHub Actions via Workload Identity Federation. Steps and the image contract: `docs/deployment.md`.
