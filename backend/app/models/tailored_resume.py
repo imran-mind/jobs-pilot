@@ -59,6 +59,7 @@ IssueKind = Literal[
     "fact_mismatch",
     "unknown_experience",
     "unsupported_claim",
+    "length",  # outreach drafts (S68)
 ]
 
 

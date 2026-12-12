@@ -23,6 +23,7 @@ from app.models.digest import Digest
 from app.models.preferences import PreferencesContent
 from app.models.user import User
 from app.services import digest_email
+from app.services.skill_insights import SkillInsightService
 
 log = structlog.get_logger(__name__)
 
@@ -210,15 +211,21 @@ async def compose_email(state: DigestState, deps: Deps) -> DigestState:
         tailored += ready
         items.append(digest_email.digest_job(m, job, ready, links))
     first_name = (user.name or "").split(" ")[0] or None
+    day = date.fromisoformat(state["digest_date"])
+    gaps: list[str] = []
+    if day.weekday() == 0:  # Monday digest carries the weekly skill-gap insight (S69)
+        insight = await SkillInsightService(deps.db, deps.clock).for_week(uid, user.timezone)
+        gaps = [g.message for g in insight.gaps]
     email = digest_email.render_digest(
         first_name=first_name,
-        day=date.fromisoformat(state["digest_date"]),
+        day=day,
         jobs=items,
         jobs_checked=state.get("jobs_checked", 0),
         threshold=prefs.match_threshold,
         max_count=prefs.max_jobs_per_digest,
         tailored_count=tailored,
         links=links,
+        skill_gaps=gaps,
     )
     return {
         "email": {

@@ -44,6 +44,14 @@
 <p style="margin:0;font-size:14px;line-height:20px;color:#52525b;">{{ fewer_note }}</p>
 </td></tr>
 {% endif %}
+{% if skill_gaps %}
+<tr><td style="padding:24px 32px 0 32px;font-family:Inter,Helvetica,Arial,sans-serif;">
+<p style="margin:0 0 8px 0;font-size:15px;line-height:22px;font-weight:600;color:#18181b;">Skills worth a look this week</p>
+{% for line in skill_gaps %}
+<p style="margin:0 0 4px 0;font-size:14px;line-height:20px;color:#52525b;">{{ line }}</p>
+{% endfor %}
+</td></tr>
+{% endif %}
 <tr><td style="padding:24px 32px 28px 32px;font-family:Inter,Helvetica,Arial,sans-serif;">
 <p style="margin:0;font-size:13px;line-height:20px;color:#71717a;">
 <a href="{{ links.change_bar }}" style="color:#52525b;">Change match bar</a> &middot;

@@ -81,7 +81,7 @@ load_context ─▶ retrieve_candidates ─▶ apply_hard_filters ─▶ score_d
   - `seniority` 0–100: distance between profile seniority/years and JD seniority/min_years.
   - `domain` 0–100: overlap of domains.
   - `semantic` 0–100: cosine similarity rescaled.
-  - `base = 0.45*skills + 0.2*seniority + 0.15*domain + 0.2*semantic` (weights in config).
+  - `base = 0.45*skills + 0.2*seniority + 0.15*domain + 0.2*semantic` (default weights in config). Once a user has enough feedback (≥6 usable ratings, ≥2 each way), `load_context` puts their learned weights in state instead (`app/services/learning.py`): a ridge fit of liked/passed on the four components gives target weights; each weight moves toward them by at most ±0.10, scaled by confidence (full at 30 ratings), and every change is explained in Settings. Location, salary and company reasons don't train weights; 'company' reasons produce exclusion suggestions the user confirms. `make eval-feedback` checks precision@75 before/after on `tests/evals/feedback/labelled.jsonl` (synthetic).
 - `shortlist`: keep top M (default 25) by `base` that are within 15 points of the threshold or above.
 - `llm_assess`: `reasoning` model with scrubbed profile summary + JD analysis → `Assessment {requirements: [{text, kind, status, evidence_ids}], why_fits: [≤3], gaps: [≤2], adjustment: int (-15..+10)}`. The LLM may only adjust, never set, the score. Evidence IDs must exist in the profile; invalid IDs are dropped.
 - `finalize_scores`: `score = clamp(base + adjustment)`; stale jobs −10.
@@ -122,6 +122,16 @@ Implementation notes:
 - Code checks live in `app/services/grounding.py`. Besides the four checks above, a skill named in a line must appear in the items it cites (or the cited role's skill list), which catches claims borrowed from a different bullet. The judge runs only when the code checks pass.
 - `select_evidence` = 0.7 × keyword score (must-have skills, nice-to-haves, responsibility words) + 0.3 × embedding similarity. `tailor_max_attempts` (2) and `tailor_evidence_items` (12) are settings.
 - The adversarial table in `tests/unit/services/test_grounding.py` must never shrink.
+
+### 6a. Outreach drafts graph (`outreach`, S68)
+`load_inputs → select_evidence (shared with tailoring) → draft → verify ─pass→ save`; on failure it retries up to `tailor_max_attempts`, then `give_up`.
+- Prompt `outreach/draft` (v1, `rewrite` role) returns a cover letter (paragraphs of `SourcedLine`) and a LinkedIn note. Every sentence cites profile ids or `"job"`.
+- `verify` reuses `grounding.check_line` for every sentence, adds length checks (note ≤ 300 characters, letter ≤ 250 words and ≥ 3 sentences), then runs the `tailoring/judge` prompt.
+- There is no untailored fallback for a letter: `give_up` stores `failed` with no text, and the UI says so.
+- Runs only when the user turned on `outreach_drafts_enabled`. We never send anything; the UI only copies to the clipboard (rule 3).
+
+### 6b. Instant alerts (S70, no graph of its own)
+After each scheduled ingestion, `app/services/instant_alerts.send_instant_alerts` runs the matching graph on that run's new jobs (`job_ids` with `paste=False`, so hard filters, the digest bar and the cap still apply) for each active user with `instant_alerts_enabled`. A match at or above max(`alert_threshold`, `match_threshold`) is claimed (`matches.claim_alert`: status `sent`, `alerted_at`) and emailed alone; at most 3 per local day, best first. A failed send releases the claim so the digest still carries the job. Alerts go out within minutes of ingestion, so the delay is bounded by `INGEST_INTERVAL_MINUTES`.
 
 ## 7. Digest graph (`digest`)
 

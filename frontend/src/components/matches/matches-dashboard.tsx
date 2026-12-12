@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { AgentSidebar, nextDigestLabel } from "@/components/matches/agent-sidebar";
 import { MatchCard } from "@/components/matches/match-card";
+import { SuggestionsBanner } from "@/components/learning/suggestions-banner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -47,6 +48,8 @@ export function MatchesDashboard({ onPasteJob, now }: { onPasteJob?: () => void;
           </h1>
           <p className="text-muted-foreground text-[15px]">{subline(today.data?.jobs_checked)}</p>
         </header>
+
+        <SuggestionsBanner />
 
         <Tabs value={filter} onValueChange={(v) => setFilter(v as MatchFilter)}>
           <TabsList aria-label="Filter matches">

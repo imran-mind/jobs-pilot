@@ -98,6 +98,7 @@ class Settings(BaseSettings):
             "upload": "30/60/60",
             "submit_job": "20/60/60",
             "tailor": "30/60/60",
+            "outreach": "30/60/60",
             "run_now": "10/30/60",
             "export": "10/30/60",
         }

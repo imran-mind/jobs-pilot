@@ -63,8 +63,8 @@ class MatchDetailOut(MatchCardOut):
 
 
 class MatchStatusIn(BaseModel):
-    status: Literal["saved", "applied", "dismissed", "new"] = Field(
-        description="'new' undoes a status (back to 'sent' if the match was in a digest)"
+    status: Literal["saved", "applied", "interviewing", "offer", "rejected", "dismissed", "new"] = (
+        Field(description="'new' undoes a status (back to 'sent' if the match was in a digest)")
     )
 
 
@@ -91,3 +91,20 @@ class FeedbackOut(BaseModel):
     reason: FeedbackReason | None = None
     note: str | None = None
     created: bool
+
+
+class TrackerCardOut(MatchCardOut):
+    applied_at: datetime | None = None
+    nudge: str | None = Field(default=None, description="Follow-up nudge text when one is due")
+
+
+class TrackerColumnOut(BaseModel):
+    id: str
+    label: str
+    move_to: str
+    items: list[TrackerCardOut]
+
+
+class TrackerOut(BaseModel):
+    columns: list[TrackerColumnOut]
+    nudges: int

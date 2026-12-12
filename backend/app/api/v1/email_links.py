@@ -25,6 +25,7 @@ from app.db.repositories.users import UserRepository
 from app.models.feedback import FeedbackReason
 from app.services.agent import AgentService
 from app.services.feedback import FeedbackService
+from app.services.learning_store import LearningService
 from app.services.scheduler import DigestScheduler
 
 router = APIRouter(tags=["email links"])
@@ -45,7 +46,11 @@ async def _record(token: str, db: Db, settings: Settings, clock: Clock, **extra:
     claims = _claims(token, settings, clock)
     if claims.action not in FEEDBACK_ACTIONS or claims.match_id is None:
         raise LinkError("invalid_link", "This link is not valid")
-    service = FeedbackService(FeedbackRepository(db, clock), MatchRepository(db, clock))
+    service = FeedbackService(
+        FeedbackRepository(db, clock),
+        MatchRepository(db, clock),
+        LearningService(db, clock, settings),
+    )
     await service.record(
         claims.user_id,
         claims.match_id,

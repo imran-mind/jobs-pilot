@@ -1,0 +1,50 @@
+{
+  "cover_letter": [
+    {
+      "sentences": [
+        {
+          "text": "I'm applying because this role is the kind of backend work I enjoy most: high-throughput systems that people rely on.",
+          "source_ids": ["job", "summary"]
+        },
+        {
+          "text": "I have spent 7 years building payment and order systems in Java, Python and Go.",
+          "source_ids": ["summary"]
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "text": "At Flipkart I built idempotent payment-status consumers on Kafka, cutting duplicate refunds by 38%.",
+          "source_ids": ["exp_1_b1"]
+        },
+        {
+          "text": "I also led the move of the order service from a monolith to 6 Spring Boot microservices on Kubernetes.",
+          "source_ids": ["exp_1_b2"]
+        },
+        {
+          "text": "Before that, at Razorpay, I designed a settlement reconciliation pipeline in Python that processes 2M transactions a day.",
+          "source_ids": ["exp_2_b1"]
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "text": "I'd be glad to talk about how I could help the team.",
+          "source_ids": ["job"]
+        }
+      ]
+    }
+  ],
+  "linkedin_message": [
+    {
+      "text": "At Flipkart I build Kafka consumers and Spring Boot microservices, and I just applied for your backend role.",
+      "source_ids": ["exp_1_b1", "exp_1_b2", "job"]
+    },
+    {
+      "text": "Happy to share more if useful.",
+      "source_ids": ["job"]
+    }
+  ]
+}

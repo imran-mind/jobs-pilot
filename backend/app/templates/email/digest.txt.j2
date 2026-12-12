@@ -23,6 +23,13 @@ Applied: {{ job.feedback.applied }}
 
 {{ fewer_note }}
 {% endif %}
+{% if skill_gaps %}
+
+Skills worth a look this week
+{% for line in skill_gaps %}
+- {{ line }}
+{% endfor %}
+{% endif %}
 
 Change match bar: {{ links.change_bar }}
 Pause for a week: {{ links.pause_week }}

@@ -109,6 +109,9 @@ Indexes: `profiles.user_id` unique; `profile_versions (user_id, version)` unique
 | frequency | "daily"\|"weekdays"\|"weekly" | weekly = Monday |
 | tailored_resumes_enabled | bool | default true |
 | tailor_top_k | int | default 3 pre-generated, rest on click |
+| outreach_drafts_enabled | bool | default false; turns on cover letter + LinkedIn note drafts (S68) |
+| instant_alerts_enabled | bool | default false; email very high matches right after ingestion (S70) |
+| alert_threshold | int 80–100 | default 90; the effective bar is max(alert_threshold, match_threshold) |
 
 Index: `user_id` unique.
 
@@ -163,19 +166,32 @@ One per (user, job) that was scored and passed hard filters, or that the user pa
 | status | "new"\|"sent"\|"saved"\|"applied"\|"dismissed" | |
 | sent_in_digest_id | ObjectId? | "never send twice" |
 | run_id | ObjectId | |
-| sent_at | datetime? | when it went out in a digest (weekly stats) |
+| sent_at | datetime? | when it went out in a digest or an instant alert (weekly stats) |
+| alerted_at | datetime? | sent on its own as an instant alert (S70); status becomes `sent`, so no digest repeats it; at most 3 per user per local day |
 | status_changed_at | datetime? | last status change (weekly "applied" stat) |
 
 Re-scoring a job updates its match only while `status` is "new"; once sent, saved, applied or dismissed the match is locked.
 
 Indexes: `(user_id, job_id)` unique; `(user_id, status, score desc)`; `(user_id, created_at desc)`.
 
+Tracker (S67): `status` also takes `interviewing`, `offer`, `rejected` (all "locked": never re-matched). `applied_at` is set the first time a match reaches `applied` (board, app or email link) and drives the 7-day follow-up nudge; `nudge_dismissed_at` hides it.
+
 ### `tailored_resumes`
 `{ user_id, match_id, job_id, profile_version, status: "pending"|"ready"|"failed"|"fallback", content: TailoredResume, changes: [{what, source, source_ids}], grounding: {passed: bool, issues: [str], attempts: int}, files: {pdf_gridfs_id, docx_gridfs_id}, model, run_id, error }`.
 `TailoredResume` = `{headline, summary: [SourcedLine], experiences: [{experience_id, title, company, start, end, location, bullets: [SourcedLine]}], skills: [str], education: [{source_id, institution, degree, start, end}], certifications: [{source_id, name, issuer, date}]}`, where `SourcedLine = {text, source_ids: [str] (≥1)}` and every id must exist in the profile version. Titles, companies, dates, education and certifications are copied from the profile by code; contact details are not stored here (added only when rendering). `grounding.issues` keeps the last verifier issues when the status is `fallback`. Files live in the encrypted GridFS bucket `resumes`; a re-generation deletes the old files. Index: `(user_id, match_id)` unique (makes on-demand generation idempotent).
 
+### `outreach_drafts` (S68)
+`{ user_id, match_id, job_id, profile_version, status: "pending"|"ready"|"failed", content: {cover_letter: [{sentences: [SourcedLine]}], linkedin_message: [SourcedLine]}, cover_letter: str, linkedin_message: str (≤300 chars), attempts, run_id, error }`. Source ids are profile item ids or `"job"` (a fact about the posting). `cover_letter` is rendered with the greeting and the user's name; a `failed` draft keeps no text. Index: `(user_id, match_id)` unique. User data (export + delete).
+
 ### `feedback`
 `{ user_id, match_id, job_id, kind: "good_fit"|"not_for_me"|"applied", reason?: "too_junior"|"too_senior"|"wrong_stack"|"wrong_location"|"company"|"salary"|"other", note?: str, channel: "email"|"web", created_at }`. One row per `(user_id, match_id, kind)` (unique index): a repeated click or reused email link updates the row instead of adding one; "applied" also sets the match's status. Indexes: `(user_id, match_id)`, `(user_id, match_id, kind)` unique.
+
+### `scoring_profiles` (one per user) and `suggestions` (S66)
+`scoring_profiles`: `{ user_id, weights: {skills, seniority, domain, semantic}, deltas, explanations[], feedback_used, active }`, rebuilt after each piece of feedback. Unique index on `user_id`.
+`suggestions`: `{ user_id, kind: "exclude_company"|"exclude_industry", value, key (normalised), evidence, message, status: "pending"|"accepted"|"dismissed", decided_at }`. Unique `(user_id, kind, key)` so a dismissed suggestion never comes back. Both are user data (export + delete).
+
+### `skill_insights` (S69)
+`{ user_id, week_start: "YYYY-MM-DD" (Monday, user's timezone), jobs_considered, gaps: [{skill, canonical, count, share, message}], computed_at }`. One per user per week: unique `(user_id, week_start)`. Written by the worker's hourly `insights_tick` or on first read; fixed for the week once `jobs_considered` ≥ 3, recomputed until then. User data (export + delete).
 
 ### `digests`
 `{ user_id, digest_date (local date string), scheduled_for, sent_at, status: "pending"|"sent"|"skipped_empty"|"failed", match_ids: [..], jobs_checked: int, threshold, provider_message_id, run_id, error }`. The digest graph claims the row first; a row that is no longer `pending` stops any later run for that date. Index: `(user_id, digest_date)` unique (idempotency).
@@ -193,4 +209,4 @@ Fixed-window counters. `{ _id: "<rule>:<key>:<window_start>", count, user_id?, e
 
 ## Data deletion
 
-`DELETE /api/v1/me` removes, for that `user_id`: `users`, `sessions`, `documents` + GridFS files, `profiles`, `profile_versions`, `preferences`, `matches`, `tailored_resumes` + files (GridFS bucket `resumes`), `feedback`, `digests`, `agent_runs` + their checkpoints, `llm_usage` (or anonymise `user_id` to null), and `jobs` with `submitted_by = user_id`. It also removes GridFS chunks for the deleted files, LangGraph `checkpoints`/`checkpoint_writes` for the user's runs (`thread_id`), and `login_codes`/`login_requests` for the user's email. Both export and delete read the registry in `app/db/user_data.py`; a new user-owned collection must be added there. `tests/integration/digest/test_account_data.py` scans every collection after a delete and fails if anything still mentions the user, and a static test fails if a repository model or index with `user_id` is not registered.
+`DELETE /api/v1/me` removes, for that `user_id`: `users`, `sessions`, `documents` + GridFS files, `profiles`, `profile_versions`, `preferences`, `matches`, `tailored_resumes` + files (GridFS bucket `resumes`), `outreach_drafts`, `skill_insights`, `feedback`, `digests`, `agent_runs` + their checkpoints, `llm_usage` (or anonymise `user_id` to null), and `jobs` with `submitted_by = user_id`. It also removes GridFS chunks for the deleted files, LangGraph `checkpoints`/`checkpoint_writes` for the user's runs (`thread_id`), and `login_codes`/`login_requests` for the user's email. Both export and delete read the registry in `app/db/user_data.py`; a new user-owned collection must be added there. `tests/integration/digest/test_account_data.py` scans every collection after a delete and fails if anything still mentions the user, and a static test fails if a repository model or index with `user_id` is not registered.

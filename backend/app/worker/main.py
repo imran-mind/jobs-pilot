@@ -26,6 +26,7 @@ from app.db.indexes import apply_indexes
 from app.db.repositories.llm_usage import LlmUsageRepository
 from app.email.base import get_email_sender
 from app.llm.usage import UsageCallbackHandler
+from app.services.skill_insights import insights_tick
 from app.worker.health import start_health_server
 from app.worker.jobs.digest import digest_tick
 from app.worker.jobs.ingest import ingest_once
@@ -54,6 +55,14 @@ async def scheduled_digests() -> None:
     await digest_tick(_RUNNER, _SCHEDULER)
 
 
+async def scheduled_insights() -> None:
+    """Module-level so the Mongo job store can reference it by name."""
+    if _DEPS is None:  # pragma: no cover
+        log.error("worker.not_initialised")
+        return
+    await insights_tick(_DEPS.db, _DEPS.clock)
+
+
 def build_scheduler(settings: Settings, sync_client: MongoClient[Any] | None) -> AsyncIOScheduler:
     jobstores: dict[str, Any] = {}
     if sync_client is not None:
@@ -79,6 +88,14 @@ def build_scheduler(settings: Settings, sync_client: MongoClient[Any] | None) ->
         "interval",
         minutes=1,
         id="digest_tick",
+        replace_existing=True,
+    )
+    # Weekly skill-gap insights: hourly pass, but each user is computed once per local week.
+    scheduler.add_job(
+        "app.worker.main:scheduled_insights",
+        "interval",
+        hours=1,
+        id="insights_tick",
         replace_existing=True,
     )
     return scheduler

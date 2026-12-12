@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 
 export const NAV_LINKS = [
   { href: "/matches", label: "Matches" },
+  { href: "/tracker", label: "Tracker" },
   { href: "/profile", label: "Profile" },
   { href: "/digests", label: "Digest" },
   { href: "/settings", label: "Settings" },

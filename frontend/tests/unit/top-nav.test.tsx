@@ -13,7 +13,7 @@ describe("TopNav", () => {
         <TopNav initials="RM" />
       </QueryClientProvider>,
     );
-    for (const name of ["Matches", "Profile", "Digest", "Settings"]) {
+    for (const name of ["Matches", "Tracker", "Profile", "Digest", "Settings"]) {
       expect(screen.getByRole("link", { name })).toBeInTheDocument();
     }
     expect(screen.getByRole("link", { name: "Matches" })).toHaveAttribute("aria-current", "page");
