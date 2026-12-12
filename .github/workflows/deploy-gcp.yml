@@ -1,0 +1,141 @@
+name: Deploy to GCP
+
+# staging: every push to main. prod: a published GitHub release, or a manual run.
+# Infra (Terraform) is applied by hand; this workflow only builds images and rolls out revisions.
+# Setup: docs/deployment.md
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - ".github/workflows/deploy-gcp.yml"
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment"
+        type: choice
+        options: [staging, prod]
+        default: staging
+
+concurrency:
+  group: deploy-${{ github.event_name == 'release' && 'prod' || inputs.environment || 'staging' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write # keyless auth to GCP via Workload Identity Federation
+
+env:
+  TARGET_ENV: ${{ github.event_name == 'release' && 'prod' || inputs.environment || 'staging' }}
+  REGION: ${{ vars.GCP_REGION || 'asia-south1' }}
+  PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # Skip quietly until GCP is bootstrapped and the app has Dockerfiles.
+    if: ${{ vars.GCP_PROJECT_ID != '' }}
+    environment: ${{ github.event_name == 'release' && 'prod' || inputs.environment || 'staging' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the app is deployable
+        id: ready
+        run: |
+          if [[ -f backend/Dockerfile && -f frontend/Dockerfile ]]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::backend/Dockerfile or frontend/Dockerfile missing; nothing to deploy yet."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Resolve names
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          suffix=""; [[ "$TARGET_ENV" != "prod" ]] && suffix="-$TARGET_ENV"
+          registry="$REGION-docker.pkg.dev/$PROJECT_ID/jobspilot"
+          {
+            echo "SUFFIX=$suffix"
+            echo "BACKEND_IMAGE=$registry/backend:${GITHUB_SHA::12}"
+            echo "WEB_IMAGE=$registry/frontend-$TARGET_ENV:${GITHUB_SHA::12}"
+            echo "REGISTRY_HOST=$REGION-docker.pkg.dev"
+          } >> "$GITHUB_ENV"
+
+      - uses: google-github-actions/auth@v3
+        if: steps.ready.outputs.ok == 'true'
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SA }}
+
+      - uses: google-github-actions/setup-gcloud@v3
+        if: steps.ready.outputs.ok == 'true'
+
+      - uses: docker/setup-buildx-action@v4
+        if: steps.ready.outputs.ok == 'true'
+
+      - name: Docker login to Artifact Registry
+        if: steps.ready.outputs.ok == 'true'
+        run: gcloud auth configure-docker "$REGISTRY_HOST" --quiet
+
+      - name: Look up API URL (baked into the Next.js rewrite)
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          api_url=$(gcloud run services describe "jobspilot-api$SUFFIX" --region "$REGION" --format 'value(status.url)')
+          echo "API_ORIGIN=$api_url" >> "$GITHUB_ENV"
+
+      - name: Build and push backend
+        if: steps.ready.outputs.ok == 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: backend
+          push: true
+          tags: ${{ env.BACKEND_IMAGE }}
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend,mode=max
+
+      - name: Build and push frontend
+        if: steps.ready.outputs.ok == 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: frontend
+          push: true
+          tags: ${{ env.WEB_IMAGE }}
+          build-args: |
+            API_ORIGIN=${{ env.API_ORIGIN }}
+          cache-from: type=gha,scope=frontend-${{ env.TARGET_ENV }}
+          cache-to: type=gha,scope=frontend-${{ env.TARGET_ENV }},mode=max
+
+      - name: Run db-init (indexes + vector search index)
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          gcloud run jobs update "jobspilot-db-init$SUFFIX" --region "$REGION" --image "$BACKEND_IMAGE"
+          gcloud run jobs execute "jobspilot-db-init$SUFFIX" --region "$REGION" --wait
+
+      - name: Deploy api, scheduled work, web
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          gcloud run deploy "jobspilot-api$SUFFIX"    --region "$REGION" --image "$BACKEND_IMAGE" --quiet
+          # Scheduled work runs either as the worker service or as Cloud Run jobs (schedule_mode).
+          if gcloud run services describe "jobspilot-worker$SUFFIX" --region "$REGION" >/dev/null 2>&1; then
+            gcloud run deploy "jobspilot-worker$SUFFIX" --region "$REGION" --image "$BACKEND_IMAGE" --quiet
+          fi
+          for job in tick ingest; do
+            if gcloud run jobs describe "jobspilot-$job$SUFFIX" --region "$REGION" >/dev/null 2>&1; then
+              gcloud run jobs update "jobspilot-$job$SUFFIX" --region "$REGION" --image "$BACKEND_IMAGE" --quiet
+            fi
+          done
+          gcloud run deploy "jobspilot-web$SUFFIX"    --region "$REGION" --image "$WEB_IMAGE" --quiet
+
+      - name: Smoke test
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          web_url=$(gcloud run services describe "jobspilot-web$SUFFIX" --region "$REGION" --format 'value(status.url)')
+          echo "Web: $web_url"
+          curl -fsS --retry 5 --retry-delay 5 --retry-all-errors "$web_url/" -o /dev/null
+          # Through the Next.js rewrite, so this also proves web -> api wiring.
+          curl -fsS --retry 5 --retry-delay 5 --retry-all-errors "$web_url/api/v1/health"
+          echo "### Deployed $TARGET_ENV: $web_url" >> "$GITHUB_STEP_SUMMARY"

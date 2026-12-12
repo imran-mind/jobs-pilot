@@ -145,6 +145,43 @@ def run_digest_cmd(
     asyncio.run(go())
 
 
+@cli.command("tick")
+def tick_cmd() -> None:
+    """One worker pass and exit: due digests + weekly insights (for scheduled hosts)."""
+    from app.agents.checkpointer import create_checkpointer
+    from app.agents.deps import Deps
+    from app.agents.runner import AgentRunner
+    from app.core.clock import SystemClock
+    from app.core.logging import configure_logging
+    from app.core.tracing import observability_callbacks
+    from app.db.client import create_client, database
+    from app.db.repositories.llm_usage import LlmUsageRepository
+    from app.email.base import get_email_sender
+    from app.llm.usage import UsageCallbackHandler
+    from app.worker.jobs.tick import tick_once
+
+    async def go() -> None:
+        settings = get_settings()
+        configure_logging(settings)
+        client = create_client(settings)
+        db = database(client, settings.mongodb_db)
+        clock = SystemClock()
+        deps = Deps(db=db, settings=settings, clock=clock, email=get_email_sender(settings))
+        deps.callbacks.append(UsageCallbackHandler(LlmUsageRepository(db, clock), settings))
+        deps.callbacks.extend(observability_callbacks(settings))
+        checkpointer, checkpoint_client = create_checkpointer(settings)
+        try:
+            result = await tick_once(deps, AgentRunner(deps, checkpointer))
+        finally:
+            checkpoint_client.close()
+            await client.close()
+        typer.echo(json.dumps(result.__dict__))
+        if result.digests_failed:
+            raise typer.Exit(1)
+
+    asyncio.run(go())
+
+
 def main() -> None:
     cli()
 
